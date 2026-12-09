@@ -10,6 +10,17 @@ fn partial_go_worker_and_candidate_rebuild_need_no_rust_sdk() {
     let fixture = Fixture::new();
     let migration = delivery::migrate::propose(&fixture.root).unwrap();
     let mut config: delivery::model::Config = toml::from_str(&migration.proposed).unwrap();
+    let rust_target = config.targets[0].clone();
+    let go_target = v2::model::Target {
+        abi: None,
+        ..rust_target.clone()
+    };
+    if go_target != rust_target {
+        config.targets.push(go_target.clone());
+    }
+    for product in &mut config.products {
+        product.targets = vec![rust_target.key()];
+    }
     fs::create_dir(fixture.root.join("go")).unwrap();
     fs::write(
         fixture.root.join("go/go.mod"),
@@ -30,7 +41,7 @@ fn partial_go_worker_and_candidate_rebuild_need_no_rust_sdk() {
             packages: vec![".".into()],
             ldflags: vec![],
         },
-        targets: vec![],
+        targets: vec![go_target.key()],
         assets: vec![],
         prepare: vec![],
         checks: vec![],
