@@ -1,0 +1,11 @@
+[package]
+name = "sparrow"
+version = "0.4.2"
+edition = "2024"
+rust-version = "1.96"
+description = "Tiny release integration fixture"
+license = "MIT"
+repository = "https://github.com/example/sparrow"
+
+[profile.dist]
+inherits = "release"

@@ -1,0 +1,15 @@
+[workspace]
+members = ["cargo:."]
+
+[dist]
+cargo-dist-version = "0.33.0"
+ci = []
+installers = []
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+include = ["README.md", "LICENSE", "target/release-assets/man", "target/release-assets/completions"]
+source-tarball = false
+checksum = "sha256"
+unix-archive = ".tar.gz"
+
+[dist.binaries]
+"*" = ["sparrow"]
