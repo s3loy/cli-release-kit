@@ -1,0 +1,17 @@
+schema = 1
+targets = ["x86_64-unknown-linux-gnu"]
+generated = ["target/release-assets"]
+
+[[prepare]]
+command = ["python3", "prepare.py"]
+
+[[products]]
+package = "sparrow"
+binaries = ["sparrow"]
+assets = [
+  { source = "target/release-assets/man/sparrow.1", path = "man/sparrow.1" },
+  { source = "target/release-assets/completions/sparrow.bash", path = "completions/sparrow.bash" },
+  { source = "README.md", path = "README.md" },
+  { source = "LICENSE", path = "LICENSE" },
+]
+checks = [{ command = ["python3", "smoke.py"] }]
