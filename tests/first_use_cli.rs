@@ -1,0 +1,212 @@
+use serde_json::Value;
+use std::{
+    fs,
+    path::PathBuf,
+    process::{Command, Output},
+};
+use tempfile::TempDir;
+
+struct Fixture {
+    _temp: TempDir,
+    root: PathBuf,
+}
+
+impl Fixture {
+    fn rust() -> Self {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap().join("consumer");
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::write(
+            root.join("Cargo.toml"),
+            "[package]\nname = \"hello-relship\"\nversion = \"1.2.3\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("src/main.rs"),
+            "fn main() { if std::env::args().nth(1).as_deref() == Some(\"--version\") { println!(\"hello-relship 1.2.3\"); } }\n",
+        )
+        .unwrap();
+        fs::write(root.join(".gitignore"), "/target/\n").unwrap();
+        let fixture = Self { _temp: temp, root };
+        fixture.git(&["init", "-q"]);
+        fixture
+            .command("cargo", &["generate-lockfile", "--offline"])
+            .output()
+            .map(|output| assert_success("cargo generate-lockfile", &output))
+            .unwrap();
+        fixture.commit("initial source");
+        fixture
+    }
+
+    fn go() -> Self {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap().join("consumer");
+        fs::create_dir_all(&root).unwrap();
+        fs::write(
+            root.join("go.mod"),
+            "module example.com/hello-relship\n\ngo 1.24\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("main.go"),
+            "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nvar version = \"dev\"\n\nfunc main() {\n\tif len(os.Args) > 1 && os.Args[1] == \"--version\" {\n\t\tfmt.Printf(\"hello-relship %s\\n\", version)\n\t}\n}\n",
+        )
+        .unwrap();
+        fs::write(root.join(".gitignore"), "/target/\n").unwrap();
+        let fixture = Self { _temp: temp, root };
+        fixture.git(&["init", "-q"]);
+        fixture.commit("initial source");
+        fixture
+    }
+
+    fn command(&self, program: &str, args: &[&str]) -> Command {
+        let mut command = Command::new(program);
+        command.args(args).current_dir(&self.root);
+        command
+    }
+
+    fn git(&self, args: &[&str]) {
+        let output = self.command("git", args).output().unwrap();
+        assert_success(&format!("git {args:?}"), &output);
+    }
+
+    fn commit(&self, message: &str) {
+        self.git(&["add", "--all"]);
+        let output = self
+            .command(
+                "git",
+                &[
+                    "-c",
+                    "user.name=fixture",
+                    "-c",
+                    "user.email=fixture@example.invalid",
+                    "-c",
+                    "commit.gpgsign=false",
+                    "-c",
+                    "core.hooksPath=/dev/null",
+                    "commit",
+                    "-qm",
+                    message,
+                ],
+            )
+            .output()
+            .unwrap();
+        assert_success("git commit", &output);
+    }
+
+    fn cli(&self, args: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_relship"))
+            .arg("--project")
+            .arg(&self.root)
+            .args(args)
+            .current_dir(&self.root)
+            .output()
+            .unwrap()
+    }
+}
+
+fn assert_success(label: &str, output: &Output) {
+    assert!(
+        output.status.success(),
+        "{label} failed\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+fn stderr(output: &Output) -> String {
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+fn doctor_report(output: &Output) -> Value {
+    assert_success("doctor", output);
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+fn missing_config_points_to_init_without_internal_capture_noise() {
+    let fixture = Fixture::rust();
+    for args in [&["doctor"][..], &["plan"][..]] {
+        let output = fixture.cli(args);
+        assert!(
+            !output.status.success(),
+            "{} unexpectedly succeeded",
+            args[0]
+        );
+        let error = stderr(&output);
+        assert!(error.contains("release.toml not found"), "{error}");
+        assert!(error.contains("relship init"), "{error}");
+        assert!(!error.contains("kit: capture"), "{error}");
+    }
+}
+
+#[test]
+fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
+    let fixture = Fixture::rust();
+    let init = fixture.cli(&["init"]);
+    assert_success("init", &init);
+    let stdout = String::from_utf8_lossy(&init.stdout);
+    assert!(stdout.contains("relship doctor"), "{stdout}");
+    assert!(
+        stdout.contains("relship plan --output target/release-kit/plan.json"),
+        "{stdout}"
+    );
+    assert!(!stderr(&init).contains("kit: capture"));
+
+    let blocked = doctor_report(&fixture.cli(&["doctor"]));
+    assert_eq!(blocked["ready_to_plan"], false);
+    assert_eq!(blocked["checks"]["planning"]["status"], "blocked");
+    assert!(
+        blocked["checks"]["planning"]["detail"]
+            .as_str()
+            .unwrap()
+            .contains("clean committed source tree")
+    );
+    assert!(
+        blocked["next_step"]
+            .as_str()
+            .unwrap()
+            .contains("rerun `relship doctor`")
+    );
+
+    fixture.commit("add release contract");
+    let ready = doctor_report(&fixture.cli(&["doctor"]));
+    assert_eq!(ready["ready_to_plan"], true);
+    assert_eq!(ready["checks"]["planning"]["status"], "ok");
+    assert!(
+        ready["next_step"]
+            .as_str()
+            .unwrap()
+            .contains("relship plan")
+    );
+
+    let plan = fixture.cli(&["plan", "--output", "target/release-kit/plan.json"]);
+    assert_success("plan", &plan);
+    assert!(!stderr(&plan).contains("kit: capture"));
+    assert!(fixture.root.join("target/release-kit/plan.json").is_file());
+}
+
+#[test]
+fn go_first_run_requires_version_and_reaches_plan() {
+    let fixture = Fixture::go();
+    let doctor = fixture.cli(&["doctor"]);
+    assert!(!doctor.status.success());
+    assert!(stderr(&doctor).contains("relship init"));
+
+    let init = fixture.cli(&["init"]);
+    assert!(!init.status.success());
+    assert!(stderr(&init).contains("explicit application version"));
+
+    let init = fixture.cli(&["init", "--builder", "go", "--app-version", "1.2.3"]);
+    assert_success("go init", &init);
+    assert!(!stderr(&init).contains("kit: capture"));
+    fixture.commit("add release contract");
+
+    let report = doctor_report(&fixture.cli(&["doctor"]));
+    assert_eq!(report["schema"], 2);
+    assert_eq!(report["ready_to_plan"], true);
+    let plan = fixture.cli(&["plan", "--output", "target/release-kit/plan.json"]);
+    assert_success("go plan", &plan);
+    assert!(!stderr(&plan).contains("kit: capture"));
+    assert!(fixture.root.join("target/release-kit/plan.json").is_file());
+}
