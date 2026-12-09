@@ -208,13 +208,17 @@ fn cargo_metadata_inputs(
     data: &Value,
     files: &BTreeMap<String, String>,
 ) -> Result<()> {
-    let workspace_root = Path::new(text(data, "workspace_root")?);
+    let workspace_root_text = text(data, "workspace_root")?;
     ensure!(
-        !workspace_root
-            .components()
-            .any(|component| matches!(component, Component::ParentDir)),
+        !workspace_root_text
+            .split(['/', '\\'])
+            .any(|segment| segment == "..")
+            && !Path::new(workspace_root_text)
+                .components()
+                .any(|component| matches!(component, Component::ParentDir)),
         "Cargo workspace root must not contain parent-directory aliases"
     );
+    let workspace_root = Path::new(workspace_root_text);
     ensure!(
         path_identity(workspace_root) == path_identity(cwd),
         "product.directory must be the Cargo workspace root"
@@ -1564,11 +1568,21 @@ mod tests {
                 ("go.mod", "module example.invalid/app"),
             ],
         );
-        let alias = root.join("..").join(root.file_name().unwrap());
+        let alias = format!(
+            "{}{}nested{}..",
+            root.display(),
+            std::path::MAIN_SEPARATOR,
+            std::path::MAIN_SEPARATOR
+        );
         let mut cargo = serde_json::json!({"workspace_root": root, "packages": []});
         cargo_metadata_inputs(&root, &root, &cargo, &tracked).unwrap();
         cargo["workspace_root"] = serde_json::json!(alias);
-        assert!(cargo_metadata_inputs(&root, &root, &cargo, &tracked).is_err());
+        assert!(
+            cargo_metadata_inputs(&root, &root, &cargo, &tracked)
+                .unwrap_err()
+                .to_string()
+                .contains("parent-directory aliases")
+        );
 
         let go = serde_json::json!({"Module": {"Main": true, "GoMod": root.join("go.mod")}, "Dir": root.join("../outside")});
         assert!(go_metadata_inputs(&root, &root, &[go], &tracked).is_err());
