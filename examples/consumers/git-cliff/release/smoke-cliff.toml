@@ -1,0 +1,7 @@
+[changelog]
+header = "# Rehearsal\n"
+body = "{% for commit in commits %}{{ commit.message }}\n{% endfor %}"
+[git]
+conventional_commits = true
+filter_unconventional = true
+commit_parsers = [{ message = "^feat", group = "Features" }]

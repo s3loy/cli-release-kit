@@ -1,0 +1,28 @@
+schema = 1
+targets = ["aarch64-unknown-linux-gnu"]
+generated = ["target/kit-engine-resources", "target/kit-engine-build"]
+timeout-seconds = 3600
+
+[[prepare]]
+command = ["python3", "release/prepare-engine.py"]
+
+[[products]]
+package = "git-cliff"
+manifest = "git-cliff/Cargo.toml"
+binaries = ["git-cliff", "git-cliff-completions", "git-cliff-mangen"]
+version-binaries = ["git-cliff"]
+assets = [
+  { source = "README.md", path = "README.md" },
+  { source = "CHANGELOG.md", path = "CHANGELOG.md" },
+  { source = "LICENSE-MIT", path = "LICENSE-MIT" },
+  { source = "LICENSE-APACHE", path = "LICENSE-APACHE" },
+  { source = "target/kit-engine-resources/man/git-cliff.1", path = "man/git-cliff.1" },
+  { source = "target/kit-engine-resources/completions/git-cliff.bash", path = "completions/git-cliff.bash" },
+  { source = "target/kit-engine-resources/completions/git-cliff.fish", path = "completions/git-cliff.fish" },
+  { source = "target/kit-engine-resources/completions/_git-cliff", path = "completions/_git-cliff" },
+  { source = "target/kit-engine-resources/completions/_git-cliff.ps1", path = "completions/_git-cliff.ps1" },
+  { source = "target/kit-engine-resources/completions/git-cliff.elv", path = "completions/git-cliff.elv" },
+]
+
+[[products.checks]]
+command = ["python3", "release/smoke.py", "release/smoke-cliff.toml"]

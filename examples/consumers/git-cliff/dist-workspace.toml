@@ -1,0 +1,15 @@
+[workspace]
+members = ["cargo:."]
+
+[dist]
+cargo-dist-version = "0.33.0"
+ci = []
+installers = []
+targets = ["aarch64-unknown-linux-gnu"]
+source-tarball = false
+checksum = "sha256"
+unix-archive = ".tar.gz"
+include = ["target/kit-resources/man", "target/kit-resources/completions", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[dist.binaries]
+"*" = ["git-cliff", "git-cliff-completions", "git-cliff-mangen"]

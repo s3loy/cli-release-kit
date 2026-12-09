@@ -1,0 +1,53 @@
+name: git-cliff
+arch: arm64
+platform: linux
+version: 2.14.2
+release: 1
+section: utils
+priority: optional
+maintainer: git-cliff contributors <git-cliff@protonmail.com>
+description: External cli-release-kit integration rehearsal for git-cliff
+license: MIT OR Apache-2.0
+homepage: https://github.com/orhun/git-cliff
+contents:
+  - src: target/distrib/git-cliff-aarch64-unknown-linux-gnu/git-cliff
+    dst: /usr/bin/git-cliff
+    file_info:
+      mode: 0755
+  - src: target/distrib/git-cliff-aarch64-unknown-linux-gnu/git-cliff-completions
+    dst: /usr/bin/git-cliff-completions
+    file_info:
+      mode: 0755
+  - src: target/distrib/git-cliff-aarch64-unknown-linux-gnu/git-cliff-mangen
+    dst: /usr/bin/git-cliff-mangen
+    file_info:
+      mode: 0755
+  - src: target/kit-resources/man/git-cliff.1
+    dst: /usr/share/man/man1/git-cliff.1
+  - src: README.md
+    dst: /usr/share/doc/git-cliff/README.md
+  - src: CHANGELOG.md
+    dst: /usr/share/doc/git-cliff/CHANGELOG.md
+  - src: LICENSE-MIT
+    dst: /usr/share/licenses/git-cliff/LICENSE-MIT
+  - src: LICENSE-APACHE
+    dst: /usr/share/licenses/git-cliff/LICENSE-APACHE
+  - src: target/kit-resources/completions/git-cliff.bash
+    dst: /usr/share/bash-completion/completions/git-cliff
+  - src: target/kit-resources/completions/git-cliff.fish
+    dst: /usr/share/fish/vendor_completions.d/git-cliff.fish
+  - src: target/kit-resources/completions/_git-cliff
+    dst: /usr/share/zsh/vendor-completions/_git-cliff
+  - src: target/kit-resources/completions/git-cliff.elv
+    dst: /usr/share/git-cliff/completions/git-cliff.elv
+  - src: target/kit-resources/completions/_git-cliff.ps1
+    dst: /usr/share/git-cliff/completions/_git-cliff.ps1
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.36)
+      - libgcc-s1
+  rpm:
+    depends:
+      - glibc >= 2.36
+      - libgcc

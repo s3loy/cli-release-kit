@@ -1,0 +1,41 @@
+[tool.cli-release-kit]
+schema = 1
+generated = ["target/kit-resources"]
+timeout-seconds = 1800
+
+[[tool.cli-release-kit.prepare]]
+command = ["python3", "release/prepare-directories.py"]
+
+[[tool.cli-release-kit.prepare]]
+command = ["cargo", "run", "--locked", "--profile", "dist", "--target", "aarch64-unknown-linux-gnu", "--bin", "git-cliff-completions"]
+[tool.cli-release-kit.prepare.env]
+OUT_DIR = "target/kit-resources/completions"
+
+[[tool.cli-release-kit.prepare]]
+command = ["cargo", "run", "--locked", "--profile", "dist", "--target", "aarch64-unknown-linux-gnu", "--bin", "git-cliff-mangen"]
+[tool.cli-release-kit.prepare.env]
+OUT_DIR = "target/kit-resources/man"
+
+[[tool.cli-release-kit.products]]
+name = "git-cliff"
+files = ["README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE", "man/git-cliff.1", "completions/git-cliff.bash", "completions/git-cliff.fish", "completions/_git-cliff", "completions/_git-cliff.ps1", "completions/git-cliff.elv"]
+matches = {"README.md" = "README.md", "CHANGELOG.md" = "CHANGELOG.md", "LICENSE-MIT" = "LICENSE-MIT", "LICENSE-APACHE" = "LICENSE-APACHE", "man/git-cliff.1" = "target/kit-resources/man/git-cliff.1", "completions/git-cliff.bash" = "target/kit-resources/completions/git-cliff.bash", "completions/git-cliff.fish" = "target/kit-resources/completions/git-cliff.fish", "completions/_git-cliff" = "target/kit-resources/completions/_git-cliff", "completions/_git-cliff.ps1" = "target/kit-resources/completions/_git-cliff.ps1", "completions/git-cliff.elv" = "target/kit-resources/completions/git-cliff.elv"}
+
+[[tool.cli-release-kit.products.smoke]]
+command = ["python3", "release/smoke.py", "release/smoke-cliff.toml"]
+
+[[tool.cli-release-kit.packages]]
+id = "linux-arm64"
+product = "git-cliff"
+target = "aarch64-unknown-linux-gnu"
+config = "nfpm.yaml"
+formats = ["deb", "rpm"]
+files = ["/usr/bin/git-cliff", "/usr/bin/git-cliff-completions", "/usr/bin/git-cliff-mangen", "/usr/share/man/man1/git-cliff.1", "/usr/share/doc/git-cliff/README.md", "/usr/share/doc/git-cliff/CHANGELOG.md", "/usr/share/licenses/git-cliff/LICENSE-MIT", "/usr/share/licenses/git-cliff/LICENSE-APACHE", "/usr/share/bash-completion/completions/git-cliff", "/usr/share/fish/vendor_completions.d/git-cliff.fish", "/usr/share/zsh/vendor-completions/_git-cliff", "/usr/share/git-cliff/completions/git-cliff.elv", "/usr/share/git-cliff/completions/_git-cliff.ps1"]
+matches = {"/usr/bin/git-cliff" = "target/distrib/git-cliff-aarch64-unknown-linux-gnu/git-cliff", "/usr/bin/git-cliff-completions" = "target/distrib/git-cliff-aarch64-unknown-linux-gnu/git-cliff-completions", "/usr/bin/git-cliff-mangen" = "target/distrib/git-cliff-aarch64-unknown-linux-gnu/git-cliff-mangen", "/usr/share/man/man1/git-cliff.1" = "target/kit-resources/man/git-cliff.1", "/usr/share/doc/git-cliff/README.md" = "README.md", "/usr/share/doc/git-cliff/CHANGELOG.md" = "CHANGELOG.md", "/usr/share/licenses/git-cliff/LICENSE-MIT" = "LICENSE-MIT", "/usr/share/licenses/git-cliff/LICENSE-APACHE" = "LICENSE-APACHE", "/usr/share/bash-completion/completions/git-cliff" = "target/kit-resources/completions/git-cliff.bash", "/usr/share/fish/vendor_completions.d/git-cliff.fish" = "target/kit-resources/completions/git-cliff.fish", "/usr/share/zsh/vendor-completions/_git-cliff" = "target/kit-resources/completions/_git-cliff", "/usr/share/git-cliff/completions/git-cliff.elv" = "target/kit-resources/completions/git-cliff.elv", "/usr/share/git-cliff/completions/_git-cliff.ps1" = "target/kit-resources/completions/_git-cliff.ps1"}
+
+[[tool.cli-release-kit.packages.smoke]]
+command = ["python3", "release/package-smoke.py", "release/install-native.py", "release/smoke.py", "release/smoke-cliff.toml"]
+
+[tool.cli-release-kit.packages.smoke.env]
+REHEARSAL_DEB_IMAGE = "sha256:c70fa9eb2437252d8da2c69c4b70c36a2b000d80d65fc57bb1c7f9a352b03937"
+REHEARSAL_RPM_IMAGE = "sha256:f617793bfb40989c28a80e90d99133cb09b45e33cf6965f5e51095e2ddeda570"
