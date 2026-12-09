@@ -1,0 +1,78 @@
+{
+  "date": "2026-10-28",
+  "scope": "first independent Rust local plan/build/archive/offline-verify increment; macOS ARM64 fixture",
+  "implementation": "cli-release-kit-engine/0.1.0",
+  "branch": "main",
+  "base_commit": "647dc405bbb6a6d90aa8a1c7237ec22cf0483b8c",
+  "working_tree_changes_included": true,
+  "engine_source_sha256": {
+    "Cargo.lock": "7a2beee2503443069546cbde9772835752ef7f35022995def86366d61ede9dfa",
+    "Cargo.toml": "9da615cb004e20bcfa5feac07d400cd1ccd3cb029457eefe994ec7b42f9d7921",
+    "src/archive.rs": "5ee2dd5d8d7e27eef1d698b04c244063535a47fde8cf84456f615ddbc5b72322",
+    "src/config.rs": "9e1af1b3b5ad82c4c9e8cb3070257d5beaf07f1145ab81ddd6a88b064fe393bf",
+    "src/execute.rs": "073e4895ed241a5d74962fda795358bf05c6272f6c5dd45a8f5b9c8fc6894039",
+    "src/lib.rs": "7b2c79091e0af3244bb22c79e40fd394d9c7f5485a2d237ae8694efc97bb4e6b",
+    "src/main.rs": "6dc8c14e0a7e79a2369a1fce60832d83a69ff21257b79538005a8609a49def8d",
+    "src/model.rs": "ec8752d255f8dfe35edba7772737ec6ae840d688282adf3b92666513b1d832ff",
+    "src/plan.rs": "84e00020829e1978b5cb6235f4fdd091daff84c125c62f15b3008b9bc61cab64",
+    "src/process.rs": "6007f323925ea6f67c63a2232c361e7f182d631b4612b781bde135784d940286",
+    "src/source.rs": "d84d6cffbcfb5505db52676a169f89168254307de0032edbf52e936c02dc8994",
+    "src/verify.rs": "259b06e5ef954256058ed3eef684c3ac2e3db79b4a1e47ac7e3bc9ebffbe7c5f",
+    "tests/common/mod.rs": "400a9730cfb0b3413371aecc26e1423b1f788848a87348eb2cd43101358bb462",
+    "tests/engine.rs": "2c04cefb3d0401521fd423ccce663b730bb4387ae4a542edaeda6f4d18df112d",
+    "tests/engine_failures.rs": "c234f08301e398a614de6e7764353ed61aadc69468864d1929f243c8fa76d2c2"
+  },
+  "manual_acceptance": {
+    "target": "aarch64-apple-darwin",
+    "plan_id": "eb805a3ba74098466890ee16648e579afea2c41056d02ed953aa0168b3856a7d",
+    "status": "verified",
+    "publication_ready": false,
+    "independent_python_tarfile_oracle": "passed",
+    "archive": "sparrow-0.4.2-aarch64-apple-darwin.tar.gz",
+    "archive_sha256": "5df14707e366b0adfb8ac55821451c2a4c17715d6d4ef6ad36d4bc4e5cb6c4b4",
+    "offline_verify_with_only_git_on_path": "passed",
+    "negative_cases": {
+      "tampered_archive": "rejected",
+      "extra_file": "rejected",
+      "build_only": "rejected"
+    }
+  },
+  "executed_engine_sha256": "3d45df7fbcf1d913f5a42814f6a57c1bb36d84afd7d9ec992cd116163cd5e063",
+  "toolchain": {
+    "cargo": "cargo 1.96.0 (30a34c682 2026-05-25)\n",
+    "engine_sha256": "3d45df7fbcf1d913f5a42814f6a57c1bb36d84afd7d9ec992cd116163cd5e063",
+    "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2\n"
+  },
+  "raw_evidence": "target/engine-acceptance-20261028",
+  "evidence_sha256": {
+    "target/engine-acceptance-20261028/plan.json": "fdb7a195b3f6e7e142eeaae0e1d978ea71344365be46ab8c90b6cef9e90bc7c3",
+    "target/engine-acceptance-20261028/attempt-1/receipt.json": "734ed1b068cfd6e5ad8b22caa0ed91292d5c389d97b4a72080a251eb6cc8b169",
+    "target/engine-acceptance-20261028/attempt-1/logs/commands.json": "f28b66540a57ee88becc122eb5127bfd6bda02520b7113bc32b79b1b096f82f9",
+    "target/engine-acceptance-20261028/acceptance.json": "f5a4c586136c4139558795daff035a9a5929cded1832f1bb625ccb247379e043",
+    "target/engine-acceptance-20261028/verify-git-only-path.stdout": "0223a260f1d92e9bc3f157e3916df37919a383d2621ba189475d090861faee41",
+    "target/engine-acceptance-20261028/tampered-rejected.stderr": "fc75db8a5a5f9b1c5745661c68ba8d5fd58779f0a4dbd7d2ca95926b2711a0c1",
+    "target/engine-acceptance-20261028/extra-file-rejected.stderr": "fdbe5cc40a63581b6c422b4974e61c0b8f6cfe85a716b2773b8fcfb2eb69f592",
+    "target/engine-acceptance-20261028/build-only-rejected.stderr": "0aac1fc3ceef6cc0fdb6f4fff185dfc336cf84bdecc777ed984b5af443b6b7a6"
+  },
+  "checks": {
+    "rust_tests": 19,
+    "rust_tests_passed": 19,
+    "clippy_all_targets": "passed with -D warnings",
+    "legacy_python_tests": 24,
+    "legacy_python_tests_passed": 24,
+    "fixture_fmt_clippy_test": "passed; fixture has zero Rust unit tests",
+    "actionlint": "v1.7.11 passed",
+    "independent_review": "four P2 findings plus manifest residual fixed; no remaining identified P1/P2 in reviewed scope"
+  },
+  "limitations": [
+    "Native runtime evidence is aarch64-apple-darwin only",
+    "ZIP writer/reader are unit tested; no Windows runtime qualification",
+    "Workspace and multi-binary coverage uses a synthetic local consumer",
+    "Legacy external consumers and ddup have not migrated to the Rust engine",
+    "No native package backend, durable resume, worker transfer, signing or publisher",
+    "Unsigned local receipts do not authenticate a replaceable evidence bundle"
+  ],
+  "publication_ready": false,
+  "hosted_ci_executed": false,
+  "remote_writes": false
+}

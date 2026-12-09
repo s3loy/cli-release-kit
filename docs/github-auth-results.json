@@ -1,0 +1,231 @@
+{
+  "date": "2026-11-16",
+  "scope": "Explicit stored GitHub account selection, credential-free local status, source-free auth inspection and independent organization repository ownership",
+  "implementation": "cli-release-kit-engine/0.1.0",
+  "engine_source_id": "57ec2652d3fb0a6cc3409599fb42f6f53d6ed93f4c420e94f60cc8ca8e4f984b",
+  "working_tree_changes_included": true,
+  "source_sha256": {
+    "Cargo.lock": "c7aa589e323272d2e12b9b026ee685024729f5b9c3b2a36bbe811422dc2ceaec",
+    "Cargo.toml": "cfdbd976bcb9808d99879965caf81245075a1349e22fd65aeae3e87bc8fb0541",
+    "build.rs": "6803a46bf2d56dd8afd57ca67d571bada9f4a03696cbac141676e5ee1415d2d0",
+    "src/archive.rs": "5ee2dd5d8d7e27eef1d698b04c244063535a47fde8cf84456f615ddbc5b72322",
+    "src/cohort/bundle.rs": "6ec62331058159bfc3c6bbbdc1f793cab732783d2f90e0bbca1dee0859184b56",
+    "src/cohort/crypto.rs": "7e6e62d211b268987b9406743c82aa90b3595e3118a634d0f7a172f2c29e05b1",
+    "src/cohort/io.rs": "1f3b9a8fa689388e729007b129cf2889dd1b7733dc477dd26d35d82660cb9872",
+    "src/cohort/mod.rs": "0eef5333e2e17c9a62bcfe70165f5b588ea032cfc271cbb57ae3b70cc3e2643a",
+    "src/cohort/model.rs": "260bca437598ff01b2dac7fe6dcfc4b1478a1fe023423c94e2c5bb74dce5b4ec",
+    "src/cohort/plan.rs": "78c2398186f577344e0f1f3277f46052ba2966307e9c7dec08d7c5ffa47f590e",
+    "src/cohort/run.rs": "06abf19f0653e585f7406a5d8c793c1c1f3ab65bc9866fcaaf8c34a1ae21cfe8",
+    "src/config.rs": "2bd97ab44f687db73cc99fdff5299b7dcb79befdba37ab1b645eca9eeda6ba69",
+    "src/execute.rs": "012ecf843ebf419e24d81bd99c6a40931c63e50bbac3efc8fafbfc0a4438ea23",
+    "src/github/api.rs": "e59af5ac26ccc6a016e7e176cd7c72a2a47e3a9fde354be0c3801267751fdd29",
+    "src/github/auth.rs": "8164c08dd42f346b8feadf588fd54a41455660c8f8071eda9898f5e3741d497a",
+    "src/github/mod.rs": "cd9ea5aa734b58046096718f87d87c95b573ab1113f2b70efa950b6b18a1769c",
+    "src/github/model.rs": "a71e182e95ca24bf625621712b96feb987c9bc4dddcb8d264ef06cb3f945717a",
+    "src/github/plan.rs": "796159feb8091738a79080a6d9eb05eaf972d1b948cb340f6f54d645db53998f",
+    "src/github/run.rs": "42b7eeff185004ddeacfd6ca955aa9f4d3418f2abcfeea9cb20b52d3dbf005fb",
+    "src/lib.rs": "337f3133ad612094ea768b09fa24f4bb2b5bd4bac27316f6d86b8f8e22240914",
+    "src/main.rs": "fb1d59a5ac5c625e8aa5f41e6deb96f9864bdb8575924988b7ef5d9a71f09edd",
+    "src/model.rs": "82d7816b4d0467c657d2c9748958faeaa9a4ff87ee904faf10c2ec72e385bc16",
+    "src/plan.rs": "30a53a12c1aaba28a031314621193677fdb683a4d47577887a4c107646120162",
+    "src/process.rs": "575888ce81df75aaa4e5537a9e7dc32641aa5a56d9c03957fbccd68d10135d7a",
+    "src/source.rs": "75f237816e1c8a074f7bfb5c641d66deb3baba174ac3512e1bd57ea67ae105df",
+    "src/v2/builder.rs": "36043829697d43ebe2540e37625c8654641ea03bc2fdf31ed2641a4fe0b2d70c",
+    "src/v2/contract.rs": "3381c2b6df2e7eb9cc920299dcf70954780c364aaf842105753521876cf89ce3",
+    "src/v2/mod.rs": "0a8bfbcfaf86ce783ac96efb97960778c3f19e0f5faca0123b792effa22bd59e",
+    "src/v2/model.rs": "0701a3c730d7f2964df0100067ddffd89d2a7ba74d3df40cc8d661cd32d75553",
+    "src/v2/plan.rs": "eb41ce8b6a2f318112b2b5542074847c5d8637b937abf2ce2091f2ec587ba397",
+    "src/v2/run.rs": "da4bf5fe056c604df856e1673dfd6a0605f80ffec76e090921adb362871520d1",
+    "src/verify.rs": "259b06e5ef954256058ed3eef684c3ac2e3db79b4a1e47ac7e3bc9ebffbe7c5f",
+    "tests/cohort.rs": "7637f79f6240d3bd486a95a4490f5f7dc025f149ed12709a009c2d13d67989bb",
+    "tests/common/mod.rs": "400a9730cfb0b3413371aecc26e1423b1f788848a87348eb2cd43101358bb462",
+    "tests/engine.rs": "2c04cefb3d0401521fd423ccce663b730bb4387ae4a542edaeda6f4d18df112d",
+    "tests/engine_failures.rs": "c234f08301e398a614de6e7764353ed61aadc69468864d1929f243c8fa76d2c2",
+    "tests/github.rs": "bf2fdf480f5e9728da1eecd2381301e27016d9019a085f75cd417107b58f5592",
+    "tests/github_auth.rs": "8822d84db4bb45ef83788d35f85dd5501340337a57a161d00b8cf2a7c7dd466e",
+    "tests/multilang.rs": "b7c40b9df317097009baf84a181f545f5dde4d19fe483823563e7ade5bac44ea",
+    "tests/source_links.rs": "f85b5ed471779d12190bf595c024af7a1a88ec1c82127f6eabef635c3cf75575",
+    "tests/version_selection.rs": "99d380270aa51e7c617e0ee7ccea5690c0d6b38e302842871730d9313fc70e6c"
+  },
+  "contract": [
+    "--account LOGIN uses only that stored gh credential and checks the authenticated GitHub user before release operations",
+    "No global auth switch, environment fallback, credential refresh or token persistence",
+    "Default GH_TOKEN/GITHUB_TOKEN path remains available to Actions and installation tokens without a required /user lookup",
+    "Account listing returns only host, login, active and allowlisted state",
+    "Auth repository inspection is read-only and reports write_access_checked=false",
+    "Local github status remains credential-free even with --account",
+    "Helper capture has bounded output and a 20-second deadline; reaped process IDs are never signaled"
+  ],
+  "checks": {
+    "status": "passed",
+    "clippy_all_targets": "passed with -D warnings",
+    "source_install": "cargo install --path . --locked --offline into a fresh root passed",
+    "installed_account_commands": "accounts, identity/repository inspection, a read-only draft plan and remote verify passed with invalid ambient tokens",
+    "global_gh_account_unchanged": true,
+    "static_review": "No confirmed additional actionable finding; read-only source/integration review only",
+    "prose_checks": "English technical prose reviewed; Chinese detector below its supported 500-Hanzi minimum; no English strong-pattern hits",
+    "installed_source_id_matches_checked_source": true,
+    "rust_tests_passed": 131,
+    "rust_tests_ignored": 1,
+    "ignored_helper": "The single ignored SIGKILL helper is explicitly launched by its passing parent test",
+    "legacy_python_tests_passed": 24,
+    "pre_commit": "passed on all 128 tracked and untracked source files",
+    "format": "passed",
+    "diff_check": "passed",
+    "staged_changes": false,
+    "preserved_source": "target/github-account-20261116/source"
+  },
+  "evidence": "target/github-account-20261116",
+  "limitations": [
+    "Real stored-account verification targets the separately authorized private personal acceptance repository; no organization write acceptance is claimed",
+    "One local macOS ARM64 installation does not qualify other operating systems or all credential stores",
+    "GitHub Enterprise Server is outside this adapter",
+    "A reaped credential-helper leader is not signaled again; descendants holding stdout can outlive it, while capture still returns by its deadline",
+    "This account update does not rename the public binary or change persisted release plans",
+    "Live acceptance had one stored s3loy login; selection of a second inactive real login was not exercised, while helper and identity tests cover account separation"
+  ],
+  "initial_repository_check": {
+    "pre_commit_exit": 1,
+    "rust_suite": "passed",
+    "failure": "rustfmt layout in new SSO error handling and HTTP tests",
+    "correction": "cargo fmt --all; final repository checks and install repeated",
+    "evidence": "target/github-account-20261116/initial-format-failure"
+  },
+  "subsequent_repository_check": {
+    "pre_commit_exit": 1,
+    "failure": "tests/github.rs::draft_creation_recovers_one_match_but_zero_matches_require_an_explicit_retry: advisory lock would block at repeated resume",
+    "evidence": "target/github-account-20261116/initial-lock-failure",
+    "investigation": "Confirmed shared-descriptor lock lifetime and fork-capable Git capture path; no process snapshot of the original failure, so exact incident attribution remains inferred",
+    "correction": "Shared WriterLock guard explicitly unlocks before closing; worker and GitHub attempts both use it",
+    "regression": "Unix test retains a duplicate descriptor beyond the guard and requires immediate reacquisition while preserving mutual exclusion",
+    "probe": "target/github-account-20261116/lock-probe/result.json",
+    "final_result": "passed after the explicit-unlock correction; original failure and inference limits retained"
+  },
+  "targeted_lock_checks": {
+    "writer_lock_unit_tests_passed": 3,
+    "draft_creation_recovery_passed": true,
+    "go_cache_incident": {
+      "failure": "Go fixture compiler referenced a missing global go-build cache file before the recovery test could start",
+      "bounded_followup": "One unchanged targeted rerun passed; no assertions, global cache settings or product Go behavior changed",
+      "root_cause": "not established",
+      "evidence": "target/github-account-20261116/targeted-lock.json"
+    }
+  },
+  "installed_acceptance": {
+    "status": "passed",
+    "engine_source_id": "57ec2652d3fb0a6cc3409599fb42f6f53d6ed93f4c420e94f60cc8ca8e4f984b",
+    "plan_source_matches_checked_source": true,
+    "engine_sha256": "807242154ace4e899054fa076c5250858f0ee8729639e235cdce74cd98524def",
+    "engine_bytes": 7146512,
+    "accounts": [
+      {
+        "host": "github.com",
+        "login": "s3loy",
+        "active": true,
+        "state": "success"
+      }
+    ],
+    "auth_status": {
+      "identity": {
+        "id": 109007497,
+        "login": "s3loy"
+      },
+      "identity_verified": true,
+      "repository": {
+        "full_name": "s3loy/cli-release-kit-acceptance",
+        "id": 1459053228
+      },
+      "repository_access": "readable",
+      "selected_account": "s3loy",
+      "source": "gh",
+      "write_access_checked": false
+    },
+    "commands": [
+      {
+        "label": "accounts",
+        "args": [
+          "github",
+          "auth",
+          "accounts",
+          "--json"
+        ],
+        "exit": 0,
+        "seconds": 1.378
+      },
+      {
+        "label": "auth-status",
+        "args": [
+          "github",
+          "--account",
+          "s3loy",
+          "auth",
+          "status",
+          "--repo",
+          "s3loy/cli-release-kit-acceptance",
+          "--json"
+        ],
+        "exit": 0,
+        "seconds": 1.891
+      },
+      {
+        "label": "account-live-plan",
+        "args": [
+          "--project",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/consumer",
+          "github",
+          "--account",
+          "s3loy",
+          "plan",
+          "--collection",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/collection",
+          "--policy",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/policy.toml",
+          "--repo",
+          "s3loy/cli-release-kit-acceptance",
+          "--tag",
+          "kit-acceptance-20261116-c808876a",
+          "--output",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-account-20261116/account-plan-807242154ace.json"
+        ],
+        "exit": 0,
+        "seconds": 2.522
+      },
+      {
+        "label": "account-live-verify",
+        "args": [
+          "--project",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/consumer",
+          "github",
+          "--account",
+          "s3loy",
+          "verify",
+          "--collection",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/collection",
+          "--policy",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/policy.toml",
+          "--output",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-live-acceptance-20261116/attempt"
+        ],
+        "exit": 0,
+        "seconds": 9.879
+      }
+    ],
+    "ambient_invalid_tokens_ignored_for_explicit_account": true,
+    "global_account_state_unchanged": true,
+    "account_before": [
+      {
+        "login": "s3loy",
+        "active": true,
+        "state": "success"
+      }
+    ],
+    "account_after": [
+      {
+        "login": "s3loy",
+        "active": true,
+        "state": "success"
+      }
+    ],
+    "remote_write_operations": false
+  }
+}

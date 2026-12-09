@@ -1,0 +1,177 @@
+{
+  "date": "2026-11-15",
+  "scope": "execution protocol 3 worker assignments, unit checkpoint recovery, candidate imports, project-key rebuilds and complete result collections",
+  "implementation": "cli-release-kit-engine/0.1.0",
+  "working_tree_changes_included": true,
+  "engine_source_id": "b9d63a234731030b4aaecced0aa63524a2d1bbc44fb71e65024f3d3d0dc7c5fc",
+  "source_sha256": {
+    "Cargo.lock": "6088d192fe0fbf9a1b7da210558d1dea06772cc562232a8df5962ef546b4729c",
+    "Cargo.toml": "7a03c7b7ac34e93e3a632ba009bd27a24b065271524cbd9fc76893381de7b48e",
+    "build.rs": "6803a46bf2d56dd8afd57ca67d571bada9f4a03696cbac141676e5ee1415d2d0",
+    "src/archive.rs": "5ee2dd5d8d7e27eef1d698b04c244063535a47fde8cf84456f615ddbc5b72322",
+    "src/cohort/bundle.rs": "6ec62331058159bfc3c6bbbdc1f793cab732783d2f90e0bbca1dee0859184b56",
+    "src/cohort/crypto.rs": "7e6e62d211b268987b9406743c82aa90b3595e3118a634d0f7a172f2c29e05b1",
+    "src/cohort/io.rs": "01a5d16f8e7010d883944f71154961c93816c56982fe89276f5cd08616e33c03",
+    "src/cohort/mod.rs": "0eef5333e2e17c9a62bcfe70165f5b588ea032cfc271cbb57ae3b70cc3e2643a",
+    "src/cohort/model.rs": "260bca437598ff01b2dac7fe6dcfc4b1478a1fe023423c94e2c5bb74dce5b4ec",
+    "src/cohort/plan.rs": "78c2398186f577344e0f1f3277f46052ba2966307e9c7dec08d7c5ffa47f590e",
+    "src/cohort/run.rs": "2be3c8f12e700de3b7690123d8f91a01c45adbf6a0fb5d7ab14de965c19e2412",
+    "src/config.rs": "2bd97ab44f687db73cc99fdff5299b7dcb79befdba37ab1b645eca9eeda6ba69",
+    "src/execute.rs": "012ecf843ebf419e24d81bd99c6a40931c63e50bbac3efc8fafbfc0a4438ea23",
+    "src/lib.rs": "d3daf23fe46ba38735c36291817644aa39775237036c43e233c3e4c5890d0a08",
+    "src/main.rs": "b660ad6a3abfe273271b3863873d38491f04e7e79c62c8bdb743a5cb92686854",
+    "src/model.rs": "82d7816b4d0467c657d2c9748958faeaa9a4ff87ee904faf10c2ec72e385bc16",
+    "src/plan.rs": "30a53a12c1aaba28a031314621193677fdb683a4d47577887a4c107646120162",
+    "src/process.rs": "575888ce81df75aaa4e5537a9e7dc32641aa5a56d9c03957fbccd68d10135d7a",
+    "src/source.rs": "75f237816e1c8a074f7bfb5c641d66deb3baba174ac3512e1bd57ea67ae105df",
+    "src/v2/builder.rs": "36043829697d43ebe2540e37625c8654641ea03bc2fdf31ed2641a4fe0b2d70c",
+    "src/v2/contract.rs": "3381c2b6df2e7eb9cc920299dcf70954780c364aaf842105753521876cf89ce3",
+    "src/v2/mod.rs": "0a8bfbcfaf86ce783ac96efb97960778c3f19e0f5faca0123b792effa22bd59e",
+    "src/v2/model.rs": "0701a3c730d7f2964df0100067ddffd89d2a7ba74d3df40cc8d661cd32d75553",
+    "src/v2/plan.rs": "eb41ce8b6a2f318112b2b5542074847c5d8637b937abf2ce2091f2ec587ba397",
+    "src/v2/run.rs": "da4bf5fe056c604df856e1673dfd6a0605f80ffec76e090921adb362871520d1",
+    "src/verify.rs": "259b06e5ef954256058ed3eef684c3ac2e3db79b4a1e47ac7e3bc9ebffbe7c5f",
+    "tests/cohort.rs": "7637f79f6240d3bd486a95a4490f5f7dc025f149ed12709a009c2d13d67989bb",
+    "tests/common/mod.rs": "400a9730cfb0b3413371aecc26e1423b1f788848a87348eb2cd43101358bb462",
+    "tests/engine.rs": "2c04cefb3d0401521fd423ccce663b730bb4387ae4a542edaeda6f4d18df112d",
+    "tests/engine_failures.rs": "c234f08301e398a614de6e7764353ed61aadc69468864d1929f243c8fa76d2c2",
+    "tests/multilang.rs": "b7c40b9df317097009baf84a181f545f5dde4d19fe483823563e7ade5bac44ea",
+    "tests/source_links.rs": "f85b5ed471779d12190bf595c024af7a1a88ec1c82127f6eabef635c3cf75575",
+    "tests/version_selection.rs": "99d380270aa51e7c617e0ee7ccea5690c0d6b38e302842871730d9313fc70e6c"
+  },
+  "checks": {
+    "rust_tests": 64,
+    "rust_tests_passed": 64,
+    "legacy_python_tests": 24,
+    "legacy_python_tests_passed": 24,
+    "rust_fmt": "passed",
+    "clippy_all_targets": "passed with -D warnings",
+    "source_install": "final source installed with --locked --offline into a fresh root",
+    "verified_source_id": "b9d63a234731030b4aaecced0aa63524a2d1bbc44fb71e65024f3d3d0dc7c5fc",
+    "pre_commit": "passed on all 116 tracked and untracked source files",
+    "installed_binary_sha256": "5b02bee384964ce50ce9229efed5b925fb5d687d59146b095fe37afa31f3e166",
+    "installed_cli": "relocated policy collection, older producer and schema 2 Git-only verification passed; empty-PATH source-free status and protocol 3 doctor passed; mismatched producer execution rejected before output creation",
+    "git_diff_check": "passed",
+    "staged_changes": false
+  },
+  "integration_boundaries": [
+    "Mixed Rust/Go assignments probe only their selected language toolchains",
+    "Candidate imports remain data; unsigned and out-of-policy results cannot enter a collection",
+    "Trusted fresh rebuilds bind the candidate digest comparison and new archive",
+    "Completed checkpoint corruption and changed executable or compiler identities are rejected",
+    "Interrupted hook units require a retry decision unless replay safety was declared",
+    "Concurrent writers are rejected; retries get fresh invocation paths",
+    "Missing, duplicated, extra and build-only units cannot form a complete collection",
+    "Malformed paths, links, duplicate JSON keys and undeclared members are rejected",
+    "Collection preparation verifies privately before atomic installation without replacing an existing output"
+  ],
+  "native_consumer": {
+    "name": "GoAWK",
+    "version": "v1.30.1",
+    "upstream_commit": "fa6df5c3ff1e6532e76faa6c756784836731f4e4",
+    "upstream_url": "https://github.com/benhoyt/goawk/tree/v1.30.1",
+    "consumer_source_commit": "72f858bc8abf2f0f188c518c16dde9fe6f83a347",
+    "upstream_modifications": [
+      "release.toml",
+      "release/check.py",
+      "release/pause.sh"
+    ],
+    "plan_id": "6d35a43e0c79f6f45b5451a8588294e2a69a8f80809f13a8dfa48b5c298e1457",
+    "platforms": [
+      "macos-aarch64",
+      "linux-aarch64"
+    ],
+    "mac_engine_sha256": "a40ad2b7113050ed1b4e0076bb1b93eea7dd45b285f2a7f4a4ac617c14905f91",
+    "linux_engine_sha256": "8ccfc0457f0db16a0e5e13b976de431eae026ad2c813015212242b0bc621b533",
+    "linux_network_disconnected": true,
+    "linux_memory_bytes": 805306368,
+    "linux_nano_cpus": 1000000000,
+    "linux_mounts": [],
+    "runtime_checks": [
+      "version",
+      "arithmetic",
+      "stdin aggregation",
+      "uppercase conversion",
+      "invalid AWK rejection"
+    ],
+    "hard_kill_recovery": {
+      "first_checkpoint_unchanged": true,
+      "first_unit_not_rebuilt": true,
+      "old_child_alive_after_engine_kill": true,
+      "old_child_alive_during_resume": true,
+      "old_child_group_cleaned": true
+    },
+    "collection_id": "53a0b7a075096b62a9345b74edc1d5c12894f1cb667e951651c1d5da82f9a4bf",
+    "collection_status": "prepared",
+    "signed_units": 3,
+    "independent_python_tarfile": "passed",
+    "git_only_collection_verify": "passed",
+    "archives": [
+      {
+        "name": "goawk-checked-v1.30.1-linux-aarch64.tar.gz",
+        "sha256": "29e53ee1047157130913f1fbebb8b9344dcb7ac1f393a1120c320767d78c555c",
+        "binary_sha256": "a9c62ac81fbe681945e6596f76ae87e865e92c6962c4aec20cbd4f34c5cce460",
+        "binary_format": "ELF",
+        "members": [
+          "LICENSE.txt",
+          "README.md",
+          "goawk"
+        ]
+      },
+      {
+        "name": "goawk-checked-v1.30.1-macos-aarch64.tar.gz",
+        "sha256": "a02229315d710122bb9f965ebecf32e1c4c39029b35bb318d509aa4ff1348e3f",
+        "binary_sha256": "7792a9bf89b245dfad513cb0d84fb009ffe98f16e2fb9a9f89db1b902fafe033",
+        "binary_format": "Mach-O",
+        "members": [
+          "LICENSE.txt",
+          "README.md",
+          "goawk"
+        ]
+      },
+      {
+        "name": "goawk-paused-v1.30.1-macos-aarch64.tar.gz",
+        "sha256": "a02229315d710122bb9f965ebecf32e1c4c39029b35bb318d509aa4ff1348e3f",
+        "binary_sha256": "7792a9bf89b245dfad513cb0d84fb009ffe98f16e2fb9a9f89db1b902fafe033",
+        "binary_format": "Mach-O",
+        "members": [
+          "LICENSE.txt",
+          "README.md",
+          "goawk"
+        ]
+      }
+    ],
+    "raw_evidence": "target/engine-cohort-20261115",
+    "engine_source_id": "bd5f55a934a9f53aecdae79ac918af0784e01f61fbaa692288e4809f5be8c494",
+    "producer_source_snapshot": "target/engine-cohort-20261115/producer-source",
+    "subsequent_changes": "Final source changes report retry IDs and protocol 3 doctor capabilities; execution, checkpoint and bundle contracts are unchanged. The final reader rechecks this collection."
+  },
+  "compatibility": {
+    "configuration": "schema 2 retained; execution protocol 3 is opt-in",
+    "legacy_schema1_and_schema2": "existing Rust acceptance cases passed",
+    "compatible_reader_source_identity": "prior producer verify/status passed; executing its plan with a different engine source was rejected before output creation",
+    "native_collection_final_reader": "final installed binary verified the preserved native producer collection with Git only"
+  },
+  "limitations": [
+    "The project-key policy is self-managed; GitHub OIDC, Sigstore and hosted workflow authorization are not implemented",
+    "GitHub Release upload, publication reconciliation and rollout recovery are not implemented",
+    "Native consumer acceptance for this protocol covers GoAWK on macOS ARM64 and Linux ARM64; Windows and x86_64 were not qualified",
+    "GoAWK has no external Go module dependencies; dependency-heavy Go consumers, cgo and Go workspaces remain unqualified",
+    "Workers execute units serially; local bounded parallel scheduling and performance benchmarking remain separate work",
+    "Trust depends on reviewed source and protected signing jobs; signatures do not prove source equivalence independently",
+    "Recovery tolerates process interruption using isolated paths; it does not clean arbitrary orphan processes or provide exactly-once hooks",
+    "Power-loss durability and Windows ACL behavior were not exercised",
+    "Native package formats remain pending"
+  ],
+  "publication_ready": false,
+  "hosted_ci_executed": false,
+  "remote_writes": false,
+  "commits_created": false,
+  "evidence_cleanup": {
+    "container_id": "39fd80fb90261bb65064621e80699699e3133f0539b24bd0b7c02bd6432340e0",
+    "container_removed": true,
+    "ephemeral_private_key_removed": true,
+    "private_key_retained": false,
+    "shared_resources_modified": false
+  }
+}

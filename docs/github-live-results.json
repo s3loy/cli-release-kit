@@ -1,0 +1,144 @@
+{
+  "status": "draft_complete",
+  "repository": "s3loy/cli-release-kit-acceptance",
+  "repository_id": 1459053228,
+  "private": true,
+  "release_id": 446230919,
+  "draft_url": "https://github.com/s3loy/cli-release-kit-acceptance/releases/tag/untagged-1f90f630cf559b17a112",
+  "draft": true,
+  "published_at": null,
+  "tag": "kit-acceptance-20261116-c808876a",
+  "source_commit": "c808876a4e579fca92a386cfc1180c732ddea05c",
+  "engine_sha256": "c52375cc8810fa627778f759b098cb3c752ce9175cd2a482a35628593e5e396d",
+  "plan_id": "b0620bd4d45a308316861f06cc56ad1a2f8759a12343bf401c28277cf10ac01f",
+  "remote_asset_ids": {
+    "go-demo-0.8.1-macos-aarch64.tar.gz": 751754100,
+    "rust-demo-0.4.2-macos-aarch64.tar.gz": 751754390,
+    "SHA256SUMS": 751753759
+  },
+  "remote_assets": [
+    {
+      "id": 751754100,
+      "name": "go-demo-0.8.1-macos-aarch64.tar.gz",
+      "size": 2209173,
+      "digest": "sha256:c4a6e95d2e60f99f048e66394d12cab1d0e2b3a2bbe95d1a0c090db7c4dc919e",
+      "state": "uploaded"
+    },
+    {
+      "id": 751754390,
+      "name": "rust-demo-0.4.2-macos-aarch64.tar.gz",
+      "size": 175202,
+      "digest": "sha256:a8513445c1f03ec18a12928eab0b0ac0ef4d7ff0dd04d2da81f19477fb885cc8",
+      "state": "uploaded"
+    },
+    {
+      "id": 751753759,
+      "name": "SHA256SUMS",
+      "size": 204,
+      "digest": "sha256:48067d435603a90eb45774dcab4544820eccb18d3c354176d4c357bb1b94440d",
+      "state": "uploaded"
+    }
+  ],
+  "retained_for_review": true,
+  "automatically_published": false,
+  "commands": [
+    {
+      "label": "plan",
+      "exit": 0,
+      "seconds": 1.623
+    },
+    {
+      "label": "stage",
+      "exit": 0,
+      "seconds": 37.929
+    },
+    {
+      "label": "resume-complete",
+      "exit": 0,
+      "seconds": 9.244
+    },
+    {
+      "label": "verify",
+      "exit": 0,
+      "seconds": 8.838
+    },
+    {
+      "label": "remote-release",
+      "exit": 0,
+      "seconds": 0.707
+    },
+    {
+      "label": "remote-repository",
+      "exit": 0,
+      "seconds": 0.626
+    },
+    {
+      "label": "remote-tag",
+      "exit": 0,
+      "seconds": 0.633
+    }
+  ],
+  "independent_downloads": [
+    {
+      "name": "SHA256SUMS",
+      "asset_id": 751753759,
+      "size": 204,
+      "sha256": "48067d435603a90eb45774dcab4544820eccb18d3c354176d4c357bb1b94440d",
+      "downloaded_bytes_match": true
+    },
+    {
+      "name": "go-demo-0.8.1-macos-aarch64.tar.gz",
+      "asset_id": 751754100,
+      "size": 2209173,
+      "sha256": "c4a6e95d2e60f99f048e66394d12cab1d0e2b3a2bbe95d1a0c090db7c4dc919e",
+      "downloaded_bytes_match": true,
+      "version_output": "go-demo 0.8.1",
+      "runtime_json_passed": true
+    },
+    {
+      "name": "rust-demo-0.4.2-macos-aarch64.tar.gz",
+      "asset_id": 751754390,
+      "size": 175202,
+      "sha256": "a8513445c1f03ec18a12928eab0b0ac0ef4d7ff0dd04d2da81f19477fb885cc8",
+      "downloaded_bytes_match": true,
+      "version_output": "sparrow 0.4.2",
+      "runtime_json_passed": true
+    }
+  ],
+  "downloaded_runtime_checks": "Rust and Go version and JSON behavior passed",
+  "draft_after_all_checks": true,
+  "resume_preserved_asset_ids": true,
+  "workflow_inventory": [
+    {
+      "name": "Dependency Graph",
+      "path": "dynamic/dependabot/update-graph",
+      "state": "active"
+    }
+  ],
+  "workflow_inventory_note": "GitHub automatically exposes a dynamic Dependency Graph workflow; no workflow dispatch was requested and no account/repository automation settings were changed",
+  "initial_independent_check": "All downloads/runtime checks passed; an extra assumption of zero system workflows failed and was corrected after observing GitHub dynamic/dependabot/update-graph.",
+  "date": "2026-11-16",
+  "scope": "Real private GitHub.com draft upload and recovery for one fixed Rust and Go macOS ARM64 fixture",
+  "publisher_engine_source_id": "d61dc47bd1b3723bc22585bf18bf0d0ae90cc6335753b03aa06898c5bf5b687d",
+  "collection_id": "2b3b548a4b4931ead97b9cafab32800f77f82dafc1b289609941ab38da5d0335",
+  "policy_id": "c0d870b1694ccfdde6d558f079ab7da15b8babef1b1acbdcc55affe0b6b7509b",
+  "evidence": "target/github-live-acceptance-20261116",
+  "maintained_checkout_committed_or_pushed": false,
+  "limitations": [
+    "A private personal repository credential path and two small macOS ARM64 fixture binaries were accepted; no organization policy or other target platform acceptance is implied",
+    "Hosted workflow dispatch was not requested; the observed dynamic Dependency Graph workflow is recorded rather than assumed absent",
+    "Final publication remains manual; the accepted release is retained as a draft",
+    "The account-capable engine is a later compatible read-only verifier, not the producer of the original upload plan"
+  ],
+  "later_account_verifier": {
+    "engine_source_id": "57ec2652d3fb0a6cc3409599fb42f6f53d6ed93f4c420e94f60cc8ca8e4f984b",
+    "engine_sha256": "807242154ace4e899054fa076c5250858f0ee8729639e235cdce74cd98524def",
+    "selected_account": "s3loy",
+    "ambient_invalid_tokens_ignored": true,
+    "global_account_unchanged": true,
+    "remote_mutations": false,
+    "command_exit": 0,
+    "evidence": "target/github-account-20261116/account-live-verify.stdout"
+  },
+  "subsequent_package_rename_acceptance_record": "relship-results.json"
+}

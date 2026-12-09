@@ -1,0 +1,537 @@
+{
+  "date": "2026-11-16",
+  "scope": "Schema 3 / protocol 4: one checked payload per product and target, independently verified and recoverable multi-format packages, terminal settings, trusted collections, CI and GitHub draft integration",
+  "package": "relship",
+  "version": "0.1.0",
+  "project": "cli-release-kit",
+  "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+  "source_sha256": {
+    "Cargo.lock": "fabe7e147ab29cde1cb3c9c3290b7368d8420b5331b8b35c2a2d67684733bf43",
+    "Cargo.toml": "d12eb7b719ac37c7ea41f4a967140d44d9f234c309df46c05bbb9581b9a24f4e",
+    "build.rs": "ab5ac464971a1e7147f08f6e94a3304ec57740913b691b6dd85423698cbdd6e7",
+    "src/archive.rs": "5ee2dd5d8d7e27eef1d698b04c244063535a47fde8cf84456f615ddbc5b72322",
+    "src/bin/cli-release-kit-engine.rs": "ef1ea389adfc488b3f3a21a29a5b3142474fe9b1aa687598f0460b77fa6596c9",
+    "src/ci/bootstrap.rs": "3a68ee3018f51455e6c6e97a1cb719b77edd6fbe7b07828358d6b73aee6bb6bf",
+    "src/ci/config.rs": "7aaa0e019154a92acf0a974b31cc9e7fe79c0bbbc2a75086299f70bb2490b99b",
+    "src/ci/mod.rs": "1310d5504a623ebd1e25167cb20d9d27542daabd4289f2acbb363580ebdcc9b4",
+    "src/ci/model.rs": "21c0aae63c6c3e4a4abab7577f78e0e058a6371510a18dad8d139416e9b13845",
+    "src/ci/render.rs": "e56787557ece3f6ff8c740777ce624e0cbf70916c9d89a71cd0841f972015470",
+    "src/ci/run.rs": "bac326c8edf428d476dfd221825fab497f2d8447f23d5e25cd1ff42fb569d154",
+    "src/ci/schedule.rs": "ed53dfc84aa9ba759e63befa529be0f52022da783ea12ef773746d4e6e334609",
+    "src/ci/state.rs": "b6928110397c85209d80164a83b2880993c61836790b0c90dccf540be13050a5",
+    "src/ci/templates/install.ps1": "aebaf249403fb78cc5bb845510fdb158b2dbdda05038161b5a60fd670692d777",
+    "src/ci/templates/install.sh": "1d84d3199a8a7730886db2ea30c64b9d5eff90c011f02900b18cb4a0f6612b2d",
+    "src/cohort/bundle.rs": "11170c8ace2ac8ac1397c94bffcc6ab521d6867f5f324004b6b616ea3e2f622e",
+    "src/cohort/crypto.rs": "7e6e62d211b268987b9406743c82aa90b3595e3118a634d0f7a172f2c29e05b1",
+    "src/cohort/io.rs": "1f3b9a8fa689388e729007b129cf2889dd1b7733dc477dd26d35d82660cb9872",
+    "src/cohort/mod.rs": "0eef5333e2e17c9a62bcfe70165f5b588ea032cfc271cbb57ae3b70cc3e2643a",
+    "src/cohort/model.rs": "260bca437598ff01b2dac7fe6dcfc4b1478a1fe023423c94e2c5bb74dce5b4ec",
+    "src/cohort/plan.rs": "78c2398186f577344e0f1f3277f46052ba2966307e9c7dec08d7c5ffa47f590e",
+    "src/cohort/run.rs": "8f0b594048d9b14a0a89b0f02a1dc6e2b3424f656dec6bbc3c34626341fa9b69",
+    "src/config.rs": "2bd97ab44f687db73cc99fdff5299b7dcb79befdba37ab1b645eca9eeda6ba69",
+    "src/delivery/bundle.rs": "7e33f0173c273b77145dd954531a8f5be529bc04c4ebd0db5aedb27c85e24045",
+    "src/delivery/config.rs": "446f8ebbadfa175b857771247a387eb5d265a62eec3f25a72898dab932d37397",
+    "src/delivery/inspect.rs": "4e883cd5b9d6b3fbf9e528a1b8e95a323a16bb1da4034e8417dbb99f9136ea1d",
+    "src/delivery/migrate.rs": "382bd5eb39996bfd3140d309a2f2c215d3b61615c51db6593a2ffd83ea4c7d00",
+    "src/delivery/mod.rs": "fbf3157c63fb6f9cd32294654f1f9ebaab0078c383bf50ba79b85663d08536e0",
+    "src/delivery/model.rs": "2106abae585bf1d3bd3ea36c4163c3603ee70c62df351ae3cdc7a0e9baecc826",
+    "src/delivery/native.rs": "4570b593cc780205b08d497e866e5b8088aef362aa32eab951cae93667075982",
+    "src/delivery/plan.rs": "7b713a1ff4153f4c60126c47b4dcaa63b6b340a9d22677774f81a12184e9f097",
+    "src/delivery/proof.rs": "c1af436cf304da7a9e44be842431c4b125cfad164ccc54ffc088834b01a4545c",
+    "src/delivery/run.rs": "bb35011142507fae15f6df64f75b5c4f303575358868eb6e2167aa0f24bae637",
+    "src/delivery_cli.rs": "b979d81c74bb8df89927f6a2226e9932e018945de34ba05ae70f080f69b2d4bb",
+    "src/execute.rs": "012ecf843ebf419e24d81bd99c6a40931c63e50bbac3efc8fafbfc0a4438ea23",
+    "src/github/api.rs": "e59af5ac26ccc6a016e7e176cd7c72a2a47e3a9fde354be0c3801267751fdd29",
+    "src/github/auth.rs": "8164c08dd42f346b8feadf588fd54a41455660c8f8071eda9898f5e3741d497a",
+    "src/github/mod.rs": "cd9ea5aa734b58046096718f87d87c95b573ab1113f2b70efa950b6b18a1769c",
+    "src/github/model.rs": "a71e182e95ca24bf625621712b96feb987c9bc4dddcb8d264ef06cb3f945717a",
+    "src/github/plan.rs": "5c7ca605d561a9c439710ac82ef7982b2a49c274b84e67b506e718c33c778413",
+    "src/github/run.rs": "42b7eeff185004ddeacfd6ca955aa9f4d3418f2abcfeea9cb20b52d3dbf005fb",
+    "src/interactive.rs": "a5edc0cf6dc2ccbf2599bc9fcd4701cda5d650c8697fdc492ff1ced772ae2217",
+    "src/interactive_delivery.rs": "678df572bbcd20f42208981025a57c1eefe74f3f6db003a069176166415a138c",
+    "src/lib.rs": "b975d260d5e28021585e2f8da80fe331a16d1327611f359c8072c34b6b7e5c43",
+    "src/main.rs": "207c054f47b538cbcaaa1572d4f164946100fea69727b4832ea601991426a866",
+    "src/model.rs": "bb310672d21c94f62444015c6c61370b3a7352f28e8ea972116f9c80bfdb035e",
+    "src/plan.rs": "30a53a12c1aaba28a031314621193677fdb683a4d47577887a4c107646120162",
+    "src/process.rs": "575888ce81df75aaa4e5537a9e7dc32641aa5a56d9c03957fbccd68d10135d7a",
+    "src/settings.rs": "0ec242fc24940358f6ba17539fc8123898a9376c660d192738d167699e6dea87",
+    "src/source.rs": "75f237816e1c8a074f7bfb5c641d66deb3baba174ac3512e1bd57ea67ae105df",
+    "src/v2/builder.rs": "36043829697d43ebe2540e37625c8654641ea03bc2fdf31ed2641a4fe0b2d70c",
+    "src/v2/contract.rs": "3381c2b6df2e7eb9cc920299dcf70954780c364aaf842105753521876cf89ce3",
+    "src/v2/mod.rs": "0a8bfbcfaf86ce783ac96efb97960778c3f19e0f5faca0123b792effa22bd59e",
+    "src/v2/model.rs": "0701a3c730d7f2964df0100067ddffd89d2a7ba74d3df40cc8d661cd32d75553",
+    "src/v2/plan.rs": "eb41ce8b6a2f318112b2b5542074847c5d8637b937abf2ce2091f2ec587ba397",
+    "src/v2/run.rs": "da4bf5fe056c604df856e1673dfd6a0605f80ffec76e090921adb362871520d1",
+    "src/verify.rs": "259b06e5ef954256058ed3eef684c3ac2e3db79b4a1e47ac7e3bc9ebffbe7c5f"
+  },
+  "verification_source_sha256": {
+    "tests/ci.rs": "687a8a0110dac88ab3aa048a25b866d76405ca8c394c445cf1233f1d925500ee",
+    "tests/ci_delivery.rs": "13f025e01e204b8c6a00be50c3a6641f464c67850716216306f1ca327a23d7f4",
+    "tests/cohort.rs": "ae1d898cfc32deb852b2849ca7d8334109cbc6157d95dc9195c87f0bcdad37d8",
+    "tests/common/mod.rs": "a11713f628ab13e7a03439c3bf45fd1b4ec1d3b8764d1a472fec15e246e337fd",
+    "tests/common/terminal.rs": "31d25167ff2010762b1c37397a05af09611ff845d4bf7f3e86aac63d7e1f77b7",
+    "tests/delivery_config.rs": "d7cd495770c514d83c9ee83b87cbe536ff0bf703727040282072151a7620ca4d",
+    "tests/delivery_github.rs": "bd3ccbb682ffff8774d65e785e7b54403ab1c3202a80e1821f330f61d23307b7",
+    "tests/delivery_interactive.rs": "c10dfeea8ef508635ad065afb1523a5fac6b55f1eaad30d15ad070d99c68d009",
+    "tests/delivery_run.rs": "36a771eff94f02f2916f75598c1385f7f99b923e0c4a2ca5ed801266df06af23",
+    "tests/delivery_worker_cli.rs": "88004c900a21688ea1cf8382ecf152b23ccbae484ee97425e6486945f6a91e3e",
+    "tests/engine.rs": "99f8cee11c1c5f264591e05e778af894ff0c949cf4c81cf9b2166a1ce15ee826",
+    "tests/engine_failures.rs": "f5e4912419b2ae4fba491a6d87f9d0d468b4817f73ffdb52ecd13df8ae6b3b59",
+    "tests/github.rs": "e3199cd8b5a90ed0651808ba7851c51e990d45ce0352dee80c308f4da018c7b5",
+    "tests/github_auth.rs": "119a0ac4271764dfd5cc58304bfd6a978043fac741b7cae56e711bb23446f995",
+    "tests/interactive.rs": "b56ff92088888c418af17b58063f7a111a535cecf4156abc7a7422315111cae8",
+    "tests/multilang.rs": "4d9a864730c2bd7efc24d781faf071ffb3d330666ccdc385131786078742e322",
+    "tests/native_packages.rs": "d7a0b89ed7fa32de99c9fc118bf744777a03acf75e3a4915dbc8846e9452492a",
+    "tests/settings.rs": "64b9e0422ece2ec43253ab6f5d6f3ae5734368ff26e1e28755e39afc00ba9e35",
+    "tests/source_links.rs": "c574894f964d2f9ac43e5aedad546f2821b91cf4002716650a3a17d4aadbf603",
+    "tests/version_selection.rs": "3b7737faaa7a84bbb10514ac583a70b6bd48f3508546225a0416d126591fcc52"
+  },
+  "reader_sha256": {
+    "README.md": "6c3e744aa94f11f1ced3782b849ef7ac659bb0ba8ba5dd85b478c374c29ba443",
+    "docs/delivery.md": "27d3709fff687f661c0b4d8944bda11824f267d93591244865a4131bb9459468",
+    "docs/interactive.md": "dbda0870ca98076ac9625c581aaf4303a7a4d8179429f7187490d589b1822c48",
+    "docs/ci.md": "8b0d4c64b34b329a55c4d853c3c48a60a5a6f307dd96656f12f0394dc13a824a",
+    "docs/github.md": "7e98aaf5d23fdf0b8424b6da5cb256a3085d59e69463341ba746202b460d14db",
+    "docs/workers.md": "acba1461bf9f7647310b6b4bd0fd07baac91e6675a79e7008b7f35516acf3d28",
+    "docs/multilang.md": "21da3967b0d05a1e28503509a91593a6529c5b8054cd7ca8800f9fc43e64fee7",
+    "docs/linux-package-results.json": "ffe9280324b25f3abe90b0ef15bc1430698e47cf251fdda9b6e24dda66f167a2",
+    "docs/platform-results.json": "b7a25765e9c9b6b7f23408648ac7170d3746daaf38aeb0d81a8eb296abb81809",
+    "docs/performance-results.json": "5fc4d841c6a7d09f881fb6feef6c9f1cb61dcf7e996645d82cbd0b6dca6e8fb3"
+  },
+  "snapshot": "target/delivery-v4-20261116/source",
+  "checks": {
+    "status": "passed",
+    "rust_normal_tests_passed": 251,
+    "rust_default_ignored": 3,
+    "ignored_explanation": "One SIGKILL test helper is explicitly spawned by its parent test; two real-nFPM tests require an explicit backend path and passed separately.",
+    "python_tests_passed": 24,
+    "real_nfpm_opt_in_tests_passed": 2,
+    "real_nfpm_packages": 15,
+    "real_nfpm_detail": "Five native formats at stable and prerelease+metadata versions (10), plus all five with long asset paths (5); includes actual CPIO tampering after recomputing internal digests.",
+    "settings_tests_passed": 18,
+    "terminal_tests_passed": 21,
+    "terminal_detail": "9 protocol-4/settings PTY tests plus 12 legacy terminal tests; includes one payload/two archives and package-only recovery with build counter remaining 1.",
+    "clippy": "cargo clippy --locked --offline --all-targets -- -D warnings: passed",
+    "format": "cargo fmt --all -- --check: passed",
+    "precommit": "All configured hooks passed across the 171 then-existing maintained files, including all Rust and Python tests. The final evidence record and updated reader prose receive a separate file-scoped hook check.",
+    "logs": [
+      "target/delivery-v4-precommit-accepted.stdout",
+      "target/delivery-v4-precommit-accepted.stderr",
+      "target/delivery-v4-clippy-complete.stderr",
+      "target/delivery-v4-native-real-pinned.stdout"
+    ]
+  },
+  "implemented": {
+    "consumer_schema": 3,
+    "execution_protocol": 4,
+    "formats": {
+      "linux": [
+        "tar.gz",
+        "zip",
+        "deb",
+        "rpm",
+        "apk-v2",
+        "pacman",
+        "ipk"
+      ],
+      "macos": [
+        "tar.gz",
+        "zip"
+      ],
+      "windows": [
+        "tar.gz",
+        "zip"
+      ]
+    },
+    "architectures": [
+      "x86_64",
+      "aarch64"
+    ],
+    "native_backend": "nFPM 2.49.0, explicitly provisioned by the worker operator",
+    "scope": "Regular CLI executables and resources; no installation scripts, services or native package signatures.",
+    "build_reuse": "One sealed payload creates every selected package. Completed packages and payloads survive packaging failures; changed tool identity is rejected.",
+    "trust": "External bundles remain data-only candidates. Fresh source rebuilds sign distinct payload/package records; merge requires the exact complete policy-authorized set.",
+    "ci": "Explicit execution-protocol=4, canonical build ownership, per-owning-worker nFPM version and executable SHA256, backend preflight before key load and hooks; validated executable modes survive state transport.",
+    "publisher": "Existing draft plan/stage/resume/verify consumes protocol 3 or 4 collections after their respective full offline verifiers."
+  },
+  "installed_macos": {
+    "status": "passed",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "installed": {
+      "relship": {
+        "sha256": "89f164e44f1c8f6cf1668d2d8f452ca8c920b94ae07a6541daa5d9447e161e6e",
+        "size": 10855328,
+        "info": {
+          "ci_contracts": [
+            1
+          ],
+          "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+          "package": "relship",
+          "schema": 1,
+          "target": "aarch64-apple-darwin",
+          "version": "0.1.0"
+        },
+        "source_free_help": "passed"
+      },
+      "cli-release-kit-engine": {
+        "sha256": "b7d15f549c5b1d6f66ba2bc160d76d09eb328405c83a7cf32382519624cc6357",
+        "size": 10856848,
+        "info": {
+          "ci_contracts": [
+            1
+          ],
+          "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+          "package": "relship",
+          "schema": 1,
+          "target": "aarch64-apple-darwin",
+          "version": "0.1.0"
+        },
+        "source_free_help": "passed"
+      }
+    },
+    "bootstrap": [
+      {
+        "format": "binary",
+        "status": "passed",
+        "seconds": 0.509,
+        "sha256": "89f164e44f1c8f6cf1668d2d8f452ca8c920b94ae07a6541daa5d9447e161e6e",
+        "directory_mode": "0700",
+        "scratch_removed": true,
+        "source_free_build_info": "passed"
+      },
+      {
+        "format": "tar.gz",
+        "status": "passed",
+        "seconds": 0.472,
+        "sha256": "89f164e44f1c8f6cf1668d2d8f452ca8c920b94ae07a6541daa5d9447e161e6e",
+        "directory_mode": "0700",
+        "scratch_removed": true,
+        "source_free_build_info": "passed"
+      },
+      {
+        "format": "zip",
+        "status": "passed",
+        "seconds": 0.524,
+        "sha256": "89f164e44f1c8f6cf1668d2d8f452ca8c920b94ae07a6541daa5d9447e161e6e",
+        "directory_mode": "0700",
+        "scratch_removed": true,
+        "source_free_build_info": "passed"
+      }
+    ]
+  },
+  "installed_terminal": {
+    "status": "passed",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "fixture": "/Users/s3loy/workshop/project/cli-release-kit/target/delivery-v4-20261116/installed-consumer",
+    "attempt": "/Users/s3loy/workshop/project/cli-release-kit/target/delivery-v4-20261116/installed-consumer/target/relship/interactive/plan-1794823205574-4fb2487ea6cf2661/attempt",
+    "payloads": 1,
+    "packages": 2,
+    "settings_saved_in_real_pty": true,
+    "settings_terminal_modes_restored": true,
+    "build_confirmed_in_real_pty": true,
+    "runtime_checks": "required and passed",
+    "offline_verify": "passed",
+    "terminal_build_evidence": "Codex exec PTY session 28896; receipt and invocation logs retained",
+    "harness_note": "The first Python settings harness completed settings and checked termios, then stalled in waitpid after its shell child; terminated its own parent. The installed menu/build was exercised directly in exec PTY with TERM=xterm-256color."
+  },
+  "linux_arm64": {
+    "status": "passed",
+    "scope": "local Linux ARM64 container acceptance",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "workspace_source_still_matches_frozen_snapshot": true,
+    "engine": {
+      "exit_code": 0,
+      "elapsed_seconds": 18.409,
+      "source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "engine_sha256": "bb2de2441c2e93a9229b2c2f441f955d8fcdb8720f702aaef5c0277494a9c1cf",
+      "inspect_helper_sha256": "46e4a7eeb921778dda417ca9bb4540ddfb10b98c23635460ea0a3e0a578d546b"
+    },
+    "tools": [
+      {
+        "filename": "go1.27.3.linux-arm64.tar.gz",
+        "expected_sha256": "a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49",
+        "actual_sha256": "a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49",
+        "url": "https://go.dev/dl/go1.27.3.linux-arm64.tar.gz",
+        "bytes": 67076044
+      },
+      {
+        "filename": "nfpm_2.49.0_Linux_arm64.tar.gz",
+        "expected_sha256": "d4eee71839e92c68cbd3b101640bad32d2856fc551acae0635be9118e48c9d9c",
+        "actual_sha256": "d4eee71839e92c68cbd3b101640bad32d2856fc551acae0635be9118e48c9d9c",
+        "url": "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_arm64.tar.gz",
+        "bytes": 7248102
+      }
+    ],
+    "base_rust_image": "sha256:4732ca96fd086cb9be682050c3f0176288eebaac2b80aa2bcefccfaf198e1950",
+    "git_prepared_image": "sha256:5dd38f5e8e75afb49886a5b1cd1b295efc4eeb2deb2f607fa625be1036f2fea3",
+    "direct_cli": {
+      "status": "passed",
+      "source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "schema": 3,
+      "protocol": 4,
+      "planned_builds": 1,
+      "packages": 7,
+      "builds_after_worker": 1,
+      "builds_after_import": 1,
+      "builds_after_trusted_rebuild": 2,
+      "all_candidate_matches": true,
+      "publication_ready": false,
+      "collection_id": "2f83ccb7b4e1f7eaadb18de88e7d7ed8de1001192c39ab818edf0f0308d8cbd0"
+    },
+    "ci_native_profile": {
+      "status": "passed",
+      "source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "profile": "native",
+      "tools_from_path": true,
+      "pinned_nfpm_version": "2.49.0",
+      "pinned_nfpm_sha256": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731",
+      "count_before": 2,
+      "count_after_worker": 3,
+      "count_after_import": 3,
+      "count_after_rebuild": 4,
+      "own_worker_builds": 1,
+      "own_rebuild_builds": 1,
+      "packages_per_build": 7,
+      "all_candidate_matches": true,
+      "wrong_native_pin_rejected_before_key_load_and_build": true,
+      "unsigned_ci_worker": true,
+      "signed_fresh_ci_rebuild": true,
+      "offline_verify_without_go_or_nfpm": true,
+      "install_profile_url_is_unused_fixture": true,
+      "bootstrap_download_qualification": false,
+      "packages": [
+        {
+          "format": "tar.gz",
+          "filename": "bird-1.2.3-linux-aarch64.tar.gz",
+          "sha256": "d6a4fcdedfb9540ebca28673997697a107d4624a3535287cd60138948f040c64",
+          "matches_direct_cli": true
+        },
+        {
+          "format": "zip",
+          "filename": "bird-1.2.3-linux-aarch64.zip",
+          "sha256": "8eba82620412002c94a3550210e06e8d132a192089fe9ce2ef3d6324973b54a2",
+          "matches_direct_cli": true
+        },
+        {
+          "format": "deb",
+          "filename": "bird-1.2.3-linux-aarch64.deb",
+          "sha256": "4d97155a666b3ead2a46066e0b251359b42315b774f79cb56c61889208fa4fb0",
+          "matches_direct_cli": true
+        },
+        {
+          "format": "rpm",
+          "filename": "bird-1.2.3-linux-aarch64.rpm",
+          "sha256": "c7a10bd2e0df6fa454436c3ea24633a50534af146deba5c0e1a89a33e155184b",
+          "matches_direct_cli": true
+        },
+        {
+          "format": "apk",
+          "filename": "bird-1.2.3-linux-aarch64.apk",
+          "sha256": "56be32f5afe1e5b1ae7c5cd5abe93f4f32e800e829fd0beac22221da6e05cef8",
+          "matches_direct_cli": true
+        },
+        {
+          "format": "pacman",
+          "filename": "bird-1.2.3-linux-aarch64.pkg.tar.zst",
+          "sha256": "b755942f9e126c03c70f76ba997537b6b7a91a4a8134ec5108c81fd490fbf34b",
+          "matches_direct_cli": true
+        },
+        {
+          "format": "ipk",
+          "filename": "bird-1.2.3-linux-aarch64.ipk",
+          "sha256": "b06b8bf9693bb0920e34734b2e809378e826d9b9c57e32ac553db77cc241c519",
+          "matches_direct_cli": true
+        }
+      ]
+    },
+    "runtime": {
+      "status": "passed",
+      "native_arch": "aarch64",
+      "observed_version": "bird 1.2.3",
+      "static_elf": true,
+      "no_elf_interpreter": true,
+      "no_dynamic_needed": true,
+      "executed": [
+        "shared-payload",
+        "tar.gz",
+        "zip",
+        "deb"
+      ],
+      "package_manager_install_qualification": false
+    },
+    "artifact_inspections": {
+      "count": 7,
+      "all_match_signed_records": true,
+      "method": "same-engine bounded nonextracting inspector",
+      "evidence": "artifact-inspections.json"
+    },
+    "resource_contract": {
+      "network": "none",
+      "cpus": 2,
+      "memory_bytes": 2147483648,
+      "pids_limit": 512,
+      "readonly_rootfs": true,
+      "readonly_consumer": true,
+      "readonly_engine": true,
+      "readonly_tools": true,
+      "evidence": "logs/final-runtime-environment.stdout"
+    },
+    "evidence": {
+      "package_records": "package-records.json",
+      "artifact_inspections": "artifact-inspections.json",
+      "source_identity": "frozen-source-identity.json",
+      "cli_counter_snapshot": "direct-cli-build-counter.txt",
+      "aggregate_final_counter": "run-work/acceptance-build-counter",
+      "verified_packages": "run-work/collection/verified",
+      "ci_verified_packages": "run-work/ci-collection/verified",
+      "logs": "logs"
+    },
+    "boundaries": {
+      "package_manager_install_matrix_qualified": false,
+      "remote_bootstrap_download_qualified": false,
+      "github_actions_remote_qualified": false,
+      "published": false,
+      "maintained_source_edited": false,
+      "maintained_tests_edited": false,
+      "maintained_docs_edited": false,
+      "host_system_install_performed": false,
+      "existing_containers_modified": false,
+      "own_containers_remaining": false
+    }
+  },
+  "actual_apk_install": {
+    "started_at_utc": "2026-11-16T10:11:47.917378+00:00",
+    "seconds": 0.322,
+    "exit_code": 0,
+    "passed": true,
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "image_id": "sha256:901e593c95dc85f5a729f5765516321366ef4ac401821431d408897e95287d0a",
+    "package_sha256": "56be32f5afe1e5b1ae7c5cd5abe93f4f32e800e829fd0beac22221da6e05cef8",
+    "package_sha256_unchanged": true,
+    "alpine_release": "3.24.4",
+    "apk_tools": "apk-tools 3.0.9-r0, compiled for aarch64.",
+    "execution_stdout": "bird 1.2.3",
+    "binary_mode": "0755",
+    "document_mode": "0644",
+    "installed_files_match_record": true,
+    "uninstall_files_absent_and_database_empty": true,
+    "preexisting_running_containers_still_running": true,
+    "own_containers_remaining": 0,
+    "isolation": {
+      "network": "none",
+      "rootfs": "read-only",
+      "capabilities": "all dropped",
+      "installation_root": "/tmp/root",
+      "temporary_storage": "private /tmp tmpfs",
+      "package_mount": "read-only",
+      "host_installation": false,
+      "trust_store_mutated": false,
+      "trust_acceptance": "Explicit --allow-untrusted and --force-non-repository for local package only"
+    },
+    "scope": "One final engine-generated APK v2 installed, executed and uninstalled by native aarch64 apk-tools in a temporary private root; no upgrade or other package-manager matrix in this acceptance",
+    "signature_scope": "Engine record proof is present in input record; apk package-manager trust/signature validation was bypassed explicitly for this local unsigned package acceptance",
+    "evidence": [
+      "input.json",
+      "image.json",
+      "command.json",
+      "command.txt",
+      "lifecycle.sh",
+      "stdout.log",
+      "stderr.log",
+      "containers-before.json",
+      "containers-after.json",
+      "own-containers-after.json"
+    ]
+  },
+  "publisher_v4_acceptance": {
+    "method": "Local in-memory FakeApi using the real publisher implementation",
+    "tests_passed": 2,
+    "fixture": "One actual Rust build -> two archives; fresh trusted rebuild -> signed merge; draft plan/stage/verify -> two package assets plus original SHA256SUMS.",
+    "asset_checks": "Actual uploaded bytes are independently downloaded and hashed when the fake server omits digests.",
+    "failure_checks": "Missing or same-size corrupted package rejected by plan creation and stale-plan staging before any FakeApi reads or writes.",
+    "remote_requests": false,
+    "test_source": "tests/delivery_github.rs"
+  },
+  "legacy_compatibility": {
+    "status": "passed",
+    "method": "The new installed relship independently verified the retained old protocol-3 signed collection with its original source and trust policy.",
+    "collection_id": "2b3b548a4b4931ead97b9cafab32800f77f82dafc1b289609941ab38da5d0335",
+    "producer_engine_source_id": "d61dc47bd1b3723bc22585bf18bf0d0ae90cc6335753b03aa06898c5bf5b687d",
+    "verifier_engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "old_records_rewritten": false,
+    "evidence": "target/delivery-v4-20261116/legacy-collection-verify.stdout"
+  },
+  "review": {
+    "reviewer": "Astra, bounded independent review plus follow-up of its findings",
+    "resolved": [
+      "Sync native candidate bytes before hardlink and checkpoint files before directory rename; use writable non-truncating handles for Windows FlushFileBuffers compatibility.",
+      "Verify RPM header SHA1/SHA256, actual compressed payload SHA256 and its algorithm, raw main-header/payload MD5, both size fields and the fixed signature control-tag set.",
+      "Support bounded GNU long names and PAX path while rejecting unsupported path/size/uid/link overrides; preserve actual CPIO checks independently of RPM digests."
+    ],
+    "windows_runtime_qualification": false
+  },
+  "corrected_checks_and_preserved_first_failures": [
+    {
+      "case": "An early integration test compiled against a source identity being changed by concurrent implementation work.",
+      "resolution": "Freeze production sources before final builds and rerun with one exact source identity; identity validation was retained.",
+      "evidence": "Root tool transcript and subsequent final acceptance."
+    },
+    {
+      "case": "Old ipk x86_64 assertion expected Debian amd64.",
+      "resolution": "Use the actual nFPM ipk x86_64 value; Debian remains amd64.",
+      "evidence": "target/delivery-v4-tests.stdout"
+    },
+    {
+      "case": "Real build exceeded the PTY harness 15-second prompt deadline under concurrent compiler load.",
+      "resolution": "Only post-build waits receive a bounded 120-second allowance; all result and terminal assertions remain.",
+      "evidence": "target/delivery-v4-precommit.stdout"
+    },
+    {
+      "case": "Old settings tests rejected newly supported schema 3 and assumed lowercase diagnostic text.",
+      "resolution": "Assert schema 3 acceptance, preserve schema 4/unknown-field/unsupported-format rejection and compare the unavailable reason case-insensitively.",
+      "evidence": "target/delivery-v4-precommit-final.stdout"
+    },
+    {
+      "case": "Two test-only needless clones failed clippy.",
+      "resolution": "Use slice::from_ref and rerun all-target clippy.",
+      "evidence": "target/delivery-v4-clippy.stderr"
+    },
+    {
+      "case": "Real-nFPM opt-in invocation initially lacked its required environment variable; a subsequent shell assignment contained an invalid name.",
+      "resolution": "Explicit absolute RELSHIP_NFPM path; both opt-in tests passed.",
+      "evidence": [
+        "target/delivery-v4-native-real.stdout",
+        "target/delivery-v4-native-real-configured.stderr",
+        "target/delivery-v4-native-real-pinned.stdout"
+      ]
+    }
+  ],
+  "evidence_root": "target/delivery-v4-20261116",
+  "native_backend_research": "target/native-delivery-research-20261116",
+  "dependency_delta": "target/delivery-v4-20261116/dependency-delta.json",
+  "limits": [
+    "macOS ARM64 and Linux ARM64 received the recorded native-architecture acceptance. Linux x64 under amd64 emulation and macOS x64 under Rosetta passed additional runtime and common-plan checks. Windows Go cross-builds retain build-only status; physical x64 and Windows runtime remain unqualified.",
+    "The recorded ARM64 managers passed local install/upgrade/run/uninstall; complete distribution, SDK, repository and signature matrices remain unqualified.",
+    "Other OSes, ARM32 variants, macOS/Windows installers, services, install scripts, native package signing and GitHub OIDC verification are not implemented.",
+    "Native formats use package-manager version ordering. The pacman prerelease mapping does not promise SemVer ordering; review native_version before upgrades.",
+    "nFPM is preprovisioned; the controlled URL bootstrap installs relship only.",
+    "Inactive OS defaults can be selected, but native metadata must be declared when adding their targets; the guide documents target-first selection and the TOML/manual ordering alternative.",
+    "The generated Actions workflow has no new hosted run or remote release acceptance. Current draft integration tests use a local FakeApi.",
+    "A bounded Linux ARM64 small-Go workload compares one-build/seven-format execution with seven serial single-format attempts on the same engine; see performance-results.json for measured values and limits. No general throughput, memory or latency improvement is claimed."
+  ],
+  "publication_ready": false,
+  "remote_writes_this_increment": false,
+  "staged_or_committed_this_increment": false,
+  "previous_evidence_preserved": true,
+  "followup_acceptance": {
+    "linux_package_lifecycle": "linux-package-results.json",
+    "scope": "Five recorded ARM64 managers passed install, upgrade, run and uninstall; distribution/SDK/repository/signature matrices remain separate.",
+    "platforms": "platform-results.json",
+    "performance": "performance-results.json",
+    "four_worker_common_plan": "platform-results.json#common_plan_four_workers",
+    "windows_go_build_only": "platform-results.json#windows_go_build_only",
+    "protocol4_four_profile_ci": "platform-results.json#protocol4_ci_adapter",
+    "publisher_state_transport": "platform-results.json#protocol4_publisher_state_transport"
+  },
+  "reader_snapshot": "target/publisher-state-ci-acceptance-20261116/reader-snapshot"
+}

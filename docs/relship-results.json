@@ -1,0 +1,233 @@
+{
+  "date": "2026-11-16",
+  "scope": "Rename the Rust package, crate and public CLI to relship while retaining the cli-release-kit project name and legacy executable compatibility",
+  "project": "cli-release-kit",
+  "package": "relship",
+  "crate": "relship",
+  "default_run": "relship",
+  "primary_binary": "relship",
+  "compatibility_binary": "cli-release-kit-engine",
+  "version": "0.1.0",
+  "engine_source_id": "30d2bdea9483b2efa9bd1a6465073c43765c58a86211cba42e3d7626c8a63bfa",
+  "source_sha256": {
+    "Cargo.lock": "b496afda98899313758ff891b339154ae77658391611c7f2ee3747a55fd2fe34",
+    "Cargo.toml": "f7202cea82b8ef80d8272efaf10fe6d8ffbd73dd5e52ae5506a468bb67171e2f",
+    "build.rs": "6803a46bf2d56dd8afd57ca67d571bada9f4a03696cbac141676e5ee1415d2d0",
+    "src/archive.rs": "5ee2dd5d8d7e27eef1d698b04c244063535a47fde8cf84456f615ddbc5b72322",
+    "src/bin/cli-release-kit-engine.rs": "ef1ea389adfc488b3f3a21a29a5b3142474fe9b1aa687598f0460b77fa6596c9",
+    "src/cohort/bundle.rs": "6ec62331058159bfc3c6bbbdc1f793cab732783d2f90e0bbca1dee0859184b56",
+    "src/cohort/crypto.rs": "7e6e62d211b268987b9406743c82aa90b3595e3118a634d0f7a172f2c29e05b1",
+    "src/cohort/io.rs": "1f3b9a8fa689388e729007b129cf2889dd1b7733dc477dd26d35d82660cb9872",
+    "src/cohort/mod.rs": "0eef5333e2e17c9a62bcfe70165f5b588ea032cfc271cbb57ae3b70cc3e2643a",
+    "src/cohort/model.rs": "260bca437598ff01b2dac7fe6dcfc4b1478a1fe023423c94e2c5bb74dce5b4ec",
+    "src/cohort/plan.rs": "78c2398186f577344e0f1f3277f46052ba2966307e9c7dec08d7c5ffa47f590e",
+    "src/cohort/run.rs": "06abf19f0653e585f7406a5d8c793c1c1f3ab65bc9866fcaaf8c34a1ae21cfe8",
+    "src/config.rs": "2bd97ab44f687db73cc99fdff5299b7dcb79befdba37ab1b645eca9eeda6ba69",
+    "src/execute.rs": "012ecf843ebf419e24d81bd99c6a40931c63e50bbac3efc8fafbfc0a4438ea23",
+    "src/github/api.rs": "e59af5ac26ccc6a016e7e176cd7c72a2a47e3a9fde354be0c3801267751fdd29",
+    "src/github/auth.rs": "8164c08dd42f346b8feadf588fd54a41455660c8f8071eda9898f5e3741d497a",
+    "src/github/mod.rs": "cd9ea5aa734b58046096718f87d87c95b573ab1113f2b70efa950b6b18a1769c",
+    "src/github/model.rs": "a71e182e95ca24bf625621712b96feb987c9bc4dddcb8d264ef06cb3f945717a",
+    "src/github/plan.rs": "796159feb8091738a79080a6d9eb05eaf972d1b948cb340f6f54d645db53998f",
+    "src/github/run.rs": "42b7eeff185004ddeacfd6ca955aa9f4d3418f2abcfeea9cb20b52d3dbf005fb",
+    "src/lib.rs": "337f3133ad612094ea768b09fa24f4bb2b5bd4bac27316f6d86b8f8e22240914",
+    "src/main.rs": "d9a65e88fa9319bfb069eda7b0e53ba2861f233626a8fe5312bd7cf47a803837",
+    "src/model.rs": "bb310672d21c94f62444015c6c61370b3a7352f28e8ea972116f9c80bfdb035e",
+    "src/plan.rs": "30a53a12c1aaba28a031314621193677fdb683a4d47577887a4c107646120162",
+    "src/process.rs": "575888ce81df75aaa4e5537a9e7dc32641aa5a56d9c03957fbccd68d10135d7a",
+    "src/source.rs": "75f237816e1c8a074f7bfb5c641d66deb3baba174ac3512e1bd57ea67ae105df",
+    "src/v2/builder.rs": "36043829697d43ebe2540e37625c8654641ea03bc2fdf31ed2641a4fe0b2d70c",
+    "src/v2/contract.rs": "3381c2b6df2e7eb9cc920299dcf70954780c364aaf842105753521876cf89ce3",
+    "src/v2/mod.rs": "0a8bfbcfaf86ce783ac96efb97960778c3f19e0f5faca0123b792effa22bd59e",
+    "src/v2/model.rs": "0701a3c730d7f2964df0100067ddffd89d2a7ba74d3df40cc8d661cd32d75553",
+    "src/v2/plan.rs": "eb41ce8b6a2f318112b2b5542074847c5d8637b937abf2ce2091f2ec587ba397",
+    "src/v2/run.rs": "da4bf5fe056c604df856e1673dfd6a0605f80ffec76e090921adb362871520d1",
+    "src/verify.rs": "259b06e5ef954256058ed3eef684c3ac2e3db79b4a1e47ac7e3bc9ebffbe7c5f",
+    "tests/cohort.rs": "ae1d898cfc32deb852b2849ca7d8334109cbc6157d95dc9195c87f0bcdad37d8",
+    "tests/common/mod.rs": "4082ab62bca5876edb2da0f258e95847e9ef9465310a6f9ba5576c4739bf7839",
+    "tests/engine.rs": "99f8cee11c1c5f264591e05e778af894ff0c949cf4c81cf9b2166a1ce15ee826",
+    "tests/engine_failures.rs": "f5e4912419b2ae4fba491a6d87f9d0d468b4817f73ffdb52ecd13df8ae6b3b59",
+    "tests/github.rs": "e3199cd8b5a90ed0651808ba7851c51e990d45ce0352dee80c308f4da018c7b5",
+    "tests/github_auth.rs": "119a0ac4271764dfd5cc58304bfd6a978043fac741b7cae56e711bb23446f995",
+    "tests/multilang.rs": "4d9a864730c2bd7efc24d781faf071ffb3d330666ccdc385131786078742e322",
+    "tests/source_links.rs": "c574894f964d2f9ac43e5aedad546f2821b91cf4002716650a3a17d4aadbf603",
+    "tests/version_selection.rs": "3b7737faaa7a84bbb10514ac583a70b6bd48f3508546225a0416d126591fcc52"
+  },
+  "locked_dependency_graph_unchanged": true,
+  "protocol_namespace": "cli-release-kit-engine/0.1.0",
+  "preserved_contracts": [
+    "Persisted producer namespaces, hash domains and historical acceptance records remain unchanged",
+    "Exact producer-source checks still apply to old execution plans; a command alias does not bypass them",
+    "The legacy Python prototype retains its existing package and command names",
+    "Both executable targets share the same CLI source and report the invoked target name in --version"
+  ],
+  "checks": {
+    "status": "passed",
+    "targeted_compatibility": "2 passed: main/legacy help and version, source-free successful/failed snapshot reads with identical output/exit behavior",
+    "default_cargo_run": "cargo run --locked --offline -- --version passed and selected relship",
+    "source_install": "cargo install --path . --locked --offline into a fresh root installed both binaries",
+    "prose_review": "English technical prose reviewed; Chinese detector below supported minimum; raw candidates and manual labels retained under evidence/prose-checks",
+    "rust_tests_passed": 133,
+    "rust_tests_ignored": 1,
+    "ignored_helper": "The single ignored SIGKILL helper is explicitly launched by its passing parent test",
+    "legacy_python_tests_passed": 24,
+    "pre_commit": "passed on all 130 tracked and untracked source files",
+    "clippy_all_targets": "passed with -D warnings",
+    "format": "passed",
+    "diff_check": "passed",
+    "staged_changes": false,
+    "preserved_source": "target/relship-rename-20261116/source"
+  },
+  "prior_account_acceptance": "github-auth-results.json",
+  "evidence": "target/relship-rename-20261116",
+  "limitations": [
+    "This is local source installation and read-only verification of the previously authorized private GitHub fixture, not registry publication or a public release",
+    "Organization credential policies and all other target platforms require their own acceptance"
+  ],
+  "initial_repository_check": {
+    "pre_commit_exit": 1,
+    "rust_suite": "passed",
+    "failure": "rustfmt import ordering and one shortened invocation after test crate renaming",
+    "correction": "cargo fmt --all; final full check repeated",
+    "evidence": "target/relship-rename-20261116/initial-format-failure"
+  },
+  "installed_binaries": {
+    "status": "passed",
+    "binaries": {
+      "relship": {
+        "sha256": "aa3e1d5518d330ad3eb817cd6ae6795ae4a304426d53527f4eb94382a6b12f4e",
+        "bytes": 7129776,
+        "version": "relship 0.1.0",
+        "help_name_correct": true,
+        "credential_free_status_passed": true
+      },
+      "cli-release-kit-engine": {
+        "sha256": "124413e89922764cd167379eb6dff3a5ffda6f9d954ee11c65defeb5e1f18030",
+        "bytes": 7130048,
+        "version": "cli-release-kit-engine 0.1.0",
+        "help_name_correct": true,
+        "credential_free_status_passed": true
+      }
+    },
+    "source_free_and_compiler_free": true,
+    "snapshot_json_identical": true,
+    "used_remote_credentials": false
+  },
+  "installed_github_acceptance": {
+    "status": "passed",
+    "engine_source_id": "30d2bdea9483b2efa9bd1a6465073c43765c58a86211cba42e3d7626c8a63bfa",
+    "plan_source_matches_checked_source": true,
+    "engine_sha256": "aa3e1d5518d330ad3eb817cd6ae6795ae4a304426d53527f4eb94382a6b12f4e",
+    "engine_bytes": 7129776,
+    "accounts": [
+      {
+        "host": "github.com",
+        "login": "s3loy",
+        "active": true,
+        "state": "success"
+      }
+    ],
+    "auth_status": {
+      "identity": {
+        "id": 109007497,
+        "login": "s3loy"
+      },
+      "identity_verified": true,
+      "repository": {
+        "full_name": "s3loy/cli-release-kit-acceptance",
+        "id": 1459053228
+      },
+      "repository_access": "readable",
+      "selected_account": "s3loy",
+      "source": "gh",
+      "write_access_checked": false
+    },
+    "commands": [
+      {
+        "label": "accounts",
+        "args": [
+          "github",
+          "auth",
+          "accounts",
+          "--json"
+        ],
+        "exit": 0,
+        "seconds": 1.033
+      },
+      {
+        "label": "auth-status",
+        "args": [
+          "github",
+          "--account",
+          "s3loy",
+          "auth",
+          "status",
+          "--repo",
+          "s3loy/cli-release-kit-acceptance",
+          "--json"
+        ],
+        "exit": 0,
+        "seconds": 1.873
+      },
+      {
+        "label": "account-live-plan",
+        "args": [
+          "--project",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/consumer",
+          "github",
+          "--account",
+          "s3loy",
+          "plan",
+          "--collection",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/collection",
+          "--policy",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/policy.toml",
+          "--repo",
+          "s3loy/cli-release-kit-acceptance",
+          "--tag",
+          "kit-acceptance-20261116-c808876a",
+          "--output",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/relship-rename-20261116/account-plan-aa3e1d5518d3.json"
+        ],
+        "exit": 0,
+        "seconds": 2.466
+      },
+      {
+        "label": "account-live-verify",
+        "args": [
+          "--project",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/consumer",
+          "github",
+          "--account",
+          "s3loy",
+          "verify",
+          "--collection",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/collection",
+          "--policy",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-acceptance-proposal-20261116/policy.toml",
+          "--output",
+          "/Users/s3loy/workshop/project/cli-release-kit/target/github-live-acceptance-20261116/attempt"
+        ],
+        "exit": 0,
+        "seconds": 10.474
+      }
+    ],
+    "ambient_invalid_tokens_ignored_for_explicit_account": true,
+    "global_account_state_unchanged": true,
+    "account_before": [
+      {
+        "login": "s3loy",
+        "active": true,
+        "state": "success"
+      }
+    ],
+    "account_after": [
+      {
+        "login": "s3loy",
+        "active": true,
+        "state": "success"
+      }
+    ],
+    "remote_write_operations": false
+  }
+}

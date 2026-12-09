@@ -1,0 +1,137 @@
+{
+  "recorded_on": "2026-11-16",
+  "scope": "Historical controlled ARM32 and x86-32 execution, packaging, resume, trusted rebuild and offline collection acceptance. Not a hosted Actions or per-distribution install run.",
+  "engine_source_id": "ce6164cfe6d3977ce695dee2fb75c2bd40644a8998f112efb81bcaecf622813c",
+  "source_commit": "2922e8b957a399f0b9e2dd7f5dfdd3ac18fa2fbb",
+  "plan_id": "3211aade96caa461fe75acd66436a3f4428c707cac811b780720790d93843de9",
+  "collection_id": "312004188a75986028f18e1453e868c6c5a5a6d785cc6bc29335a58ba527489e",
+  "publication_ready": false,
+  "counts": {
+    "builds": 10,
+    "packages": 66,
+    "format_cells": 70,
+    "unsupported_format_cells": 4,
+    "verified_files_including_SHA256SUMS": 67,
+    "signed_payloads": 10,
+    "signed_packages": 66,
+    "candidate_matches": 66,
+    "matching_payload_file_tables": 10,
+    "runtime_witnesses": 20,
+    "allowed_runtime_constraints": 10,
+    "successful_compiler_build_tasks": {
+      "candidate": 10,
+      "trusted": 10
+    },
+    "prepare_counter": 20
+  },
+  "targets_and_cpus": {
+    "linux-armv6-gnueabi": "arm1176,vfp=off",
+    "linux-armv6-gnueabihf": "arm1176",
+    "linux-armv7-gnueabi": "cortex-a7,vfp=off",
+    "linux-armv7-gnueabihf": "cortex-a7",
+    "linux-i686-gnu": "qemu32",
+    "linux-armv6-softfloat": "arm1176,vfp=off",
+    "linux-armv6-hardfloat": "arm1176",
+    "linux-armv7-softfloat": "cortex-a7,vfp=off",
+    "linux-armv7-hardfloat": "cortex-a7",
+    "linux-386-sse2": "qemu32"
+  },
+  "package_only_resume": {
+    "before": {
+      "prepare_count": 10,
+      "payloads": 10,
+      "packages": 65,
+      "status": "failed",
+      "packager": {
+        "backend": "nfpm",
+        "sha256": "a85287e1aa017bdf296a93c34be3ac0a5e06c3988204982e20763f9ab7d64232",
+        "version": "2.49.0"
+      },
+      "wrapper_sha256": "a85287e1aa017bdf296a93c34be3ac0a5e06c3988204982e20763f9ab7d64232"
+    },
+    "after": {
+      "prepare_count": 10,
+      "payloads": 10,
+      "packages": 66,
+      "status": "complete",
+      "packager": {
+        "backend": "nfpm",
+        "sha256": "a85287e1aa017bdf296a93c34be3ac0a5e06c3988204982e20763f9ab7d64232",
+        "version": "2.49.0"
+      },
+      "wrapper_sha256": "a85287e1aa017bdf296a93c34be3ac0a5e06c3988204982e20763f9ab7d64232"
+    },
+    "compiled_payloads_reused": 10,
+    "completed_before_controlled_failure": 65,
+    "controlled_native_packager_exit": 47,
+    "backend_wrapper_identity_unchanged": true
+  },
+  "offline_collection_verify": {
+    "linux": {
+      "exit_code": 0,
+      "elapsed_seconds": 72.04897093772888,
+      "expected": 0
+    },
+    "macOS": {
+      "exit_code": 0,
+      "elapsed_seconds": 5.689,
+      "engine_sha256": "748943f16203d53e4b13f36c4e27e78f0239c0639c130465750b73ea5136e547",
+      "profile": "release (optimized)",
+      "host": "native macOS aarch64",
+      "PATH_contains_only_git": true,
+      "compiler_or_package_backend_invoked": false,
+      "stdout": "verified delivery collection 312004188a75986028f18e1453e868c6c5a5a6d785cc6bc29335a58ba527489e: 66 policy-authorized packages (not published)"
+    },
+    "PATH": "git only; no SDK/nFPM/QEMU on PATH",
+    "network_for_linux_acceptance": "none"
+  },
+  "execution_layers": [
+    "native macOS arm64 host",
+    "actual aarch64 Docker VM with linux/amd64 userspace translation",
+    "explicit pinned qemu-arm or qemu-i386 and the catalog CPU for target execution"
+  ],
+  "tools": {
+    "Rust": "1.96.0",
+    "Go": "1.27.3",
+    "nFPM": "2.49.0",
+    "GNU_cross_SDK": "Bootlin stable-2018.11-1; GCC7.3.0; glibc2.27"
+  },
+  "preservation": {
+    "old_input_files": 2577,
+    "hash_mode_size_unchanged": true,
+    "baseline": "old-inputs-before.json",
+    "after": "old-inputs-after.json",
+    "external_input_mounts": "read-only",
+    "image_tags_modified_by_this_acceptance": false,
+    "image_mutation_commands_run": false,
+    "owned_containers_remaining": 0,
+    "container_observation_basis": "Root confirmed zero; completed helper runs used --rm and exact owner-name/label cleanup; session54766 exited0",
+    "maintained_files_modified_by_this_worker": false,
+    "persistent_memory_updated": false
+  },
+  "skipped_formal_negatives": [
+    "runner-pin mismatch preflight negative",
+    "schema1 trust policy rejection negative",
+    "runtime stdout tamper negative",
+    "protocol4 signature-domain negative",
+    "genuine protocol4 bundle mixing negative",
+    "noncanonical CPU configuration negative",
+    "signed build-only policy negative",
+    "separate unsupported APK/pacman plan negatives"
+  ],
+  "limits": [
+    "ARMv7 hard-float ran on Cortex-A7; minimum VFPv3D16-only hardware qualification is not established.",
+    "QEMU user-mode uses the VM kernel; minimum kernel versions were not boot-tested.",
+    "Packages were generated and independently inspected; per-distribution and firmware installation acceptance was not run.",
+    "The pinned loader dependency closure is not an application filesystem sandbox and does not cover application-driven dlopen.",
+    "The CLI invokes git during source inspection; no claim of zero subprocesses is made."
+  ],
+  "retained_evidence": {
+    "root": "target/v5-acceptance-20261116",
+    "summary_sha256": "3b3ad10638b5e59cb360a4273abbb8ab4b9bd7446139221888690000f11531b5",
+    "seal_sha256": "7a54156f205d22409cbd93efa16d5f9a915f154fb5ffbaaeb726bd4d70436d0e",
+    "seal_signed": false,
+    "availability": "Local ignored evidence directory; not included in a source checkout or published remotely."
+  },
+  "maintenance_boundary": "Later source changes require their own regression checks. This record does not grant a newer producer permission to resume this historical plan."
+}

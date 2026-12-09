@@ -1,0 +1,175 @@
+{
+  "recorded_on": "2026-11-17",
+  "status": "hosted Linux compatibility comparison passed",
+  "scope": "Real GitHub-hosted x86_64 builds and relship self-packaging, followed by CLI probes in pinned Linux userspaces. This is an acceptance experiment, not a published relship release.",
+  "repository": "s3loy/cli-release-kit-acceptance",
+  "run_url": "https://github.com/s3loy/cli-release-kit-acceptance/actions/runs/43917006870",
+  "run_id": 43917006870,
+  "run_attempt": 1,
+  "source_commit": "c0c8d70f28c3225b2a5b90474c8e22d6053c898b",
+  "engine_source_id": "776378e8a5d4d2dd0bef41985f753415de6d2a8b637044f00ddc52f5608b30ff",
+  "rust_toolchain": "1.96.0",
+  "initial_failure": {
+    "run_id": 43913131660,
+    "attempt": 2,
+    "job_id": 133466286479,
+    "runner": "ubuntu-22.04",
+    "stage": "source file hashing before Cargo build",
+    "error": "AttributeError: module 'hashlib' has no attribute 'file_digest'",
+    "cause": "The experiment used a helper introduced in Python 3.11; this runner provides Python 3.10.12.",
+    "fix": "Stream SHA256 in chunks of at most 1 MiB; preserve hash expectations and record Python before source checks.",
+    "local_regression": "Actual Python 3.10.20 reproduced the old failure and passed seven hash vectors against hashlib.sha256 and shasum."
+  },
+  "rows": [
+    {
+      "runner": "ubuntu-22.04",
+      "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+      "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+      "cc": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+      "max_glibc": "GLIBC_2.34",
+      "payload_sha256": "d8a469dbce0d90c924b372627d87cc8319abab7dc1df1c1ff200df7cc6ddfdad",
+      "userspaces": {
+        "ubuntu:20.04": {
+          "libc": "glibc 2.31",
+          "passed": 0,
+          "total": 12
+        },
+        "ubuntu:22.04": {
+          "libc": "glibc 2.35",
+          "passed": 12,
+          "total": 12
+        },
+        "ubuntu:24.04": {
+          "libc": "glibc 2.39",
+          "passed": 12,
+          "total": 12
+        },
+        "debian:bullseye-slim": {
+          "libc": "glibc 2.31",
+          "passed": 0,
+          "total": 12
+        }
+      }
+    },
+    {
+      "runner": "ubuntu-24.04",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+      "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "max_glibc": "GLIBC_2.39",
+      "payload_sha256": "3c21ab89fa2264ed955e0a2ecf1abb62e32b60f8970684d56cb93722bff88e54",
+      "userspaces": {
+        "ubuntu:20.04": {
+          "libc": "glibc 2.31",
+          "passed": 0,
+          "total": 12
+        },
+        "ubuntu:22.04": {
+          "libc": "glibc 2.35",
+          "passed": 0,
+          "total": 12
+        },
+        "ubuntu:24.04": {
+          "libc": "glibc 2.39",
+          "passed": 12,
+          "total": 12
+        },
+        "debian:bullseye-slim": {
+          "libc": "glibc 2.31",
+          "passed": 0,
+          "total": 12
+        }
+      }
+    }
+  ],
+  "packages": {
+    "ubuntu-22.04": [
+      {
+        "binary_sha256": "d8a469dbce0d90c924b372627d87cc8319abab7dc1df1c1ff200df7cc6ddfdad",
+        "filename": "relship-0.1.0-linux-x86_64-gnu.tar.gz",
+        "format": "tar.gz",
+        "sha256": "9201328b5d82cb5ef9807fd4af9e082cf67f887bbd96d96651904a75d4ab89b8"
+      },
+      {
+        "binary_sha256": "d8a469dbce0d90c924b372627d87cc8319abab7dc1df1c1ff200df7cc6ddfdad",
+        "filename": "relship-0.1.0-linux-x86_64-gnu.zip",
+        "format": "zip",
+        "sha256": "865f97a8610e463af0bc2d2219adc0031b4a7092d04ab91d6154eba3e40bf012"
+      }
+    ],
+    "ubuntu-24.04": [
+      {
+        "binary_sha256": "3c21ab89fa2264ed955e0a2ecf1abb62e32b60f8970684d56cb93722bff88e54",
+        "filename": "relship-0.1.0-linux-x86_64-gnu.tar.gz",
+        "format": "tar.gz",
+        "sha256": "e2698e2b55b98142387b49b401de99e060b3ca187034112201d436629beb5a9f"
+      },
+      {
+        "binary_sha256": "3c21ab89fa2264ed955e0a2ecf1abb62e32b60f8970684d56cb93722bff88e54",
+        "filename": "relship-0.1.0-linux-x86_64-gnu.zip",
+        "format": "zip",
+        "sha256": "33b93855a399591135eb26934c5c454166cf4a11e40c797e2c1021d604399508"
+      }
+    ]
+  },
+  "artifact_checks": [
+    {
+      "id": 14252290940,
+      "name": "compatibility-ubuntu-24.04",
+      "zip_sha256": "13df5d3164ef2ab215fb9bc5df84f55dc7da489df613f2b5af12f8e30c18e6d8",
+      "matches_github_digest": true
+    },
+    {
+      "id": 14252235888,
+      "name": "compatibility-ubuntu-22.04",
+      "zip_sha256": "a3b988d80f8de233c70f32984167f648de78cd74250770e6b4372cb3e115c722",
+      "matches_github_digest": true
+    },
+    {
+      "id": 14252101167,
+      "name": "compatibility-comparison",
+      "zip_sha256": "faac0f283b0cc097334bb997eb9db746b139378815b58d8f2d328e0d7c5dd192",
+      "matches_github_digest": true
+    }
+  ],
+  "independent_checks": {
+    "archive_integrity": "All three downloaded artifact ZIPs match GitHub API SHA256 digests.",
+    "package_integrity": "four archives passed exact members, executable mode, binary SHA256 and LICENSE bytes",
+    "comparison_reproduced_locally": true
+  },
+  "glibc_2_39_diagnosis": {
+    "binary_sha256": "3c21ab89fa2264ed955e0a2ecf1abb62e32b60f8970684d56cb93722bff88e54",
+    "imported_symbols": [
+      "pidfd_spawnp@GLIBC_2.39",
+      "pidfd_getpid@GLIBC_2.39"
+    ],
+    "binding": "weak undefined symbols; the GLIBC_2.39 version need has no weak flag",
+    "references": [
+      "Rust std Command::spawn",
+      "Rust std PidFd::pid"
+    ],
+    "observation": "The Ubuntu 22.04 loader rejects the Ubuntu 24.04 artifact for its GLIBC_2.39 requirement."
+  },
+  "interpretation": "With the same Rust compiler and source, the older build environment lowers this artifact's observed glibc requirement and broadens the tested userspace coverage. Neither artifact runs in the tested glibc 2.31 userspaces.",
+  "retained_local_evidence": {
+    "root": "target/private-ci-compatibility-20261117/evidence/run-43917006870",
+    "verified_summary_sha256": "108131cc0d5292ac3a0cf4d8a3c3293702f3d2c836ba78105afb0cdfcb67761c",
+    "original_failure_log": "target/private-ci-compatibility-20261117/evidence/attempt2/ubuntu22-job.log",
+    "symbol_diagnosis": "target/private-ci-compatibility-20261117/evidence/attempt2/symbol-diagnosis/result.json",
+    "availability": "Ignored local evidence directory; artifact hashes and compact observations are retained here, while Actions artifact downloads expire after three days."
+  },
+  "limits": [
+    "No HTTPS installer/bootstrap coverage",
+    "No C/C++ builder support",
+    "No six-platform runtime qualification",
+    "No public release or package publication",
+    "Containers share the runner kernel",
+    "Rust 1.96.0 fixed; no older-Rust experiment",
+    "The green experiment requires matching/newer userspaces to pass and retains older-userspace failures as observations.",
+    "The CLI probes cover version, build-info and target listing, not every product behavior.",
+    "No native Linux package-manager installation or minimum CPU/kernel qualification.",
+    "Commit signature validation and GitHub artifact transport do not establish artifact attestation or independent protected rebuild authorization."
+  ],
+  "publication_ready": false,
+  "c_support": "Not implemented; remains a prerequisite for the first official release."
+}

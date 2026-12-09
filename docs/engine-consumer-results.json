@@ -1,0 +1,237 @@
+{
+  "date": "2026-10-29",
+  "status": "passed",
+  "scope": "Independent Rust engine real-consumer archive rehearsal and offline verification; GNU Linux ARM64",
+  "branch": "main",
+  "kit_base_commit": "647dc405bbb6a6d90aa8a1c7237ec22cf0483b8c",
+  "kit_changes_uncommitted": true,
+  "implementation": "cli-release-kit-engine/0.1.0",
+  "engine_sha256": "12fd9187a76a9b5ad20c7adb4fdd66c236305d04f8c83a114a837f788e44e255",
+  "engine_source_sha256": {
+    "src/archive.rs": "5ee2dd5d8d7e27eef1d698b04c244063535a47fde8cf84456f615ddbc5b72322",
+    "src/config.rs": "2bd97ab44f687db73cc99fdff5299b7dcb79befdba37ab1b645eca9eeda6ba69",
+    "src/execute.rs": "012ecf843ebf419e24d81bd99c6a40931c63e50bbac3efc8fafbfc0a4438ea23",
+    "src/lib.rs": "7b2c79091e0af3244bb22c79e40fd394d9c7f5485a2d237ae8694efc97bb4e6b",
+    "src/main.rs": "6dc8c14e0a7e79a2369a1fce60832d83a69ff21257b79538005a8609a49def8d",
+    "src/model.rs": "82d7816b4d0467c657d2c9748958faeaa9a4ff87ee904faf10c2ec72e385bc16",
+    "src/plan.rs": "30a53a12c1aaba28a031314621193677fdb683a4d47577887a4c107646120162",
+    "src/process.rs": "6007f323925ea6f67c63a2232c361e7f182d631b4612b781bde135784d940286",
+    "src/source.rs": "26f3fbe54ecc29caadb493c15d84ba18e51348a0b8f2cf83e8f0c20839f247d4",
+    "src/verify.rs": "259b06e5ef954256058ed3eef684c3ac2e3db79b4a1e47ac7e3bc9ebffbe7c5f",
+    "Cargo.toml": "9da615cb004e20bcfa5feac07d400cd1ccd3cb029457eefe994ec7b42f9d7921",
+    "Cargo.lock": "7a2beee2503443069546cbde9772835752ef7f35022995def86366d61ede9dfa"
+  },
+  "worker": {
+    "image_id": "sha256:c70fa9eb2437252d8da2c69c4b70c36a2b000d80d65fc57bb1c7f9a352b03937",
+    "os": "Debian GNU/Linux 12 bookworm",
+    "target": "aarch64-unknown-linux-gnu",
+    "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+    "cargo": "1.96.0 (30a34c682 2026-05-25)",
+    "python": "3.12.15",
+    "glibc": "2.36-9+deb12u14",
+    "openssl": "3.0.20-1~deb12u2",
+    "cargo_build_jobs": 2,
+    "dist_or_nfpm_required": false,
+    "environment_record": "target/engine-consumers-20261029/worker-environment.txt"
+  },
+  "projects": [
+    {
+      "name": "git-cliff",
+      "upstream_sha": "5d996de8220d26c0cb8ff329d31791570cab262f",
+      "consumer_commit": "4de7c89e3ddf02c0f4c390f750d26a0f9bd2d825",
+      "consumer_tree": "397f2833470ba64095d801ed818d9ed33ea12bfa",
+      "upstream_cargo_manifests_lockfiles_and_rust_unchanged": true,
+      "tracked_source_links": {},
+      "targets": [
+        "aarch64-unknown-linux-gnu"
+      ],
+      "plan_id": "22b6f41358c66d058f184f03aaff88624821d9c3fb945fcd157e43d941603229",
+      "version_binaries": {
+        "git-cliff": [
+          "git-cliff"
+        ]
+      },
+      "archives": [
+        {
+          "filename": "git-cliff-2.14.2-aarch64-unknown-linux-gnu.tar.gz",
+          "sha256": "bf9b89488fdc3e07e585eb621096d0e153631c7ba541f91356b5e295438cda24",
+          "members": [
+            "CHANGELOG.md",
+            "LICENSE-APACHE",
+            "LICENSE-MIT",
+            "README.md",
+            "completions/_git-cliff",
+            "completions/_git-cliff.ps1",
+            "completions/git-cliff.bash",
+            "completions/git-cliff.elv",
+            "completions/git-cliff.fish",
+            "git-cliff",
+            "git-cliff-completions",
+            "git-cliff-mangen",
+            "man/git-cliff.1"
+          ],
+          "member_count": 13
+        }
+      ],
+      "product_behavior": {
+        "workspace_changelog": true,
+        "all_shipped_generators": true,
+        "completion_count": 5,
+        "version": "2.14.2"
+      },
+      "offline_git_only": true,
+      "offline_network_none": true,
+      "tampered_archive": "rejected",
+      "extra_file": "rejected",
+      "archive_sha256_equal_to_previous_attempt": true,
+      "raw_evidence": "target/engine-consumers-20261029/evidence/git-cliff/rust-02",
+      "command_exit_codes": {
+        "source": 0,
+        "doctor": 0,
+        "plan": 0,
+        "rehearse": 0,
+        "verify": 0,
+        "verify-git-only": 0,
+        "tampered-rejected": 1,
+        "extra-rejected": 1,
+        "final-verify": 0
+      }
+    },
+    {
+      "name": "xh",
+      "upstream_sha": "3255393e10e5d2ed4c49eb036c0c7679d4653796",
+      "consumer_commit": "c828686dd246093cda86d7e5a8c174114c416b99",
+      "consumer_tree": "c98e2421edd25497c53511412dc7b8bf07d083df",
+      "upstream_cargo_manifests_lockfiles_and_rust_unchanged": true,
+      "tracked_source_links": {
+        "assets/xhs": "xh",
+        "assets/xhs.1.gz": "xh.1.gz"
+      },
+      "targets": [
+        "aarch64-unknown-linux-gnu"
+      ],
+      "plan_id": "3ade5faa0f7803c02a502f8558dc44dbab5685a78777f7e078b395aa265d67a1",
+      "version_binaries": {
+        "xh": [
+          "xh"
+        ]
+      },
+      "archives": [
+        {
+          "filename": "xh-0.26.2-aarch64-unknown-linux-gnu.tar.gz",
+          "sha256": "c5f7510fe02ed3fb83d221ccc5277f8fde17b32cea235a1b7dd62dbcccd87914",
+          "members": [
+            "CHANGELOG.md",
+            "LICENSE",
+            "README.md",
+            "completions/_xh",
+            "completions/_xh.ps1",
+            "completions/xh.bash",
+            "completions/xh.elv",
+            "completions/xh.fish",
+            "completions/xh.nu",
+            "xh",
+            "xh.1"
+          ],
+          "member_count": 11
+        }
+      ],
+      "product_behavior": {
+        "http_json_post": true,
+        "https_trusted_local_ca": true,
+        "https_untrusted_ca_rejected": true,
+        "os_openssl": {
+          "libssl.so.3": "/lib/aarch64-linux-gnu/libssl.so.3",
+          "libcrypto.so.3": "/lib/aarch64-linux-gnu/libcrypto.so.3"
+        },
+        "version": "xh 0.26.2\n+native-tls -rustls"
+      },
+      "offline_git_only": true,
+      "offline_network_none": true,
+      "tampered_archive": "rejected",
+      "extra_file": "rejected",
+      "archive_sha256_equal_to_previous_attempt": true,
+      "raw_evidence": "target/engine-consumers-20261029/evidence/xh/rust-02",
+      "command_exit_codes": {
+        "source": 0,
+        "doctor": 0,
+        "plan": 0,
+        "rehearse": 0,
+        "verify": 0,
+        "verify-git-only": 0,
+        "tampered-rejected": 1,
+        "extra-rejected": 1,
+        "final-verify": 0
+      }
+    }
+  ],
+  "evidence_sha256": {
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/results.json": "06cc24468c97e05882a9caf0500aef34fdb54bb5ad79b486cad3379d3ba7b1be",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/plan.json": "49095c614d0337616a999a596d948681ff986fd010dc2eed8943b833e07661e7",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/commands.json": "56c39bf6e420bec2c6014b436ff7e31737ed9944eb2c30049ed1ac7d364bd985",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/attempt/receipt.json": "8488d2d1f356771ceb2b4ec300e19a63539145cc312701b7ba92af68e3890e56",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/attempt/logs/commands.json": "0bea09814d1ca98708cc97f7ecae30675c905a7727cc84f273293eae91811e08",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/attempt/logs/check-0-0-0.stdout": "9b817f0e8605365c970b4e3085ee0707babe1358c7d10e07c9d6c6f9e21cf9d5",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/attempt/verified/SHA256SUMS": "e2a87d64d33dbe578293b3e432d91fffa823579e673285b3673085e0b255fbf6",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/verify-git-only.stdout": "9c63ddc29deb49a269478c7fb365c5167a2af3af4d5173761495a8d5f11394e1",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/tampered-rejected.stderr": "b9ca6a12a55d7ed340ae8f0a8b5fab936fa9079739027c37b3ba60853ecd9971",
+    "target/engine-consumers-20261029/evidence/git-cliff/rust-02/extra-rejected.stderr": "714e69d1505b5df9363411e731aa2c5bfb1f02528cdd81c499759a94d1dea5db",
+    "target/engine-consumers-20261029/git-cliff-network-none-verify.stdout": "9c63ddc29deb49a269478c7fb365c5167a2af3af4d5173761495a8d5f11394e1",
+    "target/engine-consumers-20261029/git-cliff-network-none-verify.stderr": "cd5a66ff40f136459ecba209e397cb8fe13d2c88fe1276f63776e7b6ea3bd7e1",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/results.json": "1c6f091009ceae9882d68bfbf3456d176b073337b76dccb141b9ee1d9aed0897",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/plan.json": "72fd092cf19cbc4a5282a1219adbf8814d4b50f6817a013b64bc325a9ec69d82",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/commands.json": "5649159eb78c609ff88e89f2ffc2a9aa0efcd82e924cd41e06dc7e036573bce5",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/attempt/receipt.json": "7f16a7fe2ac97a13771d6a434812bf1efaee8de523987269260026c67d20681b",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/attempt/logs/commands.json": "14dd2de73bc45cc0e1f536a58393c8d7d14c4ded663c6035602f2988793226d6",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/attempt/logs/check-0-0-0.stdout": "b91a08115ce24b6153bd89b80a63a4583bd684a515725fb79f46a0fe6ccc09e6",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/attempt/verified/SHA256SUMS": "e6514976a8a7cb020365380e0d7eb09cb0fa81308f30c6cf34ed05b816272174",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/verify-git-only.stdout": "d4fce97a3e4546ef4b377437aead61a9b119a1388b33b7c0b293c4c9d8c4eed3",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/tampered-rejected.stderr": "a88ab9fae02284e9afd7ff0b1ee0dd7267209db0f242e86f47bd156e1af7de33",
+    "target/engine-consumers-20261029/evidence/xh/rust-02/extra-rejected.stderr": "2b874cee62875911136de758387f7ba6410759c4ee51851e8847fbd384dfbc43",
+    "target/engine-consumers-20261029/xh-network-none-verify.stdout": "d4fce97a3e4546ef4b377437aead61a9b119a1388b33b7c0b293c4c9d8c4eed3",
+    "target/engine-consumers-20261029/xh-network-none-verify.stderr": "a815a5e917873389c0d3001e28369f6715ab48363f03f6400f065b7819fda264",
+    "target/engine-consumers-20261029/engine-current-build-source.json": "6fdd36103c456f461978f7f36769e715476e3abb1e4dd0d9ce165d61a58c3d39",
+    "target/engine-consumers-20261029/engine-current-build.log": "65ce225d59d00af4c815dac80fa99397dfbd7cc5e3d9ca122241fa72d307e810",
+    "target/engine-consumers-20261029/worker-environment.txt": "7819cf49b61ac7e07e7df2ee526636fdb6e17ddece69a89d9081e9f115d0b28a",
+    "target/engine-consumers-20261029/engine-runtime-linkage.txt": "8aa42ee21fd943e47b37939ee4f9b3fc3b79c978d9f4d57aba01fcb0656a8f0a",
+    "target/engine-consumers-20261029/pre-commit-final.log": "d6c3849cb6623fc94f89a4c2fb113a588ca7b547a956d620e1833943405c24ae"
+  },
+  "checks": {
+    "rust_tests": 30,
+    "rust_tests_passed": 30,
+    "legacy_python_tests": 24,
+    "legacy_python_tests_passed": 24,
+    "clippy_all_targets": "passed with -D warnings",
+    "rust_fmt": "passed",
+    "fixture_fmt_clippy_test": "passed; zero fixture Rust unit tests",
+    "actionlint": "1.7.11 passed",
+    "pre_commit_all_files": "passed on final source/document snapshot",
+    "independent_review": "required Cargo-input symlink P2 fixed and rechecked; no remaining identified P1/P2"
+  },
+  "limitations": [
+    "Only GNU Linux ARM64 real-consumer runtime acceptance",
+    "No Rust-engine native deb/rpm/Arch package or installation acceptance",
+    "Local raw evidence requires the retained sources and worker environment",
+    "Unsigned receipts are not authenticated provenance",
+    "No ddup migration, multi-worker transport, durable resume, signing, publisher or hosted CI"
+  ],
+  "publication_ready": false,
+  "hosted_ci_executed": false,
+  "remote_writes": false,
+  "acceptance_source_sha256": {
+    "tests/engine.rs": "2c04cefb3d0401521fd423ccce663b730bb4387ae4a542edaeda6f4d18df112d",
+    "tests/engine_failures.rs": "c234f08301e398a614de6e7764353ed61aadc69468864d1929f243c8fa76d2c2",
+    "tests/source_links.rs": "f85b5ed471779d12190bf595c024af7a1a88ec1c82127f6eabef635c3cf75575",
+    "tests/version_selection.rs": "99d380270aa51e7c617e0ee7ccea5690c0d6b38e302842871730d9313fc70e6c",
+    "tests/common/mod.rs": "400a9730cfb0b3413371aecc26e1423b1f788848a87348eb2cd43101358bb462",
+    "tests/rehearse_engine_consumers.py": "177c13036c2047faca85e94ae740411e201776fe419fca2542fba634bf300ab2",
+    ".pre-commit-config.yaml": "188efa8025ff0f4c1fca7b744da6f5c85e6bbc01073c791c7dac10de25f6dac6",
+    ".github/workflows/ci.yml": "d25eb884cd9a889695ac7ac27b461acb195fc3ea011f50ad64029ed136d070dc",
+    "examples/consumers/git-cliff/release.toml": "b14647c568a9c6de3bfb6910c5543d50097fb76460e29c01164f5aa26885b273",
+    "examples/consumers/git-cliff/release/smoke.py": "1536d14d3b02c6feade2b8ea2110aeec213c95aa2747b3c22eb859c738d786d7",
+    "examples/consumers/xh/release.toml": "282b572c08b7d1a4883a97a108ad299805a9d84b4404919717b2df0cf310baae",
+    "examples/consumers/xh/release/smoke.py": "a39dffe2b309163a4759803d969a4f4885609fc08c85b59aa2b31809b9c15d40",
+    "examples/consumers/git-cliff/release/prepare-engine.py": "4c4fa3f777036a4ec0b6f07d7381ab488d792eb7a20d9e85344abda015193cd4",
+    "examples/consumers/git-cliff/release/smoke-cliff.toml": "c5f4cc9ea114a2e618270a22080bc9979328ba3f31356a80eb018701a797bc72"
+  }
+}

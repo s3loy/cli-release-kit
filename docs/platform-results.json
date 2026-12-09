@@ -1,0 +1,1177 @@
+{
+  "date": "2026-11-16",
+  "status": "passed_for_recorded_contexts",
+  "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+  "scope": "Existing macOS/Linux x86_64 and aarch64 execution contexts, a common four-worker plan, and Windows Go build-only cross-production; no new target implementation",
+  "previous_native_contexts": "delivery-results.json",
+  "linux_x86_64": {
+    "status": "passed",
+    "scope": "local Linux x86_64 runtime acceptance under emulation",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "workspace_source_still_matches_frozen_snapshot": true,
+    "environment": {
+      "status": "passed",
+      "scope": "local Linux x86_64 execution under emulation",
+      "host_uname": "Darwin NotArch.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:48:06 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8142 arm64",
+      "docker_vm_architecture": "aarch64",
+      "child_architecture": "x86_64",
+      "image_architecture": "amd64",
+      "physical_x64_native_qualification": false,
+      "amd64_emulation_available": true
+    },
+    "engine": {
+      "source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "engine_sha256": "004779fa94a44baa0bdf1a1a29511a4e4a97fa064a2bc27d4f2d40a80782fb55",
+      "target": "x86_64-unknown-linux-gnu",
+      "emulation": true,
+      "build": {
+        "exit_code": 0,
+        "elapsed_seconds": 167.721
+      },
+      "inspection_helper": {
+        "sha256": "f5ae9682e458946095a5f5e1c91d0369224fee14930074f472c81bfe92404f8d",
+        "source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+        "method": "same_engine_bounded_nonextracting_artifact_inspector"
+      }
+    },
+    "images": {
+      "reference": "rust@sha256:bef0c0c8eee5b866fadb56bd83cdf4681921c3851f2b01dc13b621653a06a4f5",
+      "manifest": {
+        "annotations": {
+          "com.docker.official-images.bashbrew.arch": "amd64",
+          "org.opencontainers.image.base.digest": "sha256:1def178129dfb5f24db43afbf2fcac04530012e3264ba4ff81c71184e17a9ee4",
+          "org.opencontainers.image.base.name": "debian:bookworm-slim",
+          "org.opencontainers.image.created": "2026-06-24T02:11:41Z",
+          "org.opencontainers.image.revision": "7502a8239b3db41eda6017b17aa50067d140d2a7",
+          "org.opencontainers.image.source": "https://github.com/rust-lang/docker-rust.git#7502a8239b3db41eda6017b17aa50067d140d2a7:stable/bookworm/slim",
+          "org.opencontainers.image.url": "https://hub.docker.com/_/rust",
+          "org.opencontainers.image.version": "1-slim-bookworm"
+        },
+        "digest": "sha256:bef0c0c8eee5b866fadb56bd83cdf4681921c3851f2b01dc13b621653a06a4f5",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "platform": {
+          "architecture": "amd64",
+          "os": "linux"
+        },
+        "size": 1367
+      },
+      "existing_arm64_rust_image_id": "sha256:4732ca96fd086cb9be682050c3f0176288eebaac2b80aa2bcefccfaf198e1950",
+      "git_prepared_image": "sha256:7338ba5995b4b9026b6de8e683a8e77723af4210d7808d02d90bcab7565ca4a0"
+    },
+    "tools": {
+      "archives": [
+        {
+          "filename": "go1.27.3.linux-amd64.tar.gz",
+          "expected_sha256": "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40",
+          "actual_sha256": "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40",
+          "url": "https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
+          "bytes": 70588678
+        },
+        {
+          "filename": "nfpm_2.49.0_Linux_x86_64.tar.gz",
+          "expected_sha256": "2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7",
+          "actual_sha256": "2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7",
+          "url": "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz",
+          "bytes": 8038518
+        }
+      ],
+      "go_binary_sha256": "5f5eb6d0b2fb6aa0bb5d5f8c5f1c944e0de955c925f0111af92a9d8f79680b5b",
+      "nfpm_binary_sha256": "d07fc4ebda767b9153c3ad4160cda8dc0d7efe879f632a6c8ee23170778dbc4e"
+    },
+    "go_direct_cli": {
+      "status": "passed",
+      "source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "schema": 3,
+      "protocol": 4,
+      "planned_builds": 1,
+      "packages": 7,
+      "builds_after_worker": 1,
+      "builds_after_import": 1,
+      "builds_after_trusted_rebuild": 2,
+      "all_candidate_matches": true,
+      "publication_ready": false,
+      "collection_id": "ea623b8b2133725205cd5c88ba6a09a5a6a6c79bd3219e95476f3e0880d2801f",
+      "plan_id": "44e3e3850b7ae976af6ce2c9c073e77f81d3fdc78cdba716a18d26554f0a267f",
+      "source": {
+        "commit": "673b09eb2797ad2bd52858e2080abc03428875a1",
+        "tree": "edc1335c4d36e1e9e646b358aca07c86b65939ac",
+        "files": {
+          ".gitignore": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+          "README.md": "8c181f7d1fc7012ae5a1b212f7f2adf7484aa0218227ad5aeeef79f3f64c0ad1",
+          "cmd/bird/main.go": "cf708e742b857aa79b24c2b87131126ced7c9e3cb8bd7ff0d7db90570f7a6495",
+          "go.mod": "52a5cc8bb95682e463a15500c0f9241e92d7dfd06ec35b6dc65ec3c82e880603",
+          "release.toml": "2fc21abd1cfab28eee4f9dbe4c9eba742a91047049bfa32920c86fe752bce5e4"
+        }
+      },
+      "runtime_required": true,
+      "all_runtime_tasks_succeeded": true,
+      "unsigned_policy_merge_rejected": true,
+      "offline_verify_without_go_or_nfpm": true,
+      "worker_seconds": 45.237,
+      "trusted_rebuild_seconds": 34.997
+    },
+    "go_runtime": {
+      "status": "passed",
+      "execution_arch": "x86_64",
+      "emulation": true,
+      "physical_x64_native_qualification": false,
+      "observed_version": "bird 1.2.3",
+      "static_elf": true,
+      "no_elf_interpreter": true,
+      "no_dynamic_needed": true,
+      "executed": [
+        "shared-payload",
+        "tar.gz",
+        "zip",
+        "deb"
+      ],
+      "package_manager_install_qualification": false
+    },
+    "packages": [
+      {
+        "format": "tar.gz",
+        "filename": "bird-1.2.3-linux-x86_64.tar.gz",
+        "sha256": "b2f9a93a4a6f8013fae54d969a12c55f999181c4943056c7609282faa51e3491",
+        "size": 688279,
+        "candidate_match": true,
+        "signed": true
+      },
+      {
+        "format": "zip",
+        "filename": "bird-1.2.3-linux-x86_64.zip",
+        "sha256": "a1afc40f8f3d6467cb8fa7560fb32fb598ce42648bc29913a319e119e9b85afe",
+        "size": 688320,
+        "candidate_match": true,
+        "signed": true
+      },
+      {
+        "format": "deb",
+        "filename": "bird-1.2.3-linux-x86_64.deb",
+        "sha256": "19912b13e39767eed60a458117e4131ca927e996c44e10b7e968a62373dfe663",
+        "size": 693906,
+        "candidate_match": true,
+        "signed": true
+      },
+      {
+        "format": "rpm",
+        "filename": "bird-1.2.3-linux-x86_64.rpm",
+        "sha256": "27a3b3b14a095e69d5a68802a1c63bbd6db4854db0d3d615bcf0a43ec782b5ff",
+        "size": 714255,
+        "candidate_match": true,
+        "signed": true
+      },
+      {
+        "format": "apk",
+        "filename": "bird-1.2.3-linux-x86_64.apk",
+        "sha256": "eabb347a26fd817b4ada7776e9bd93a18ab8e3a78cc2fef39dd84ef2d54792b9",
+        "size": 716983,
+        "candidate_match": true,
+        "signed": true
+      },
+      {
+        "format": "pacman",
+        "filename": "bird-1.2.3-linux-x86_64.pkg.tar.zst",
+        "sha256": "b61981b5f5cfea20e6deae52ceeaab3942a6fbc0ed21c19a52d7363590694420",
+        "size": 711291,
+        "candidate_match": true,
+        "signed": true
+      },
+      {
+        "format": "ipk",
+        "filename": "bird-1.2.3-linux-x86_64.ipk",
+        "sha256": "8838d820b80c8b68eca76e88f050401a3fb983656bfece8df2b8566203d1d323",
+        "size": 716363,
+        "candidate_match": true,
+        "signed": true
+      }
+    ],
+    "rust_cli": {
+      "status": "passed",
+      "scope": "local Linux x86_64 Rust CLI under emulation",
+      "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "schema": 3,
+      "protocol": 4,
+      "planned_builds": 1,
+      "actual_builds": 1,
+      "packages": [
+        {
+          "format": "tar.gz",
+          "filename": "rustbird-1.2.3-linux-x86_64-gnu.tar.gz",
+          "sha256": "5ee811bf0911316d8a1aac879ae4da2ecbbfd5f41243c25608136573ea40ffd4",
+          "size": 189723
+        },
+        {
+          "format": "zip",
+          "filename": "rustbird-1.2.3-linux-x86_64-gnu.zip",
+          "sha256": "37fd68e1a27aeebdc28412b7feae38254b5ab2c8b6e088c9358a10b353ee59e6",
+          "size": 189750
+        }
+      ],
+      "runtime_required": true,
+      "runtime_tasks_succeeded": true,
+      "executed": [
+        "shared-payload",
+        "tar.gz",
+        "zip"
+      ],
+      "offline_verify_without_go_or_nfpm": true,
+      "signed_rebuild_qualification": false,
+      "physical_x64_native_qualification": false,
+      "toolchain": {
+        "cargo:.": "cargo 1.96.0 (30a34c682 2026-05-25)\n",
+        "engine_sha256": "004779fa94a44baa0bdf1a1a29511a4e4a97fa064a2bc27d4f2d40a80782fb55",
+        "executable:cargo:.": "f30f9fd1b1d0b8fd10dc33219eb4cd4bec3543f40e434ac71f5a03fd0359063f",
+        "executable:rustc:.": "ba4b837efb6612dfa8d941c5a72b8a50d1d03a0f36216743b173949aa8d9eb75",
+        "launcher:cargo:.": "4acc9acc76d5079515b46346a485974457b5a79893cfb01112423c89aeb5aa10",
+        "launcher:rustc:.": "4acc9acc76d5079515b46346a485974457b5a79893cfb01112423c89aeb5aa10",
+        "rustc:.": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.96.0\nLLVM version: 22.1.2\n"
+      },
+      "plan_id": "7ce7564a0dec794865a6b8c278b4d75950861f68b5873bc95c35d2d10d7e5294",
+      "source": {
+        "commit": "71c13f45c1f6c22831a02fcb24a3b5081b3ae167",
+        "tree": "a2d6a8d79e7655f6f9584e2f2aa86a61ef3021b8",
+        "files": {
+          ".gitignore": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+          "Cargo.lock": "b0857bc379f5dcafe788df8a2375053de49ebca04e7def0120740f5f4f874c10",
+          "Cargo.toml": "83a11a13c419ea3edeca133f58d6985975cdaea6b7db75ed593f058edc0edf16",
+          "release.toml": "69cb21f01597df9e030b78e8604484456b69ebc2a8033319884075cb86023ffc",
+          "src/main.rs": "d79d6c545a554edfdde9e26d3c9ed83732270be5b5f8def990f0bba960e59e74"
+        }
+      },
+      "worker_seconds": 15.517
+    },
+    "artifact_inspections": {
+      "count": 7,
+      "all_match_signed_records": true,
+      "method": "same_engine_bounded_nonextracting_artifact_inspector",
+      "evidence": "artifact-inspections.json"
+    },
+    "resource_contract": {
+      "network": "none",
+      "platform": "linux/amd64",
+      "cpus": 2,
+      "memory_bytes": 2147483648,
+      "pids_limit": 512,
+      "readonly_rootfs": true,
+      "readonly_consumer": true,
+      "readonly_engine": true,
+      "readonly_tools": true,
+      "evidence": "logs/offline-runtime-environment.stdout"
+    },
+    "evidence": {
+      "source_identity": "source-identity.json",
+      "manifest": "evidence-manifest.json",
+      "package_records": "package-records.json",
+      "runtime_tasks": "runtime-task-evidence.json",
+      "go_verified_packages": "run-work/collection/verified",
+      "rust_packages": "run-work/rust-worker/packages",
+      "logs": "logs"
+    },
+    "boundaries": {
+      "physical_x64_native_qualification": false,
+      "package_manager_install_matrix_qualified": false,
+      "ci_native_profile_qualified": false,
+      "remote_bootstrap_download_qualified": false,
+      "github_actions_remote_qualified": false,
+      "published": false,
+      "maintained_source_edited": false,
+      "maintained_tests_edited": false,
+      "maintained_docs_edited": false,
+      "host_sdk_modified": false,
+      "existing_containers_modified": false,
+      "existing_arm64_rust_tag_preserved": true,
+      "own_containers_remaining": false
+    }
+  },
+  "macos_x86_64": {
+    "status": "passed",
+    "scope": "macOS x86_64 execution under Rosetta on ARM64, not physical Intel qualification",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "engine_sha256": "dc1c619362d566f7e312aca0c88cf920a4e750ecde6b82edd19335dbfbe22781",
+    "engine_target": "x86_64-apple-darwin",
+    "sdk": "26.5",
+    "translation_observed": "1",
+    "rust_version": "1.96.0",
+    "go_version": "1.27.3",
+    "plan_id": "f18bd918390f83619d7c6b72b4ecc1c6469103cebfc1b76d2b1c6cb23b957429",
+    "source_commit": "ead3c72be8cfd8730a27c00b500db421f6ddad2f",
+    "builds": 2,
+    "packages": 4,
+    "count_after_worker": 2,
+    "count_after_import": 2,
+    "count_after_fresh_rebuild": 4,
+    "offline_verify_without_compilers": "passed",
+    "collection_id": "9e098f1163456c2ad11ea12ffb0eb97251560f57d9bff87229c6dead33f1f83b",
+    "artifacts": [
+      {
+        "filename": "rustbird-1.2.3-macos-x86_64.tar.gz",
+        "format": "tar.gz",
+        "product": "rustbird",
+        "sha256": "ae303f62d2a96ca3d24584ff0d43a893e1827e09de6b8d8087c52df5619f485e",
+        "candidate_match": true,
+        "signed": true,
+        "runtime": "rustbird 1.2.3"
+      },
+      {
+        "filename": "rustbird-1.2.3-macos-x86_64.zip",
+        "format": "zip",
+        "product": "rustbird",
+        "sha256": "adc58020833e7b037f88736f8fc2d61af73808cfb6fe888957579302a4304c74",
+        "candidate_match": true,
+        "signed": true,
+        "runtime": "rustbird 1.2.3"
+      },
+      {
+        "filename": "gobird-1.2.3-macos-x86_64.tar.gz",
+        "format": "tar.gz",
+        "product": "gobird",
+        "sha256": "14f0c7f9af67fbd025a59f5e6cf009bd3360bd9f4b05654e306afe33fe50f693",
+        "candidate_match": true,
+        "signed": true,
+        "runtime": "gobird 1.2.3"
+      },
+      {
+        "filename": "gobird-1.2.3-macos-x86_64.zip",
+        "format": "zip",
+        "product": "gobird",
+        "sha256": "90f75f25cd68e32739513ea754c83015a88849bec827bc4fb32987c0c22d098c",
+        "candidate_match": true,
+        "signed": true,
+        "runtime": "gobird 1.2.3"
+      }
+    ],
+    "publication_ready": false,
+    "source_modified": false,
+    "test_modified": false,
+    "remote_writes": false
+  },
+  "windows_prerequisites": {
+    "scope": "Read-only local prerequisite inventory, not Windows compilation or runtime acceptance",
+    "tools": {
+      "cargo-xwin": null,
+      "xwin": null,
+      "wine": null,
+      "wine64": null,
+      "clang-cl": null,
+      "lld-link": "/opt/homebrew/bin/lld-link",
+      "llvm-readobj": null
+    },
+    "lld_version": "Homebrew LLD 23.1.4",
+    "known_cache_paths": {
+      "/Users/s3loy/.cache/cargo-xwin": false,
+      "/Users/s3loy/.cache/xwin": false
+    },
+    "installed_rust_std": [
+      "aarch64-apple-darwin",
+      "aarch64-pc-windows-msvc",
+      "aarch64-unknown-linux-gnu",
+      "aarch64-unknown-linux-musl",
+      "x86_64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl"
+    ],
+    "pe_build_attempted": false,
+    "windows_runtime_qualified": false,
+    "other_home_directories_scanned": false
+  },
+  "raw_evidence": [
+    "target/linux-x64-acceptance-20261116/result.json",
+    "target/macos-x64-acceptance-20261116/result.json",
+    "target/macos-x64-acceptance-20261116/evidence-manifest.json",
+    "target/linux-x64-acceptance-20261116/evidence-manifest.json"
+  ],
+  "limits": [
+    "Linux x64 used amd64 emulation on an ARM64 Docker VM; macOS x64 used Rosetta on ARM64. These do not qualify physical Intel/AMD hosts.",
+    "The Linux Go fixture received the signed rebuild/merge path; its Rust fixture covered a checked worker with two archive formats. macOS covered a mixed Rust/Go signed rebuild and four archives.",
+    "No x64 native-package manager installation, x64 hosted Actions, Windows native execution or new remote release acceptance occurred.",
+    "Installed Windows Rust target libraries and one linker are prerequisites only; no project PE generation or Windows runtime passed in this audit.",
+    "Windows Go x64/ARM64 archives were cross-produced and inspected; signed build-only results were rejected by merge. Windows runtime, Rust MSVC artifacts and Windows-native engines remain unqualified."
+  ],
+  "maintained_source_changed": false,
+  "maintained_tests_changed": false,
+  "new_remote_writes": false,
+  "publication_ready": false,
+  "cross_platform_offline_readers": {
+    "mac-x64-collection-arm-reader": {
+      "status": "passed",
+      "stdout": "target/cross-platform-followup-20261116/mac-x64-collection-arm-reader.stdout",
+      "stdout_sha256": "409bb17f908840d2c79875e1c9b415b7490e4289ad3a3fa621a722c5d3caafcc",
+      "compiler_tools_available": false
+    },
+    "linux-x64-collection-arm-reader": {
+      "status": "passed",
+      "stdout": "target/cross-platform-followup-20261116/linux-x64-collection-arm-reader.stdout",
+      "stdout_sha256": "2ec3f657e8fdbb488fa7fbf91cde34638f922ab6ae59a829f7f0a816075073b3",
+      "compiler_tools_available": false
+    },
+    "mac-x64-collection-linux-arm-reader": {
+      "status": "passed",
+      "stdout": "target/cross-platform-followup-20261116/mac-x64-collection-linux-arm-reader.stdout",
+      "stdout_sha256": "409bb17f908840d2c79875e1c9b415b7490e4289ad3a3fa621a722c5d3caafcc",
+      "compiler_tools_available": false
+    }
+  },
+  "macos_x86_64_provenance": "target/macos-x64-acceptance-20261116/provenance.json",
+  "common_plan_four_workers": {
+    "status": "passed",
+    "scope": "one source commit and one protocol-4 plan across four existing execution contexts",
+    "schema": 3,
+    "protocol": 4,
+    "plan_id": "4f9da17d0d30d33eca7e3d9d75d4904cac6241bfc522c35b2e618899b250dbf8",
+    "source_commit": "6e253f92b8a91e03e6999098a4490eb29433e4bc",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "collection_id": "e3dbb56faa99e17594dc741fda0cc5b96a8492b256a9a11699673ff4e270318a",
+    "planned_builds": 8,
+    "planned_packages": 26,
+    "verified_assets_including_checksums": 27,
+    "workers": [
+      {
+        "worker": "macos-aarch64",
+        "engine_target": "aarch64-apple-darwin",
+        "engine_sha256": "89f164e44f1c8f6cf1668d2d8f452ca8c920b94ae07a6541daa5d9447e161e6e",
+        "image": null,
+        "emulation": false,
+        "counts": {
+          "worker": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 4
+          },
+          "trusted": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 4
+          }
+        },
+        "runtime_executions": 6
+      },
+      {
+        "worker": "macos-x86_64",
+        "engine_target": "x86_64-apple-darwin",
+        "engine_sha256": "dc1c619362d566f7e312aca0c88cf920a4e750ecde6b82edd19335dbfbe22781",
+        "image": null,
+        "emulation": true,
+        "counts": {
+          "worker": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 4
+          },
+          "trusted": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 4
+          }
+        },
+        "runtime_executions": 6
+      },
+      {
+        "worker": "linux-aarch64",
+        "engine_target": "aarch64-unknown-linux-gnu",
+        "engine_sha256": "bb2de2441c2e93a9229b2c2f441f955d8fcdb8720f702aaef5c0277494a9c1cf",
+        "image": "sha256:5dd38f5e8e75afb49886a5b1cd1b295efc4eeb2deb2f607fa625be1036f2fea3",
+        "emulation": false,
+        "counts": {
+          "worker": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 9
+          },
+          "trusted": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 9
+          }
+        },
+        "runtime_executions": 6
+      },
+      {
+        "worker": "linux-x86_64",
+        "engine_target": "x86_64-unknown-linux-gnu",
+        "engine_sha256": "004779fa94a44baa0bdf1a1a29511a4e4a97fa064a2bc27d4f2d40a80782fb55",
+        "image": "sha256:7338ba5995b4b9026b6de8e683a8e77723af4210d7808d02d90bcab7565ca4a0",
+        "emulation": true,
+        "counts": {
+          "worker": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 9
+          },
+          "trusted": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 9
+          }
+        },
+        "runtime_executions": 6
+      }
+    ],
+    "candidate_matches": 26,
+    "signed_package_proofs": 26,
+    "actual_unsigned_build_tasks": 8,
+    "actual_fresh_rebuild_tasks": 8,
+    "actual_unsigned_version_tasks": 8,
+    "actual_fresh_rebuild_version_tasks": 8,
+    "incomplete_collection_rejected": true,
+    "incomplete_collection_not_exposed": true,
+    "offline_verify_without_compilers": "passed",
+    "preserved_original_fixture_hashes": true,
+    "maintained_status_unchanged": true,
+    "own_containers_remaining": 0,
+    "existing_arm64_rust_tag": "sha256:4732ca96fd086cb9be682050c3f0176288eebaac2b80aa2bcefccfaf198e1950 arm64",
+    "publication_ready": false,
+    "remote_writes": false,
+    "package_manager_install_qualification": false,
+    "physical_x64_native_qualification": false,
+    "worker_assignments": {
+      "macos-aarch64": {
+        "units": [
+          2,
+          6
+        ],
+        "packages": [
+          4,
+          5,
+          22,
+          23
+        ],
+        "assignment_id": "f36064924fb3c5629dd6de56abd9bc7d1e013f0ed57e7478bbe3b94135bc7e7f"
+      },
+      "macos-x86_64": {
+        "units": [
+          3,
+          7
+        ],
+        "packages": [
+          6,
+          7,
+          24,
+          25
+        ],
+        "assignment_id": "03b97756f0b2a7eeff30f898675c0afbbb72624d2007cb03c0e0ca4fcdff5a29"
+      },
+      "linux-aarch64": {
+        "units": [
+          0,
+          4
+        ],
+        "packages": [
+          0,
+          1,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "assignment_id": "dc7fcd72ef43994f6fdacdce262bf8ab6424a9cb6dc36ad6768150a6149a2747"
+      },
+      "linux-x86_64": {
+        "units": [
+          1,
+          5
+        ],
+        "packages": [
+          2,
+          3,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "assignment_id": "5e55cc4b06517ea3929cd30c894e36521f280614914101e7fc241e3b704026a7"
+      }
+    },
+    "raw_evidence": "target/four-worker-acceptance-20261116",
+    "result_sha256": "cb6aa06c03ed2b7ebeb01f5f0d8395f564dc54c6470d58e484ec1236ebb1f607",
+    "seal": {
+      "schema": 1,
+      "manifest": "target/four-worker-acceptance-20261116/evidence-manifest.json",
+      "manifest_sha256": "88e2490ae3e64a3da30fb6b365295b586e06435045a7b2fb8d8a793c314c7870",
+      "selected_files": 1219,
+      "selected_bytes": 167923834,
+      "private_keys_excluded": true
+    },
+    "independent_readonly_review": {
+      "status": "passed_for_stated_local_scope",
+      "checks": [
+        "Recomputed current engine source identity from maintained production inputs.",
+        "Compared all eight worker/trusted plans with the shared plan and eight invocation checkout HEAD values.",
+        "Confirmed eight actual unsigned build commands and eight actual fresh trusted build commands.",
+        "Rehashed all 26 candidate/trusted/selected packages and all 26 SHA256SUMS entries.",
+        "Independently verified eight payload and 26 package Ed25519 signatures and record IDs using cryptography.",
+        "Checked 24 extra payload/archive executions and 16 build-chain version tasks.",
+        "Checked exact complete merge, missing-worker rejection and compiler-absent PATH verification."
+      ]
+    },
+    "limitations": [
+      "Four execution contexts share one physical ARM64 machine; x64 runs use Rosetta or amd64 emulation.",
+      "Build tools are absent from PATH during offline checks, while SDKs remain installed in host/base images.",
+      "The local Linux fixture mounts the test-key directory in both unsigned and trusted runs; this does not qualify external-worker secret isolation.",
+      "Fresh rebuilds use new source checkouts/invocations/output directories, with caches retained; no cold-cache guarantee.",
+      "The fixture has no third-party dependencies; digest matches do not guarantee reproducibility of arbitrary projects.",
+      "The extra runtime checks execute payload and archive binaries, without installing all26 packages or running CI profiles."
+    ],
+    "preserved_first_failures": [
+      "logs/macos-aarch64-assign-macos-aarch64.stderr (integer --unit rejected; corrected to actual build IDs)",
+      "logs/macos-aarch64-doctor.stderr and logs/macos-x86_64-doctor.stderr (global doctor required existing pinned nFPM on PATH; no assigned build had started)"
+    ]
+  },
+  "windows_go_build_only": {
+    "schema": 1,
+    "status": "qualified-build-only-success",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "engine_target": "aarch64-apple-darwin",
+    "source_commit": "25a256d0b810b25755e61f2180ba007b1523890f",
+    "source_tree": "df4df9592fc63d9435b1c09ae4d1130ec346f6e2",
+    "plan_id": "3f9c7e98825ee32f79c42d1c673a0d268437b84aae87f7a91fa6230f8e2e32f5",
+    "config_schema": 3,
+    "protocol": 4,
+    "product": "bird",
+    "application_version": "1.2.3",
+    "targets": [
+      "windows-x86_64",
+      "windows-aarch64"
+    ],
+    "builds": 2,
+    "archives": 4,
+    "formats": [
+      "tar.gz",
+      "zip"
+    ],
+    "receipt_status": "build-only",
+    "payload_statuses": [
+      "build-only",
+      "build-only"
+    ],
+    "package_statuses": [
+      "build-only",
+      "build-only",
+      "build-only",
+      "build-only"
+    ],
+    "runtime_tasks": 2,
+    "runtime_tasks_skipped": 2,
+    "runtime_skip_reason": "runtime verification disabled by assignment",
+    "windows_runtime_executed": false,
+    "windows_engine_built": false,
+    "msvc_sdk_used": false,
+    "physical_windows_host_used": false,
+    "offline_verify_exit_codes": {
+      "worker": 0,
+      "signed_rebuild": 0
+    },
+    "signed_rebuild_status": "build-only",
+    "signed_payload_records": 2,
+    "signed_package_records": 4,
+    "all_candidate_package_digests_match": true,
+    "expected_merge_rejection": {
+      "expected": true,
+      "exit_code": 1,
+      "stderr": "kit: capture\nengine: relship/0.1.0\nkit: capture\nkit: capture\nkit: capture\nkit: capture\nkit: capture\nkit: capture\nkit: capture\nkit: capture\nengine: build-only evidence cannot enter verified collection\n",
+      "full_collection_path": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/rejected-collection",
+      "collection_path_exists": false,
+      "verified_path_exists": false,
+      "policy_bound_to": {
+        "product": "bird",
+        "targets": [
+          "windows-x86_64",
+          "windows-aarch64"
+        ],
+        "source_commit": "25a256d0b810b25755e61f2180ba007b1523890f",
+        "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+        "public_key": "0b7ff8bb27d7b479119e968c4cfdd2ac50df26ab6608cb0631bd6156dd0b263f"
+      },
+      "signed_build_only_records_present": true,
+      "all_candidate_package_digests_match": true,
+      "verification_consistency_exit_code": 0,
+      "rejected_at": "src/delivery/proof.rs authorize: cryptographic proof verification precedes explicit complete/skip-runtime guard; bundle select occurs before collection output preparation."
+    },
+    "qualification": "Four pure-Go archives were cross-produced on macOS ARM64 for existing Windows x86_64/aarch64 targets. PE signatures and machine types match each target and both formats carry identical per-target executable bytes. Offline verification checked evidence consistency. Windows runtime, Windows-native engine, MSVC and physical Windows hosts remain unpassed. No publication readiness.",
+    "publication_ready": false,
+    "unexpected_failures": [],
+    "evidence": {
+      "pe_inspection": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/pe-inspection.json",
+      "commands": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/commands.json",
+      "records": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/records",
+      "source": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/source",
+      "fixture": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/source-fixture",
+      "toolchain": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/toolchain.json",
+      "expected_rejection": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/expected-rejection.json"
+    },
+    "toolchain": {
+      "go_launcher": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/tools/go",
+      "go_launcher_sha256": "7381d3becb3c6935477c71b955cf34b8abc7ded2ac41c123cea75bbb60753024",
+      "go_executable": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin/go",
+      "go_executable_sha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+      "go_version": "go version go1.27.3 darwin/arm64",
+      "engine": "/Users/s3loy/workshop/project/cli-release-kit/target/delivery-v4-20261116/install-root/bin/relship",
+      "engine_sha256": "89f164e44f1c8f6cf1668d2d8f452ca8c920b94ae07a6541daa5d9447e161e6e",
+      "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "cache_isolation": "Transparent Go launcher sets GOCACHE, GOMODCACHE and GOTMPDIR within this owned root; passes every argument to the existing real Go executable. No version or host values are fabricated.",
+      "host_go_environment": {
+        "CGO_ENABLED": "1",
+        "GOARCH": "arm64",
+        "GOCACHE": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/cache/go-build",
+        "GOMODCACHE": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/cache/go-mod",
+        "GOOS": "darwin",
+        "GOROOT": "/opt/homebrew/Cellar/go/1.27.3/libexec",
+        "GOTMPDIR": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/cache/go-tmp",
+        "GOVERSION": "go1.27.3"
+      },
+      "build_environments": [
+        {
+          "CGO_ENABLED": "0",
+          "GOARCH": "amd64",
+          "GOENV": "off",
+          "GOOS": "windows",
+          "GOTOOLCHAIN": "local",
+          "GOWORK": "off"
+        },
+        {
+          "CGO_ENABLED": "0",
+          "GOARCH": "arm64",
+          "GOENV": "off",
+          "GOOS": "windows",
+          "GOTOOLCHAIN": "local",
+          "GOWORK": "off"
+        }
+      ]
+    },
+    "pe_inspection": {
+      "schema": 1,
+      "method": "Read archive member bytes in Python; parse DOS e_lfanew, PE signature, COFF Machine and PE32+ magic without target execution.",
+      "archives": [
+        {
+          "build": 0,
+          "package": 0,
+          "target": {
+            "os": "windows",
+            "arch": "x86_64"
+          },
+          "compiler_target": "windows/amd64",
+          "format": "tar.gz",
+          "path": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/worker/packages/0/bird-1.2.3-windows-x86_64.tar.gz",
+          "package_sha256": "82aa83b535c4988e5621847194516927a239841682c509f42ea383e50ded494f",
+          "package_size": 1488324,
+          "record_id": "aec3ad400e0eeebc7716ddfccc4d33d177417de2d74bf18ebd6745718b957c33",
+          "binary_sha256": "134a55e3ce83371016e798c022d2e4dda6131f44266657ac6bb0ae64c1682337",
+          "binary_size": 2493952,
+          "dos_signature": "MZ",
+          "pe_signature": "PE\\0\\0",
+          "pe_offset": 128,
+          "coff_machine": "0x8664",
+          "optional_header_magic": "0x20b",
+          "binary_matches_record": true,
+          "binary_matches_payload": true,
+          "readme_matches_source": true,
+          "status": "build-only",
+          "binary_executed": false
+        },
+        {
+          "build": 0,
+          "package": 1,
+          "target": {
+            "os": "windows",
+            "arch": "x86_64"
+          },
+          "compiler_target": "windows/amd64",
+          "format": "zip",
+          "path": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/worker/packages/1/bird-1.2.3-windows-x86_64.zip",
+          "package_sha256": "766f4e235f1b825ff56ec783e4557a7ac5f3023d45c16ce019a4500dd31fedbf",
+          "package_size": 1488372,
+          "record_id": "e8263501580164bbc6e89b296d1ef904705cc502731c161ecfa48807ad20690f",
+          "binary_sha256": "134a55e3ce83371016e798c022d2e4dda6131f44266657ac6bb0ae64c1682337",
+          "binary_size": 2493952,
+          "dos_signature": "MZ",
+          "pe_signature": "PE\\0\\0",
+          "pe_offset": 128,
+          "coff_machine": "0x8664",
+          "optional_header_magic": "0x20b",
+          "binary_matches_record": true,
+          "binary_matches_payload": true,
+          "readme_matches_source": true,
+          "status": "build-only",
+          "binary_executed": false
+        },
+        {
+          "build": 1,
+          "package": 2,
+          "target": {
+            "os": "windows",
+            "arch": "aarch64"
+          },
+          "compiler_target": "windows/arm64",
+          "format": "tar.gz",
+          "path": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/worker/packages/2/bird-1.2.3-windows-aarch64.tar.gz",
+          "package_sha256": "70efdbc27fb8e883b6799239393d49ab24748c7ed700e52a5a8ea531ce40cdf2",
+          "package_size": 1367476,
+          "record_id": "f97ab912f731a351d279e1ee3fc10983579e6327b5a5b34c36b3e676a3e4b414",
+          "binary_sha256": "b9a294e7ff546ada36bfb5a1761a8184cb020bc1abec8c668f61328855d7661b",
+          "binary_size": 2340352,
+          "dos_signature": "MZ",
+          "pe_signature": "PE\\0\\0",
+          "pe_offset": 128,
+          "coff_machine": "0xaa64",
+          "optional_header_magic": "0x20b",
+          "binary_matches_record": true,
+          "binary_matches_payload": true,
+          "readme_matches_source": true,
+          "status": "build-only",
+          "binary_executed": false
+        },
+        {
+          "build": 1,
+          "package": 3,
+          "target": {
+            "os": "windows",
+            "arch": "aarch64"
+          },
+          "compiler_target": "windows/arm64",
+          "format": "zip",
+          "path": "/Users/s3loy/workshop/project/cli-release-kit/target/windows-crossbuild-20261116/worker/packages/3/bird-1.2.3-windows-aarch64.zip",
+          "package_sha256": "d29beacbb5fa61e44fc0a779f7da6d5c55e618133948c0ee6723210a35646866",
+          "package_size": 1367547,
+          "record_id": "ba7c5dbaf3c59f90022b7d09d43f2fa2c41b115bfd992abcff79215958f6fa5c",
+          "binary_sha256": "b9a294e7ff546ada36bfb5a1761a8184cb020bc1abec8c668f61328855d7661b",
+          "binary_size": 2340352,
+          "dos_signature": "MZ",
+          "pe_signature": "PE\\0\\0",
+          "pe_offset": 128,
+          "coff_machine": "0xaa64",
+          "optional_header_magic": "0x20b",
+          "binary_matches_record": true,
+          "binary_matches_payload": true,
+          "readme_matches_source": true,
+          "status": "build-only",
+          "binary_executed": false
+        }
+      ],
+      "same_target_binary_matches_across_formats": true
+    },
+    "evidence_integrity": {
+      "schema": 1,
+      "checked_files": 222,
+      "all_digests_match": true,
+      "private_key_mode": "0o600",
+      "private_key_excluded": true,
+      "collection_path_exists": false,
+      "no_windows_executable_command_observed": true,
+      "engine_snapshot_matches": true
+    },
+    "raw_evidence": "target/windows-crossbuild-20261116",
+    "result_sha256": "349ffad0d1a805f3ef416101f71bcc6affcdc3c3e7f097af0161e7c6651e6601",
+    "independent_readonly_review": {
+      "status": "passed_for_build_only_scope",
+      "checks": [
+        "Read both worker and signed-rebuild archive sets, recomputed artifact and executable hashes, and checked exact file sets and README bytes.",
+        "Checked PE MZ/signature/Machine/PE32+ fields and equal per-target executable bytes across formats.",
+        "Recomputed transparent launcher, actual Go executable and engine hashes.",
+        "Checked two saved offline verify exit codes, explicit skipped runtime tasks, signed build-only records, expected merge rejection and absent output directory.",
+        "Rehashed the 222 non-private-key manifest files and checked nine implementation files against the installed source snapshot."
+      ]
+    },
+    "limitations": [
+      "The policy file contains product, target, source and engine scopes, but rejection occurs at the build-only guard before those scope filters; this negative case does not independently exercise each scope filter.",
+      "The engine receipt binds the transparent Go launcher hash; the real Homebrew Go executable hash is recorded separately in toolchain.json.",
+      "No Windows binary was executed; no Windows-native engine, Windows Rust/MSVC artifact, Windows host or installation qualification is claimed."
+    ]
+  },
+  "offline_tool_boundary": "Offline checks remove build tools from PATH or omit mounted SDK directories. Host/base-image SDKs may remain installed; these checks do not prove an SDK-free machine.",
+  "protocol4_ci_adapter": {
+    "status": "passed",
+    "scope": "local protocol4 CI schedule/run-job across four existing contexts; transported run-job export/import candidates",
+    "schema": 3,
+    "protocol": 4,
+    "plan_id": "4f9da17d0d30d33eca7e3d9d75d4904cac6241bfc522c35b2e618899b250dbf8",
+    "source_commit": "6e253f92b8a91e03e6999098a4490eb29433e4bc",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "schedule_id": "78caeabaa703083780fd8c3373007067aaaef4d36105c4c73895d701592da1b2",
+    "config_sha256": "ad8773c13691653c38f4b2d160b0e85972bd9fc3963408960c4d49a6f1687a90",
+    "collection_id": "29d8a3d4a4a45f3bd67bdb27863b967c8d1139822de88788c4e10acc29b1947b",
+    "planned_builds": 8,
+    "planned_packages": 26,
+    "verified_assets_including_checksums": 27,
+    "workers": [
+      {
+        "worker": "macos-aarch64",
+        "engine_target": "aarch64-apple-darwin",
+        "engine_sha256": "89f164e44f1c8f6cf1668d2d8f452ca8c920b94ae07a6541daa5d9447e161e6e",
+        "image": null,
+        "emulation": false,
+        "counts": {
+          "worker": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 4
+          },
+          "trusted": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 4
+          }
+        },
+        "runtime_executions": 6
+      },
+      {
+        "worker": "macos-x86_64",
+        "engine_target": "x86_64-apple-darwin",
+        "engine_sha256": "dc1c619362d566f7e312aca0c88cf920a4e750ecde6b82edd19335dbfbe22781",
+        "image": null,
+        "emulation": true,
+        "counts": {
+          "worker": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 4
+          },
+          "trusted": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 4
+          }
+        },
+        "runtime_executions": 6
+      },
+      {
+        "worker": "linux-aarch64",
+        "engine_target": "aarch64-unknown-linux-gnu",
+        "engine_sha256": "bb2de2441c2e93a9229b2c2f441f955d8fcdb8720f702aaef5c0277494a9c1cf",
+        "image": "sha256:5dd38f5e8e75afb49886a5b1cd1b295efc4eeb2deb2f607fa625be1036f2fea3",
+        "emulation": false,
+        "counts": {
+          "worker": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 9
+          },
+          "trusted": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 9
+          }
+        },
+        "runtime_executions": 6
+      },
+      {
+        "worker": "linux-x86_64",
+        "engine_target": "x86_64-unknown-linux-gnu",
+        "engine_sha256": "004779fa94a44baa0bdf1a1a29511a4e4a97fa064a2bc27d4f2d40a80782fb55",
+        "image": "sha256:7338ba5995b4b9026b6de8e683a8e77723af4210d7808d02d90bcab7565ca4a0",
+        "emulation": true,
+        "counts": {
+          "worker": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 9
+          },
+          "trusted": {
+            "actual_build_tasks": 2,
+            "actual_version_tasks": 2,
+            "payloads": 2,
+            "packages": 9
+          }
+        },
+        "runtime_executions": 6
+      }
+    ],
+    "candidate_matches": 26,
+    "signed_package_proofs": 26,
+    "actual_unsigned_build_tasks": 8,
+    "actual_fresh_rebuild_tasks": 8,
+    "actual_unsigned_version_tasks": 8,
+    "actual_fresh_rebuild_version_tasks": 8,
+    "actual_extra_runtime_executions": 24,
+    "signing_key_created_after_all_unsigned_workers_and_imports": true,
+    "signing_key_mode": "0600",
+    "linux_key_mount_only_for_trusted_rebuild": true,
+    "unsigned_workers_private_key_directory_absent": true,
+    "offline_verify_without_compilers": "passed",
+    "negative_cases": {
+      "status": "passed",
+      "self_consistent_forged_schedule_rejected_before_key_load_or_hooks": true,
+      "wrong_native_pins_rejected_before_key_load_or_hooks": {
+        "linux-aarch64": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731",
+        "linux-x86_64": "d07fc4ebda767b9153c3ad4160cda8dc0d7efe879f632a6c8ee23170778dbc4e"
+      },
+      "tampered_transported_artifact_rejected": true,
+      "rejected_candidate_not_exposed": true,
+      "signing_key_directory_existed_during_negatives": false,
+      "worker_state_transport_supported": false,
+      "state_helpers": "pack-state/restore-state accept publisher collection and stopped upload attempt only"
+    },
+    "preserved_old_fixture_engine_tool_record_hashes": true,
+    "preserved_files": 1811,
+    "maintained_status_unchanged": true,
+    "own_containers_remaining": 0,
+    "publication_ready": false,
+    "github_actions_remote_qualification": false,
+    "bootstrap_download_qualification": false,
+    "remote_writes": false,
+    "package_manager_install_qualification": false,
+    "physical_x64_native_qualification": false,
+    "worker_candidate_state_helper_transport_supported": false,
+    "state_helper_contract": "publisher collection + stopped upload attempt only; separate acceptance required",
+    "temporary_capture_location_unsigned": "first unsigned run used process default temporary directories with capture auto cleanup; subsequent probes/negatives/rebuild/offline verification use explicit owned TMPDIR",
+    "cache_semantics": "fresh checkout/output for each rebuild; private warmed caches permitted; not cold-cache builds",
+    "actual_tool_provenance": "workers/*/tool-provenance.json and logs/*-tool-provenance.stdout plus payload records; transparent go launchers redirect private cache, pin actual SDK hashes",
+    "raw_evidence": "target/four-worker-ci-acceptance-20261116",
+    "independent_readonly_review": {
+      "status": "passed_for_local_CI_adapter_scope",
+      "checks": [
+        "Read canonical schedule and four profiles actual ci run-job worker/trusted receipts, with eight builds and eight version checks per phase.",
+        "Checked candidate/result transfer, byte identity, unsigned key absence and Linux trusted-only secret mount.",
+        "Checked26 signed package records/candidate matches and exact27-file merged output.",
+        "Independently recomputed forged schedule identity and confirmed ownership rejection, wrong native pins before signing key/hooks and tampered candidate rejection.",
+        "Rehashed1280 selected evidence files and1811 preserved original input/tool/record paths."
+      ]
+    },
+    "limitations": [
+      "The four execution contexts share one physical ARM64 system; macOS x64 uses Rosetta and Linux x64 uses amd64 emulation.",
+      "Rust/Go CI profiles pin exact version and native host, while nFPM additionally requires a configured executable SHA256.",
+      "Signed Go payload tool identity binds the transparent launcher. The actual SDK executable SHA is recorded separately in tool-provenance; it is not thereby part of the signed payload toolchain map.",
+      "Fresh rebuilds use new checkout/output directories and may retain private warm caches.",
+      "Offline checks remove build tools from PATH; installed host/base-image SDKs may remain.",
+      "The initial unsigned phase used automatically cleaned default capture temporary directories; subsequent commands explicitly set owned TMPDIR.",
+      "This local run does not qualify hosted Actions, bootstrap downloading, remote GitHub delivery, native package installation, physical x64 hosts or new architecture profiles."
+    ],
+    "selected_evidence": {
+      "manifest": "target/four-worker-ci-acceptance-20261116/selected-evidence-manifest.json",
+      "manifest_sha256": "2ad212aa9be3f5e7de23ccbfaabca7d79188ad45eb94d0240bfe427bbf1593a4",
+      "recorded_seal": "target/four-worker-ci-acceptance-20261116/selected-evidence-manifest.sha256",
+      "selected_files": 1280
+    }
+  },
+  "protocol4_publisher_state_transport": {
+    "status": "passed",
+    "scope": "Local stopped27-asset FakeApi publisher and real protocol4 CI state transport; no hosted or remote execution",
+    "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+    "source_commit": "6e253f92b8a91e03e6999098a4490eb29433e4bc",
+    "collection_id": "29d8a3d4a4a45f3bd67bdb27863b967c8d1139822de88788c4e10acc29b1947b",
+    "collection_origin": "target/four-worker-ci-acceptance-20261116/collection",
+    "ci_profile_origin": "target/four-worker-ci-acceptance-20261116/shared/ci-profile.toml",
+    "ci_profile_policy_path_changed_only": true,
+    "packet_sha256": "79a00b6d4987b25507038e88a1a0ff32609bc960253a9abe711454f3cc54cbbd",
+    "packet_bytes": 49622016,
+    "packet_members": 144,
+    "restored_executable_modes": 8,
+    "restored_resource_modes": 8,
+    "all_restored_file_hashes_sizes_modes_match": true,
+    "restored_receipt_identical_before_resume": true,
+    "offline_collection_verify_build_tools_absent_from_path": true,
+    "sdk_free_environment_proved": false,
+    "original_collection_and_attempt_unchanged": true,
+    "negatives": [
+      "unconfirmed old-writer stop",
+      "wrong originating run attempt",
+      "same-size payload byte mutation",
+      "payload executable mode mutation"
+    ],
+    "rejected_outputs_absent": true,
+    "prepare": {
+      "accepted_uploads": 1,
+      "assets": 27,
+      "collection_id": "29d8a3d4a4a45f3bd67bdb27863b967c8d1139822de88788c4e10acc29b1947b",
+      "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "expected_stage_error": "local simulation: asset lookup unavailable after accepted upload",
+      "mode": "prepare",
+      "pending": {
+        "asset": "SHA256SUMS",
+        "operation": "upload"
+      },
+      "publication_ready": false,
+      "real_remote_requests": false,
+      "receipt_status": "failed"
+    },
+    "resume": {
+      "all_releases_remain_draft": true,
+      "collection_id": "29d8a3d4a4a45f3bd67bdb27863b967c8d1139822de88788c4e10acc29b1947b",
+      "confirmed_assets": 27,
+      "drafts": 1,
+      "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "mode": "resume",
+      "pending_upload_reused_without_duplicate": true,
+      "publication_ready": false,
+      "real_remote_requests": false,
+      "receipt_status": "draft_complete",
+      "unique_uploads": 27,
+      "verify_download_calls": 54,
+      "verify_downloaded_and_hashed_assets": 27,
+      "verify_remote_writes": 0
+    },
+    "publication_ready": false,
+    "real_remote_requests": false,
+    "hosted_actions_run": false,
+    "worker_or_candidate_state_transport_claimed": false,
+    "execution_root": "target/publisher-state-ci-acceptance-20261116/retry",
+    "first_failures_preserved": [
+      {
+        "scope": "harness input parsing, before publisher execution",
+        "record": "first-run/acceptance.stderr",
+        "detail": "The frozen valid TOML profile uses compact assignments; harness first assumed spaces around policy=."
+      },
+      {
+        "scope": "harness call-count assertion after actual completed resume/verify",
+        "record": "download-count-assertion-failure/acceptance.stderr",
+        "detail": "Actual publisher observes all27 assets twice. Corrected coverage assertion checks exactly27 unique expected IDs and records54 calls; uses a fresh publisher attempt without rebuilding workers."
+      }
+    ],
+    "raw_evidence": "target/publisher-state-ci-acceptance-20261116",
+    "helper_provenance": {
+      "engine": {
+        "path": "target/delivery-v4-20261116/install-root/bin/relship",
+        "source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+        "sha256": "89f164e44f1c8f6cf1668d2d8f452ca8c920b94ae07a6541daa5d9447e161e6e"
+      },
+      "linked_library": "target/debug/deps/librelship-220e63d87cc0b24c.rlib",
+      "helper": "target/publisher-state-ci-acceptance-20261116/fake-publisher",
+      "helper_source": "target/publisher-state-ci-acceptance-20261116/fake-publisher.rs",
+      "helper_checks_linked_source_identity_before_operations": true,
+      "fake_api_only": true,
+      "no_network_client_used": true,
+      "source_clone": "target/publisher-state-ci-acceptance-20261116/consumer",
+      "source_clone_head": "6e253f92b8a91e03e6999098a4490eb29433e4bc",
+      "linked_library_sha256": "a306862bf1010dfb7e27d26d5554fc16dd10a1688f92a1e295fb0a29c890113f",
+      "helper_sha256": "d7af2df41932e69c22a81aeac6d80d4653784781703b92284414120ec385ab41",
+      "helper_source_sha256": "603debabbc3b8fef68180f1929508c7b828493e16bb6ee3fbcdb3e330bba820f"
+    },
+    "limitations": [
+      "The publisher Api implementation is an in-process local FakeApi with file-backed mock bytes; no GitHub HTTP requests occurred.",
+      "The CLI pack-state/restore-state and policy collection verification use the installed current engine; the publisher helper links the existing current-source Rust library.",
+      "Old writer termination is known for these exited local helper processes. This does not demonstrate cross-host fencing, arbitrary runner-loss recovery, hosted Actions artifact transport, or native Windows state restore.",
+      "The transport profile copies the frozen four-profile CI config and changes only delivery.policy to an ignored path in a separate same-commit source clone.",
+      "Worker and candidate transport use export/import, not these publisher-only state helpers."
+    ],
+    "independent_readonly_review": {
+      "status": "passed_for_local_fake_api_and_installed_cli_transport_scope",
+      "checks": [
+        "Recomputed exact state packet hash; checked144 members/143 data files and16 payload modes.",
+        "Compared restored file bytes/sizes/modes before the receipt update, and the packet receipt with the original stopped receipt.",
+        "Checked all four rejected outputs are absent and restored collection offline verification succeeded.",
+        "Read FakeApi state: one draft,27 unique uploads/IDs, original pending SHA256SUMS asset retained,27 byte hashes match plan,54 verification downloads cover all27 IDs twice.",
+        "Checked original collection before/after hashes, parsed profile diff only delivery.policy, helper/library/engine provenance hashes and retained first-failure helper source/binary."
+      ]
+    }
+  }
+}

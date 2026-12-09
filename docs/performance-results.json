@@ -1,0 +1,677 @@
+{
+  "status": "passed",
+  "scope": "local Linux ARM64 cold-cache sequential strategy comparison for a small pure-Go CLI",
+  "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+  "schema": 3,
+  "protocol": 4,
+  "resource_contract": {
+    "cpus": 2,
+    "cpu_max": "200000 100000",
+    "memory_bytes": 2147483648,
+    "pids_limit": 512,
+    "network": "none",
+    "readonly_rootfs": true,
+    "readonly_engine_tools_and_fixtures": true,
+    "private_tmpfs": [
+      "/tmp",
+      "/root"
+    ],
+    "b_attempts_are_sequential_in_one_container": true
+  },
+  "primary_metric": "sum of worker command wall seconds, one vs seven sequential attempts, same per-container resource budget",
+  "sample_order": [
+    "g1-a-r1",
+    "g1-b",
+    "g2-b",
+    "g2-a",
+    "g3-a",
+    "g3-b"
+  ],
+  "successful_samples": 6,
+  "bounded_third_group_reason": "first A worker wall 41.55s vs reverse-order A 19.73s, while B was 68.20s vs 65.04s; neighbor CPU snapshots changed materially",
+  "first_failure": {
+    "sample": "g1-a",
+    "phase": "plan",
+    "executed_builds": 0,
+    "error": "hook input must be tracked: /bench/prepare.sh",
+    "correction": "track identical prepare.sh inside each new fixture; original fixture, logs and script snapshot retained"
+  },
+  "pairs": [
+    {
+      "a_sample": "g1-a-r1",
+      "b_sample": "g1-b",
+      "worker_wall_ratio_b_over_a": 1.6415578437850045,
+      "worker_wall_reduction_fraction": 0.3908225629781886,
+      "production_operations_ratio_b_over_a": 1.5827608367552415,
+      "go_build_command_ratio_b_over_a": 2.9512113055181697
+    },
+    {
+      "a_sample": "g2-a",
+      "b_sample": "g2-b",
+      "worker_wall_ratio_b_over_a": 3.2969544559282333,
+      "worker_wall_reduction_fraction": 0.6966897743455611,
+      "production_operations_ratio_b_over_a": 3.171611471789428,
+      "go_build_command_ratio_b_over_a": 7.075718015665797
+    },
+    {
+      "a_sample": "g3-a",
+      "b_sample": "g3-b",
+      "worker_wall_ratio_b_over_a": 3.147456715522605,
+      "worker_wall_reduction_fraction": 0.6822831605377742,
+      "production_operations_ratio_b_over_a": 3.001897485248833,
+      "go_build_command_ratio_b_over_a": 7.241607324516785
+    }
+  ],
+  "date": "2026-11-16",
+  "samples": [
+    {
+      "sample": "g1-a-r1",
+      "strategy": "A",
+      "status": "passed",
+      "actual_builds": 1,
+      "packages": 7,
+      "phase_seconds": {
+        "plan": 1.319558985,
+        "assign": 0.026337331,
+        "worker": 41.548226172,
+        "offline-verify": 2.539412393,
+        "artifact-inspect": 1.336287524,
+        "payload-runtime": 0.001466125,
+        "go-build-info": 0.005198791
+      },
+      "whole_sample_resources": {
+        "cpu": {
+          "usage_usec": 51697622,
+          "user_usec": 48235940,
+          "system_usec": 3461683,
+          "nice_usec": 0,
+          "nr_periods": 469,
+          "nr_throttled": 27,
+          "throttled_usec": 1378372,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "io": {
+          "254:16": {
+            "rbytes": 7499776,
+            "wbytes": 0,
+            "rios": 72,
+            "wios": 0,
+            "dbytes": 0,
+            "dios": 0
+          }
+        },
+        "memory_peak_bytes": 388947968,
+        "memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "artifact_digests": [
+        {
+          "filename": "bird-1.2.3-linux-aarch64.tar.gz",
+          "format": "tar.gz",
+          "sha256": "7219ec50f8f533d06d567546629fbc53ba91bef54389532bf94a0937683f110c",
+          "size": 628767
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.zip",
+          "format": "zip",
+          "sha256": "38327918cb5eec6f88cb12f30e74a993638f11f8d8ef5f783cd72bf601991fb8",
+          "size": 628805
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.deb",
+          "format": "deb",
+          "sha256": "a5ac94f4ab3dc81bd98ac7686179844172300fa94240f8969c007b9e0007a3f6",
+          "size": 637548
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.rpm",
+          "format": "rpm",
+          "sha256": "60322440948543a1084e785e04dbd7a2e47959d84f446f312dca62e9a7cb806e",
+          "size": 652965
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.apk",
+          "format": "apk",
+          "sha256": "b981dbc50bb00fd33e957a80775367a01e95ea5ee7cea107a53f14b6f94f4905",
+          "size": 656592
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.pkg.tar.zst",
+          "format": "pacman",
+          "sha256": "789c1347b8d13a545cffa0b9d400e3e57293184a9b5aca9c58a887719470bc5c",
+          "size": 647700
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.ipk",
+          "format": "ipk",
+          "sha256": "7f1cade1b83adce35adf3a72227880d4f5acd8997d041f72a40b65d7371dc349",
+          "size": 655435
+        }
+      ]
+    },
+    {
+      "sample": "g1-b",
+      "strategy": "B",
+      "status": "passed",
+      "actual_builds": 7,
+      "packages": 7,
+      "phase_seconds": {
+        "plan": 1.342628504,
+        "assign": 0.081691225,
+        "worker": 68.20381656800001,
+        "offline-verify": 2.2822833879999997,
+        "artifact-inspect": 0.88194619,
+        "payload-runtime": 0.0065161690000000005,
+        "go-build-info": 0.014724463
+      },
+      "whole_sample_resources": {
+        "cpu": {
+          "usage_usec": 87279548,
+          "user_usec": 81718670,
+          "system_usec": 5560877,
+          "nice_usec": 0,
+          "nr_periods": 731,
+          "nr_throttled": 71,
+          "throttled_usec": 4969022,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "io": {
+          "254:16": {
+            "rbytes": 17965056,
+            "wbytes": 0,
+            "rios": 130,
+            "wios": 0,
+            "dbytes": 0,
+            "dios": 0
+          }
+        },
+        "memory_peak_bytes": 424325120,
+        "memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "artifact_digests": [
+        {
+          "filename": "bird-1.2.3-linux-aarch64.tar.gz",
+          "format": "tar.gz",
+          "sha256": "ead4493594a15d1eea65077816de072c0cde6c91cfbf202742b2023be14ebca0",
+          "size": 628768
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.zip",
+          "format": "zip",
+          "sha256": "7c5e28e6072447a0d4ca554de377952c88f0c4c09c6aa9c8cd4138f296629092",
+          "size": 628805
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.deb",
+          "format": "deb",
+          "sha256": "1e51852e6d4fd86184de4d975962281e5d68885ec2d43a90d9aad2574aebb5d6",
+          "size": 637546
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.rpm",
+          "format": "rpm",
+          "sha256": "90a94222ab325c0a991e271a01caf64105a4619606b9cc4b967a665bfa2df585",
+          "size": 652957
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.apk",
+          "format": "apk",
+          "sha256": "36d7799ef3a5088d46638a084d123d30d8876fed927c9e2f5cab1eb702b442c8",
+          "size": 656593
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.pkg.tar.zst",
+          "format": "pacman",
+          "sha256": "49bdf8369cfafba889a25c691e61e8a39a487aa080c810944e63bc3d8584c3e6",
+          "size": 647696
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.ipk",
+          "format": "ipk",
+          "sha256": "229f33ef3a8599598d5fb6a9adfb8b2e9edd4f4d70400202d7bcb6ddc6b35d65",
+          "size": 655435
+        }
+      ]
+    },
+    {
+      "sample": "g2-b",
+      "strategy": "B",
+      "status": "passed",
+      "actual_builds": 7,
+      "packages": 7,
+      "phase_seconds": {
+        "plan": 0.962751813,
+        "assign": 0.076072862,
+        "worker": 65.044714221,
+        "offline-verify": 2.208636311,
+        "artifact-inspect": 0.8801931510000001,
+        "payload-runtime": 0.006880669,
+        "go-build-info": 0.027712551
+      },
+      "whole_sample_resources": {
+        "cpu": {
+          "usage_usec": 82432726,
+          "user_usec": 77838362,
+          "system_usec": 4594363,
+          "nice_usec": 0,
+          "nr_periods": 695,
+          "nr_throttled": 67,
+          "throttled_usec": 3974292,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "io": {
+          "254:16": {
+            "rbytes": 3706880,
+            "wbytes": 0,
+            "rios": 49,
+            "wios": 0,
+            "dbytes": 0,
+            "dios": 0
+          }
+        },
+        "memory_peak_bytes": 357212160,
+        "memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "artifact_digests": [
+        {
+          "filename": "bird-1.2.3-linux-aarch64.tar.gz",
+          "format": "tar.gz",
+          "sha256": "ead4493594a15d1eea65077816de072c0cde6c91cfbf202742b2023be14ebca0",
+          "size": 628768
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.zip",
+          "format": "zip",
+          "sha256": "7c5e28e6072447a0d4ca554de377952c88f0c4c09c6aa9c8cd4138f296629092",
+          "size": 628805
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.deb",
+          "format": "deb",
+          "sha256": "1e51852e6d4fd86184de4d975962281e5d68885ec2d43a90d9aad2574aebb5d6",
+          "size": 637546
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.rpm",
+          "format": "rpm",
+          "sha256": "90a94222ab325c0a991e271a01caf64105a4619606b9cc4b967a665bfa2df585",
+          "size": 652957
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.apk",
+          "format": "apk",
+          "sha256": "36d7799ef3a5088d46638a084d123d30d8876fed927c9e2f5cab1eb702b442c8",
+          "size": 656593
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.pkg.tar.zst",
+          "format": "pacman",
+          "sha256": "49bdf8369cfafba889a25c691e61e8a39a487aa080c810944e63bc3d8584c3e6",
+          "size": 647696
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.ipk",
+          "format": "ipk",
+          "sha256": "229f33ef3a8599598d5fb6a9adfb8b2e9edd4f4d70400202d7bcb6ddc6b35d65",
+          "size": 655435
+        }
+      ]
+    },
+    {
+      "sample": "g2-a",
+      "strategy": "A",
+      "status": "passed",
+      "actual_builds": 1,
+      "packages": 7,
+      "phase_seconds": {
+        "plan": 0.167818948,
+        "assign": 0.012128458,
+        "worker": 19.728726948,
+        "offline-verify": 1.623652608,
+        "artifact-inspect": 0.866913239,
+        "payload-runtime": 0.001006125,
+        "go-build-info": 0.003283958
+      },
+      "whole_sample_resources": {
+        "cpu": {
+          "usage_usec": 24341269,
+          "user_usec": 23543304,
+          "system_usec": 797965,
+          "nice_usec": 0,
+          "nr_periods": 224,
+          "nr_throttled": 11,
+          "throttled_usec": 535853,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "io": {
+          "254:16": {
+            "rbytes": 5496832,
+            "wbytes": 0,
+            "rios": 77,
+            "wios": 0,
+            "dbytes": 0,
+            "dios": 0
+          }
+        },
+        "memory_peak_bytes": 291020800,
+        "memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "artifact_digests": [
+        {
+          "filename": "bird-1.2.3-linux-aarch64.tar.gz",
+          "format": "tar.gz",
+          "sha256": "7219ec50f8f533d06d567546629fbc53ba91bef54389532bf94a0937683f110c",
+          "size": 628767
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.zip",
+          "format": "zip",
+          "sha256": "38327918cb5eec6f88cb12f30e74a993638f11f8d8ef5f783cd72bf601991fb8",
+          "size": 628805
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.deb",
+          "format": "deb",
+          "sha256": "a5ac94f4ab3dc81bd98ac7686179844172300fa94240f8969c007b9e0007a3f6",
+          "size": 637548
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.rpm",
+          "format": "rpm",
+          "sha256": "60322440948543a1084e785e04dbd7a2e47959d84f446f312dca62e9a7cb806e",
+          "size": 652965
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.apk",
+          "format": "apk",
+          "sha256": "b981dbc50bb00fd33e957a80775367a01e95ea5ee7cea107a53f14b6f94f4905",
+          "size": 656592
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.pkg.tar.zst",
+          "format": "pacman",
+          "sha256": "789c1347b8d13a545cffa0b9d400e3e57293184a9b5aca9c58a887719470bc5c",
+          "size": 647700
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.ipk",
+          "format": "ipk",
+          "sha256": "7f1cade1b83adce35adf3a72227880d4f5acd8997d041f72a40b65d7371dc349",
+          "size": 655435
+        }
+      ]
+    },
+    {
+      "sample": "g3-a",
+      "strategy": "A",
+      "status": "passed",
+      "actual_builds": 1,
+      "packages": 7,
+      "phase_seconds": {
+        "plan": 0.394133642,
+        "assign": 0.011333458,
+        "worker": 18.058483885,
+        "offline-verify": 1.445311036,
+        "artifact-inspect": 0.756715328,
+        "payload-runtime": 0.000854041,
+        "go-build-info": 0.001477
+      },
+      "whole_sample_resources": {
+        "cpu": {
+          "usage_usec": 22418199,
+          "user_usec": 21310431,
+          "system_usec": 1107768,
+          "nice_usec": 0,
+          "nr_periods": 207,
+          "nr_throttled": 7,
+          "throttled_usec": 428158,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "io": {
+          "254:16": {
+            "rbytes": 9637888,
+            "wbytes": 0,
+            "rios": 49,
+            "wios": 0,
+            "dbytes": 0,
+            "dios": 0
+          }
+        },
+        "memory_peak_bytes": 390127616,
+        "memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "artifact_digests": [
+        {
+          "filename": "bird-1.2.3-linux-aarch64.tar.gz",
+          "format": "tar.gz",
+          "sha256": "7219ec50f8f533d06d567546629fbc53ba91bef54389532bf94a0937683f110c",
+          "size": 628767
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.zip",
+          "format": "zip",
+          "sha256": "38327918cb5eec6f88cb12f30e74a993638f11f8d8ef5f783cd72bf601991fb8",
+          "size": 628805
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.deb",
+          "format": "deb",
+          "sha256": "a5ac94f4ab3dc81bd98ac7686179844172300fa94240f8969c007b9e0007a3f6",
+          "size": 637548
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.rpm",
+          "format": "rpm",
+          "sha256": "60322440948543a1084e785e04dbd7a2e47959d84f446f312dca62e9a7cb806e",
+          "size": 652965
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.apk",
+          "format": "apk",
+          "sha256": "b981dbc50bb00fd33e957a80775367a01e95ea5ee7cea107a53f14b6f94f4905",
+          "size": 656592
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.pkg.tar.zst",
+          "format": "pacman",
+          "sha256": "789c1347b8d13a545cffa0b9d400e3e57293184a9b5aca9c58a887719470bc5c",
+          "size": 647700
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.ipk",
+          "format": "ipk",
+          "sha256": "7f1cade1b83adce35adf3a72227880d4f5acd8997d041f72a40b65d7371dc349",
+          "size": 655435
+        }
+      ]
+    },
+    {
+      "sample": "g3-b",
+      "strategy": "B",
+      "status": "passed",
+      "actual_builds": 7,
+      "packages": 7,
+      "phase_seconds": {
+        "plan": 0.907138351,
+        "assign": 0.070242851,
+        "worker": 56.838296376,
+        "offline-verify": 1.949886016,
+        "artifact-inspect": 0.773845295,
+        "payload-runtime": 0.006061021,
+        "go-build-info": 0.014213977
+      },
+      "whole_sample_resources": {
+        "cpu": {
+          "usage_usec": 72345571,
+          "user_usec": 67969503,
+          "system_usec": 4376069,
+          "nice_usec": 0,
+          "nr_periods": 608,
+          "nr_throttled": 52,
+          "throttled_usec": 3834399,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "io": {
+          "254:16": {
+            "rbytes": 10326016,
+            "wbytes": 0,
+            "rios": 98,
+            "wios": 0,
+            "dbytes": 0,
+            "dios": 0
+          }
+        },
+        "memory_peak_bytes": 401342464,
+        "memory_events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "artifact_digests": [
+        {
+          "filename": "bird-1.2.3-linux-aarch64.tar.gz",
+          "format": "tar.gz",
+          "sha256": "ead4493594a15d1eea65077816de072c0cde6c91cfbf202742b2023be14ebca0",
+          "size": 628768
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.zip",
+          "format": "zip",
+          "sha256": "7c5e28e6072447a0d4ca554de377952c88f0c4c09c6aa9c8cd4138f296629092",
+          "size": 628805
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.deb",
+          "format": "deb",
+          "sha256": "1e51852e6d4fd86184de4d975962281e5d68885ec2d43a90d9aad2574aebb5d6",
+          "size": 637546
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.rpm",
+          "format": "rpm",
+          "sha256": "90a94222ab325c0a991e271a01caf64105a4619606b9cc4b967a665bfa2df585",
+          "size": 652957
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.apk",
+          "format": "apk",
+          "sha256": "36d7799ef3a5088d46638a084d123d30d8876fed927c9e2f5cab1eb702b442c8",
+          "size": 656593
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.pkg.tar.zst",
+          "format": "pacman",
+          "sha256": "49bdf8369cfafba889a25c691e61e8a39a487aa080c810944e63bc3d8584c3e6",
+          "size": 647696
+        },
+        {
+          "filename": "bird-1.2.3-linux-aarch64.ipk",
+          "format": "ipk",
+          "sha256": "229f33ef3a8599598d5fb6a9adfb8b2e9edd4f4d70400202d7bcb6ddc6b35d65",
+          "size": 655435
+        }
+      ]
+    }
+  ],
+  "total_actual_builds": 24,
+  "total_original_packages": 42,
+  "raw_result": "target/multiformat-perf-20261116/result.json",
+  "raw_result_sha256": "0320eb96c0ba8d7f0b4d0e4807ce5a1f9632c5f405ce1229e5f5500d37f3a5b0",
+  "raw_manifest": "target/multiformat-perf-20261116/evidence-manifest.json",
+  "raw_manifest_sha256": "b0d49889c9fce1aa3c46c59a91f6b1de2af11b5eab7e47dd523eb948c11d0a49",
+  "limitations": [
+    "This compares fresh-attempt strategies using the same current engine, not an old-engine baseline or general throughput.",
+    "Two interleaved groups plus one bounded follow-up group detect gross order effects but do not establish a population confidence interval.",
+    "The host also runs unrelated containers and another acceptance task; per-sample neighbor snapshots are retained.",
+    "CPU quota is two CPUs, not exclusive physical CPU reservation; filesystem page caches and tool pages are not flushed.",
+    "Each worker starts with zero Go build/module cache files in the new container private /root tmpfs; planning caches are reset before the worker.",
+    "Package-stage estimates use checkpoint file modification times and include adjacent validation/checkpoint work; these are not isolated packager timings.",
+    "Full sample cgroup usage includes instrumentation and independent artifact checks; phase cgroup snapshots are retained.",
+    "cgroup io.stat is guest block-device accounting and may omit shared-host filesystem traffic.",
+    "Fixture format lists require distinct Git commits; default Go VCS stamping embeds distinct vcs.revision values and changes binary/package digests.",
+    "Every artifact is verified against its own plan and independently inspected; unsigned worker bundles do not establish publication readiness.",
+    "The reused inspector raw output key matches_signed_record refers to equality with a saved package record; these experiment records are unsigned.",
+    "Package-manager installation, non-ARM64 platforms, remote CI and publication are outside this experiment."
+  ],
+  "method_clarifications": [
+    "Business code, tools, application version and epoch are fixed; format configuration produces different fixture commits and original VCS-stamped binaries.",
+    "The primary metric is the recorded complete worker-command wall time. It uses date +%s%N realtime timestamps, not a monotonic clock; no clock jump was observed.",
+    "CPU usage is whole-sample cgroup usage including planning and additional checks. memory.peak is cumulative for the container, not worker-only or packager-only memory.",
+    "Go build/module caches are empty before each worker; host filesystem/tool page caches are not flushed. Two CPU quota is not exclusive physical-core reservation.",
+    "All 42 original artifacts passed their own plan/record checks. An additional process uses the same engine inspect module; it is not an independent implementation.",
+    "Binary normalization is diagnostic only and never replaces verification of the original package bytes.",
+    "Retain the first higher-latency A sample. Neighbor snapshots establish changing load but do not prove a single cause or a population confidence interval."
+  ],
+  "independent_readonly_review": "Verified the 24 actual builds/version tasks/offline verifications and 42 original artifact hashes, sizes and saved inspection results; no new benchmark was run by the reviewer.",
+  "publication_ready": false,
+  "maintained_source_changed": false,
+  "maintained_tests_changed": false,
+  "toolchain": {
+    "go_version": "1.27.3",
+    "nfpm_version": "2.49.0",
+    "engine_sha256": "bb2de2441c2e93a9229b2c2f441f955d8fcdb8720f702aaef5c0277494a9c1cf",
+    "go_sha256": "d487fddb6939f3e78f7293fcbdeae610ba8ceae966d3faa4b2094a5688559230",
+    "nfpm_sha256": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731"
+  },
+  "source_epoch": 1794822075,
+  "fixture_commits": {
+    "all": "8f2ebdebdb95d388292b585f10fdbac128c9a85e",
+    "tar-gz": "eae9403b6745a72f3cdd89abbf316cd82473d447",
+    "zip": "35ed3831e5ccf0ee760b7e9b9b4a73770da0eb6d",
+    "deb": "dafc90e3cec2d4713d237bff726829b5ed9f48f1",
+    "rpm": "cfacb09cfb576792e51eb6310f8810509582d692",
+    "apk": "0f8e6ef68b9ad9e6ba9f918b74cb58e72cf0b6cc",
+    "pacman": "5ef7aad973d4538852a2d22e4970cab094e9647b",
+    "ipk": "9a08068bb811d8a8ebe3751e970ae6b6f0e57191"
+  }
+}

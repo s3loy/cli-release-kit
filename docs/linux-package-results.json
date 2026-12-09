@@ -1,0 +1,697 @@
+{
+  "date": "2026-11-16",
+  "status": "passed",
+  "scope": "Local Linux ARM64 regular-CLI fixture package-manager installation, real upgrade from 1.2.3 to 1.2.4, execution and removal",
+  "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+  "source_code_modified": false,
+  "verification_code_modified": false,
+  "base_acceptance": "delivery-results.json",
+  "upgrade_fixture_evidence": "target/linux-package-lifecycle-20261116/upgrade-fixture/result.json",
+  "upgrade_fixture": {
+    "status": "passed",
+    "fixture": {
+      "version": "1.2.4",
+      "commit": "a23d6b2a0bf3f9314e3d76ae8e88ef7ffa50996f",
+      "tree": "b82b2a9290bac5185a39512ea76ca34c967e484f",
+      "parent_commit": "1162e473b27383fb42c39ffcfd24a1a0cc3fe7f7",
+      "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "engine_sha256": "bb2de2441c2e93a9229b2c2f441f955d8fcdb8720f702aaef5c0277494a9c1cf",
+      "nfpm_sha256": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731",
+      "go_sha256": "d487fddb6939f3e78f7293fcbdeae610ba8ceae966d3faa4b2094a5688559230",
+      "inherited_git_history": true,
+      "previous_results_modified": false
+    },
+    "engine_build_info": {
+      "ci_contracts": [
+        1
+      ],
+      "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+      "package": "relship",
+      "schema": 1,
+      "target": "aarch64-unknown-linux-gnu",
+      "version": "0.1.0"
+    },
+    "plan_id": "10d4c82ee73c692dfffa92df153f8844b2835f3c7cd331330c399d08c76b60ff",
+    "schema": 3,
+    "execution_protocol": 4,
+    "builds": 1,
+    "runtime_required": true,
+    "observed_version": "bird 1.2.4",
+    "offline_verify_without_go_nfpm": true,
+    "packages": [
+      {
+        "format": "tar.gz",
+        "path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/0/bird-1.2.4-linux-aarch64.tar.gz",
+        "sha256": "4158c5e61038d6c1079812b4dcf542013c185f0638965480fd43b8cf0b1e8900",
+        "bytes": 628768,
+        "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/0/package.json",
+        "metadata": null,
+        "files": {
+          "README.md": {
+            "size": 46,
+            "sha256": "3aa194073a28d2a55e646d378abc80c0aae716d8febe564134978a4edf21aee4",
+            "mode": 420
+          },
+          "bird": {
+            "size": 1573024,
+            "sha256": "9bbfabba34cb99d3c601b5300a663de12351ef624ab592f373a08a437bd8ac0e",
+            "mode": 493
+          }
+        },
+        "toolchain": {
+          "backend": "builtin-archive",
+          "engine_sha256": "bb2de2441c2e93a9229b2c2f441f955d8fcdb8720f702aaef5c0277494a9c1cf"
+        }
+      },
+      {
+        "format": "zip",
+        "path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/1/bird-1.2.4-linux-aarch64.zip",
+        "sha256": "d9e61d0e7b44827876c877abdadea3f7877cc9a90aa64c896c8897a7538f02dc",
+        "bytes": 628805,
+        "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/1/package.json",
+        "metadata": null,
+        "files": {
+          "README.md": {
+            "size": 46,
+            "sha256": "3aa194073a28d2a55e646d378abc80c0aae716d8febe564134978a4edf21aee4",
+            "mode": 420
+          },
+          "bird": {
+            "size": 1573024,
+            "sha256": "9bbfabba34cb99d3c601b5300a663de12351ef624ab592f373a08a437bd8ac0e",
+            "mode": 493
+          }
+        },
+        "toolchain": {
+          "backend": "builtin-archive",
+          "engine_sha256": "bb2de2441c2e93a9229b2c2f441f955d8fcdb8720f702aaef5c0277494a9c1cf"
+        }
+      },
+      {
+        "format": "deb",
+        "path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/2/bird-1.2.4-linux-aarch64.deb",
+        "sha256": "7f69f8f0f9bd3910bafcc85900fa826a48041059cf1cd4a854fa772a738882b9",
+        "bytes": 637544,
+        "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/2/package.json",
+        "metadata": {
+          "name": "bird",
+          "version": "1.2.4",
+          "release": 1,
+          "arch": "arm64",
+          "description": "Linux ARM64 local release acceptance fixture",
+          "license": "MIT",
+          "maintainer": "Fixture <fixture@example.invalid>",
+          "homepage": "https://example.invalid/bird",
+          "dependencies": []
+        },
+        "files": {
+          "usr/bin/bird": {
+            "size": 1573024,
+            "sha256": "9bbfabba34cb99d3c601b5300a663de12351ef624ab592f373a08a437bd8ac0e",
+            "mode": 493
+          },
+          "usr/share/doc/bird/README.md": {
+            "size": 46,
+            "sha256": "3aa194073a28d2a55e646d378abc80c0aae716d8febe564134978a4edf21aee4",
+            "mode": 420
+          }
+        },
+        "toolchain": {
+          "backend": "nfpm",
+          "sha256": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731",
+          "version": "2.49.0"
+        }
+      },
+      {
+        "format": "rpm",
+        "path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/3/bird-1.2.4-linux-aarch64.rpm",
+        "sha256": "f24fc8d62103fe4b6297a6565f4c8c19703e4cba15bae35e2ed9dfca7a23e967",
+        "bytes": 652957,
+        "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/3/package.json",
+        "metadata": {
+          "name": "bird",
+          "version": "1.2.4",
+          "release": 1,
+          "arch": "aarch64",
+          "description": "Linux ARM64 local release acceptance fixture",
+          "license": "MIT",
+          "maintainer": "Fixture <fixture@example.invalid>",
+          "homepage": "https://example.invalid/bird",
+          "dependencies": []
+        },
+        "files": {
+          "usr/bin/bird": {
+            "size": 1573024,
+            "sha256": "9bbfabba34cb99d3c601b5300a663de12351ef624ab592f373a08a437bd8ac0e",
+            "mode": 493
+          },
+          "usr/share/doc/bird/README.md": {
+            "size": 46,
+            "sha256": "3aa194073a28d2a55e646d378abc80c0aae716d8febe564134978a4edf21aee4",
+            "mode": 420
+          }
+        },
+        "toolchain": {
+          "backend": "nfpm",
+          "sha256": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731",
+          "version": "2.49.0"
+        }
+      },
+      {
+        "format": "apk",
+        "path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/4/bird-1.2.4-linux-aarch64.apk",
+        "sha256": "c95a7caacd61196c286d926d1af7fa1c0463e355b9d51c3e2264508f66f6f0a2",
+        "bytes": 656586,
+        "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/4/package.json",
+        "metadata": {
+          "name": "bird",
+          "version": "1.2.4",
+          "release": 1,
+          "arch": "aarch64",
+          "description": "Linux ARM64 local release acceptance fixture",
+          "license": "MIT",
+          "maintainer": "Fixture <fixture@example.invalid>",
+          "homepage": "https://example.invalid/bird",
+          "dependencies": []
+        },
+        "files": {
+          "usr/bin/bird": {
+            "size": 1573024,
+            "sha256": "9bbfabba34cb99d3c601b5300a663de12351ef624ab592f373a08a437bd8ac0e",
+            "mode": 493
+          },
+          "usr/share/doc/bird/README.md": {
+            "size": 46,
+            "sha256": "3aa194073a28d2a55e646d378abc80c0aae716d8febe564134978a4edf21aee4",
+            "mode": 420
+          }
+        },
+        "toolchain": {
+          "backend": "nfpm",
+          "sha256": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731",
+          "version": "2.49.0"
+        }
+      },
+      {
+        "format": "pacman",
+        "path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/5/bird-1.2.4-linux-aarch64.pkg.tar.zst",
+        "sha256": "638698a056b74a07035fb0faadf3f0f9619d2d5b6fee60c94b67b45d24defe81",
+        "bytes": 647693,
+        "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/5/package.json",
+        "metadata": {
+          "name": "bird",
+          "version": "1.2.4",
+          "release": 1,
+          "arch": "aarch64",
+          "description": "Linux ARM64 local release acceptance fixture",
+          "license": "MIT",
+          "maintainer": "Fixture <fixture@example.invalid>",
+          "homepage": "https://example.invalid/bird",
+          "dependencies": []
+        },
+        "files": {
+          "usr/bin/bird": {
+            "size": 1573024,
+            "sha256": "9bbfabba34cb99d3c601b5300a663de12351ef624ab592f373a08a437bd8ac0e",
+            "mode": 493
+          },
+          "usr/share/doc/bird/README.md": {
+            "size": 46,
+            "sha256": "3aa194073a28d2a55e646d378abc80c0aae716d8febe564134978a4edf21aee4",
+            "mode": 420
+          }
+        },
+        "toolchain": {
+          "backend": "nfpm",
+          "sha256": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731",
+          "version": "2.49.0"
+        }
+      },
+      {
+        "format": "ipk",
+        "path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/6/bird-1.2.4-linux-aarch64.ipk",
+        "sha256": "c315efa0b5597cfb3f07c5f499a4440f14f18d0f2c791e98e93a19323fa24b35",
+        "bytes": 655435,
+        "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/6/package.json",
+        "metadata": {
+          "name": "bird",
+          "version": "1.2.4",
+          "release": 1,
+          "arch": "arm64",
+          "description": "Linux ARM64 local release acceptance fixture",
+          "license": "MIT",
+          "maintainer": "Fixture <fixture@example.invalid>",
+          "homepage": "https://example.invalid/bird",
+          "dependencies": []
+        },
+        "files": {
+          "usr/bin/bird": {
+            "size": 1573024,
+            "sha256": "9bbfabba34cb99d3c601b5300a663de12351ef624ab592f373a08a437bd8ac0e",
+            "mode": 493
+          },
+          "usr/share/doc/bird/README.md": {
+            "size": 46,
+            "sha256": "3aa194073a28d2a55e646d378abc80c0aae716d8febe564134978a4edf21aee4",
+            "mode": 420
+          }
+        },
+        "toolchain": {
+          "backend": "nfpm",
+          "sha256": "046c387b16c35f97b80507db3876af679d6cdf8f333cce07d6abe7a2b88f7731",
+          "version": "2.49.0"
+        }
+      }
+    ],
+    "signed": false,
+    "purpose": "local package manager upgrade lifecycle",
+    "go_cache_seed": "none; fresh local fixture cache",
+    "previous_1_2_3_fixture_and_results_modified": false
+  },
+  "managers": {
+    "deb": {
+      "result": {
+        "status": "passed",
+        "scope": "local Linux ARM64 isolated dpkg lifecycle",
+        "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+        "upgrade_qualified": true,
+        "container_exit_code": 0,
+        "docker_start_exit_code": 0,
+        "elapsed_seconds": 0.129,
+        "first_failure_preserved": true,
+        "container_removed": true,
+        "own_containers_remaining": false,
+        "boundaries": {
+          "host_system_install_performed": false,
+          "maintained_source_edited": false,
+          "maintained_tests_edited": false,
+          "maintained_docs_edited": false,
+          "existing_containers_modified": false,
+          "network": "none",
+          "readonly_rootfs": true,
+          "package_readonly_bind": true,
+          "cap_drop": "ALL",
+          "cpus": 2,
+          "memory_bytes": 268435456,
+          "pids_limit": 128
+        },
+        "first_failure_cause": "Debian slim image dpkg configuration excludes /usr/share/doc/*; default dpkg log points to read-only /var/log/dpkg.log",
+        "environment_adjustments": {
+          "path_include": "/usr/share/doc/*",
+          "dpkg_log": "/tmp/dpkg.log",
+          "capabilities_added": []
+        },
+        "install_run_remove_purge_qualified": true,
+        "upgrade_container_exit_code": 0,
+        "upgrade_docker_start_exit_code": 0,
+        "upgrade_elapsed_seconds": 0.177,
+        "upgrade_from": "1.2.3-1",
+        "upgrade_to": "1.2.4-1",
+        "observed_versions": [
+          "bird 1.2.3",
+          "bird 1.2.4"
+        ],
+        "upgrade_transaction_observed": true,
+        "installed_package_metadata_verified": true,
+        "installed_file_modes_owners_sizes_hashes_verified": true,
+        "package_files_absent_after_removal": true,
+        "upgrade_container_removed": true,
+        "upgrade_fixture_signed": false,
+        "upstream_initial_package_record_signed": true,
+        "package_manager": {
+          "name": "dpkg",
+          "version": "1.21.23",
+          "distribution": "Debian 12 bookworm",
+          "architecture": "arm64",
+          "uname_machine": "aarch64",
+          "image": "sha256:5dd38f5e8e75afb49886a5b1cd1b295efc4eeb2deb2f607fa625be1036f2fea3"
+        },
+        "evidence": {
+          "provenance": "provenance.json",
+          "source_binding": "source-binding.json",
+          "initial_failure": "lifecycle-first.stderr",
+          "initial_pass": "lifecycle-adjusted.stdout",
+          "upgrade": "lifecycle-upgrade.stdout",
+          "upgrade_trace": "lifecycle-upgrade.stderr",
+          "container_inspection": "container-upgrade-inspect.stdout"
+        },
+        "active_package_database_empty_after_purge": true,
+        "purge_postconditions": [
+          "dpkg-query bird exits 1",
+          "active status file is empty",
+          "bird entries are absent from dpkg info",
+          "installed binary and README are absent"
+        ],
+        "scope_limits": [
+          "local Debian 12 ARM64 dpkg fixture acceptance",
+          "root-dir transaction under /tmp; host package database unchanged",
+          "no maintainer scripts, dependencies or configuration files in fixture",
+          "no APT repository installation or publication qualification",
+          "1.2.4 worker record is unsigned; no policy collection promotion"
+        ]
+      },
+      "evidence_directory": "target/linux-package-lifecycle-20261116/deb",
+      "result_file": "target/linux-package-lifecycle-20261116/deb/result.json",
+      "result_sha256": "1c1e3ab27b26b8d0c700b7aec5ab6e6f4f332d0b8870c262a483d64a7e875cca"
+    },
+    "rpm": {
+      "result": {
+        "status": "passed",
+        "acceptance_profile": "isolated_local_unsigned_fixture",
+        "observed_at_utc": "2026-11-16T10:35:13.749595+00:00",
+        "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+        "schema": 3,
+        "execution_protocol": 4,
+        "package_manager": {
+          "name": "rpm",
+          "version": "6.1.0",
+          "distribution": "Fedora Linux 45 (Container Image)",
+          "architecture": "aarch64"
+        },
+        "image": {
+          "official_source": "https://fedoraproject.org/en/misc/",
+          "tags_observed": [
+            "quay.io/fedora/fedora:latest",
+            "quay.io/fedora/fedora:45"
+          ],
+          "index_digest": "sha256:e203b4174f6a2ce6c160ddc4917d85e6bfce32dfc610d953b355d63ec4c17909",
+          "platform_manifest_digest": "sha256:acb22e285067795451981bda005aeffd66a77494c9199d793b7c7d4ebbec9a73",
+          "platform": "linux/arm64",
+          "pinned_for_all_runs": true
+        },
+        "sandbox": {
+          "readonly_rootfs": true,
+          "network": "none",
+          "cpu_limit": 2,
+          "memory_bytes": 536870912,
+          "pids_limit": 128,
+          "cap_drop": [
+            "ALL"
+          ],
+          "cap_add": [
+            "SYS_CHROOT"
+          ],
+          "no_new_privileges": true,
+          "private_tmpfs": "/tmp",
+          "install_root": "/tmp/root",
+          "package_mounts_read_only": true,
+          "host_packages_installed": false
+        },
+        "packages": {
+          "1.2.3": {
+            "sha256": "c7a10bd2e0df6fa454436c3ea24633a50534af146deba5c0e1a89a33e155184b",
+            "record": "package-1.2.3.json"
+          },
+          "1.2.4": {
+            "sha256": "f24fc8d62103fe4b6297a6565f4c8c19703e4cba15bae35e2ed9dfca7a23e967",
+            "record": "package-1.2.4.json",
+            "fixture_commit": "a23d6b2a0bf3f9314e3d76ae8e88ef7ffa50996f"
+          }
+        },
+        "stages": {
+          "package_and_payload_digests": "passed",
+          "metadata_and_native_file_list": "passed",
+          "install_1_2_3": "passed",
+          "installed_modes_owners_sizes_and_sha256_1_2_3": "passed",
+          "runtime_1_2_3": "bird 1.2.3",
+          "upgrade_transaction_to_1_2_4": "passed",
+          "database_exactly_one_installed_version": "passed",
+          "old_version_absent_after_upgrade": "passed",
+          "installed_modes_owners_sizes_and_sha256_1_2_4": "passed",
+          "runtime_1_2_4": "bird 1.2.4",
+          "uninstall": "passed",
+          "package_files_absent_after_uninstall": true,
+          "database_package_list_empty_after_uninstall": true
+        },
+        "signature_boundary": {
+          "fixture_rpms_signed": false,
+          "default_unsigned_install_accepted": false,
+          "default_unsigned_rejection_log": "sys-chroot-start.stderr",
+          "successful_transaction_flag": "--nosignature",
+          "digest_checks_enabled": true,
+          "dependency_checks_enabled": true,
+          "architecture_checks_enabled": true,
+          "trust_policy_changed": false,
+          "trust_store_changed": false,
+          "release_signature_trust_verified": false,
+          "official_flag_documentation": "https://rpm.org/docs/6.1.x/man/rpm-common.8"
+        },
+        "preserved_attempts": [
+          {
+            "name": "capdrop-all",
+            "exit_code": 1,
+            "reason": "rpm -Kv reported absent signatures with Header and Payload SHA256 OK; stopped before install",
+            "script": "first-capdrop-all-script.sh"
+          },
+          {
+            "name": "capdrop-all-unsigned-observed",
+            "exit_code": 1,
+            "reason": "rpm -i needed chroot and failed with Operation not permitted",
+            "script": "install-remove-pre-upgrade.sh"
+          },
+          {
+            "name": "sys-chroot",
+            "exit_code": 1,
+            "reason": "default RPM 6.1.0 transaction rejected unsigned fixture: no signature",
+            "script": "install-remove-pre-upgrade.sh"
+          },
+          {
+            "name": "lifecycle-sys-chroot-unsigned",
+            "exit_code": 0,
+            "reason": "first successful install-upgrade-remove run with transaction-scoped --nosignature",
+            "script": "lifecycle-first-success.sh"
+          },
+          {
+            "name": "lifecycle-final",
+            "exit_code": 0,
+            "reason": "final assertions also verify exact native file lists, description, file owners and sizes, and source RPM hashes inside container",
+            "script": "lifecycle.sh"
+          }
+        ],
+        "final_logs": {
+          "commands": "lifecycle-final-commands.json",
+          "stdout": "lifecycle-final-start.stdout",
+          "stderr": "lifecycle-final-start.stderr",
+          "inspect_before": "lifecycle-final-inspect-before.stdout",
+          "inspect_after": "lifecycle-final-inspect-after.stdout",
+          "cleanup": "lifecycle-final-owned-containers-after.stdout"
+        },
+        "cleanup": {
+          "owned_containers_remaining": 0,
+          "final_container_exit_code": 0,
+          "all_owned_containers_removed": true
+        },
+        "limitations": [
+          "Local Linux ARM64 fixture acceptance uses a private RPM database; host-system installation and distribution repository acceptance were not tested.",
+          "The fixture has no external runtime package dependencies and no RPM scriptlets.",
+          "Unsigned fixture transactions do not establish release-signature trust.",
+          "RPM database files and created parent directories remained in the private root after erase; no installed package records or payload files remained. Removing the container discarded the private root."
+        ]
+      },
+      "evidence_directory": "target/linux-package-lifecycle-20261116/rpm",
+      "result_file": "target/linux-package-lifecycle-20261116/rpm/result.json",
+      "result_sha256": "5d3b555e38ed9364d1b8dd722fbee58d31a1bbb377b79f807cb6bf5a0a528d3b"
+    },
+    "apk": {
+      "result": {
+        "status": "passed",
+        "passed": true,
+        "started_at_utc": "2026-11-16T10:35:43.774705+00:00",
+        "seconds": 0.265,
+        "exit_code": 0,
+        "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+        "image_id": "sha256:901e593c95dc85f5a729f5765516321366ef4ac401821431d408897e95287d0a",
+        "alpine_release": "3.24.4",
+        "apk_tools": "apk-tools 3.0.9-r0, compiled for aarch64.",
+        "architecture": "aarch64",
+        "previous_version": "1.2.3-r1",
+        "upgraded_version": "1.2.4-r1",
+        "previous_package_sha256": "56be32f5afe1e5b1ae7c5cd5abe93f4f32e800e829fd0beac22221da6e05cef8",
+        "upgraded_package_sha256": "c95a7caacd61196c286d926d1af7fa1c0463e355b9d51c3e2264508f66f6f0a2",
+        "checks": {
+          "previous_package_installed_and_ran": true,
+          "real_apk_upgrade_transaction": true,
+          "upgraded_binary_ran": true,
+          "upgraded_payload_hashes_modes_and_metadata_match": true,
+          "uninstall_files_absent_database_and_world_empty": true,
+          "input_package_hashes_unchanged": true,
+          "previous_apk_install_evidence_unchanged": true,
+          "preexisting_running_containers_still_running": true,
+          "own_containers_zero": true
+        },
+        "own_containers_remaining": 0,
+        "provenance": {
+          "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+          "configuration_schema": 3,
+          "execution_protocol": 4,
+          "previous": {
+            "path": "/Users/s3loy/workshop/project/cli-release-kit/target/delivery-linux-20261116/run-work/collection/verified/bird-1.2.3-linux-aarch64.apk",
+            "sha256": "56be32f5afe1e5b1ae7c5cd5abe93f4f32e800e829fd0beac22221da6e05cef8",
+            "bytes": 656584,
+            "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/delivery-linux-20261116/run-work/collection/results/1373509090345bb3dd3281a80424c275a32ed06e01977c53429adab7e5b4f1fa/packages/4/package.json",
+            "record_sha256": "f7601eee03f6bde9f85800fc92418b5beb2b0916e3ce1016089462acfe211031",
+            "record_id": "9bc1f41bce98effc9c7490479325a40a105b96414ba56f2f8aa8e994cfaea493",
+            "plan_id": "8840d28719524f383364e6d49c5ffe9e70838119e13f8ca64eae4879d04432e4",
+            "collection_id": "2f83ccb7b4e1f7eaadb18de88e7d7ed8de1001192c39ab818edf0f0308d8cbd0",
+            "candidate_match": true,
+            "engine_record_proof_present": true,
+            "provenance": "Previously prepared collection selected a signed candidate-matching engine package record"
+          },
+          "upgrade": {
+            "path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/4/bird-1.2.4-linux-aarch64.apk",
+            "sha256": "c95a7caacd61196c286d926d1af7fa1c0463e355b9d51c3e2264508f66f6f0a2",
+            "bytes": 656586,
+            "record_path": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/work/worker/packages/4/package.json",
+            "record_sha256": "a395ea975f42afa8b81a8c382d83dcf26e91de76a69e92a9bb97a1f5a9960c2a",
+            "record_id": "65896297349673945e27b3295fac7e7da937684181a7cc5536f978b1019425e8",
+            "plan_id": "10d4c82ee73c692dfffa92df153f8844b2835f3c7cd331330c399d08c76b60ff",
+            "candidate_match": null,
+            "engine_record_proof_present": false,
+            "provenance": "Complete unsigned worker package, runtime required, generated by the same engine source",
+            "fixture_result": "/Users/s3loy/workshop/project/cli-release-kit/target/linux-package-lifecycle-20261116/upgrade-fixture/result.json",
+            "fixture_result_sha256": "54171ba7071b4f5d19c5783844ced32ed4580ed86a1b438917eb028cdb331743",
+            "fixture_commit": "a23d6b2a0bf3f9314e3d76ae8e88ef7ffa50996f",
+            "runtime_required": true
+          },
+          "signature_scope": "APK package-manager trust is bypassed locally with --allow-untrusted; the old engine record has proof and the new engine record has proof=null. This lifecycle does not independently reverify record signatures."
+        },
+        "isolation": {
+          "network": "none",
+          "rootfs": "read-only",
+          "capabilities": "all dropped",
+          "installation_root": "/tmp/root",
+          "temporary_storage": "private /tmp tmpfs",
+          "package_mounts": "read-only",
+          "host_installation": false,
+          "trust_store_mutated": false,
+          "architecture_override_used": false,
+          "trust_acceptance": "Explicit --allow-untrusted and --force-non-repository for local packages only"
+        },
+        "scope": "Actual native aarch64 apk-tools install 1.2.3 -> upgrade 1.2.4 -> execute and inspect -> uninstall in a private temporary root. No other package manager, host installation or publication.",
+        "evidence": [
+          "inputs.json",
+          "image.json",
+          "command.json",
+          "command.txt",
+          "lifecycle.sh",
+          "run.py",
+          "stdout.log",
+          "stderr.log",
+          "containers-before.json",
+          "containers-after.json",
+          "own-containers-after.json",
+          "previous-evidence-before.json",
+          "previous-evidence-after.json"
+        ]
+      },
+      "evidence_directory": "target/linux-package-lifecycle-20261116/apk",
+      "result_file": "target/linux-package-lifecycle-20261116/apk/results.json",
+      "result_sha256": "03f507e8ad8c34e5c1474624963183b00f05584cdc3e022b08b040163509e347"
+    },
+    "pacman": {
+      "result": {
+        "status": "passed",
+        "exit": 0,
+        "seconds": 0.277,
+        "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+        "platform": "Linux ARM64; Alpine-provided pacman/libalpm, not a booted Arch Linux ARM distribution",
+        "image_id": "sha256:920aec430772529f055ea6bc691c5ca343727881e795352260ad9e2e8e7801e6",
+        "old_package_sha256": "b755942f9e126c03c70f76ba997537b6b7a91a4a8134ec5108c81fd490fbf34b",
+        "new_package_sha256": "638698a056b74a07035fb0faadf3f0f9619d2d5b6fee60c94b67b45d24defe81",
+        "scope": "Install 1.2.3, actual upgrade to 1.2.4, validate records/bytes/modes/runtime, uninstall and no active installed package records",
+        "signature_trust": "Local unsigned artifacts accepted with explicit private SigLevel=Never/LocalFileSigLevel=Never; no package-signature qualification",
+        "isolation": "network none; read-only rootfs and artifact mounts; all capabilities dropped; private /tmp tmpfs; 1CPU/256MiB/128PID; no host installation",
+        "new_worker_proof": null,
+        "old_worker_proof": null,
+        "no_active_package_records_after_removal": true,
+        "requested_and_observed_capabilities": "CapEff: 0000000000000000",
+        "observed_cgroup_limits": {
+          "cpu_max": "100000 100000",
+          "memory_max": 268435456,
+          "pids_max": 128
+        },
+        "own_containers_remaining": 0,
+        "old_bytes_match_prior_policy_authorized_collection": true,
+        "new_fixture_is_unsigned_complete_worker": true,
+        "first_failures_preserved": [
+          "first-run.stdout",
+          "first-command.json",
+          "first-run.stderr",
+          "first-stderr.log",
+          "first-lifecycle.sh",
+          "first-result.json",
+          "first-stdout.log"
+        ]
+      },
+      "evidence_directory": "target/linux-package-lifecycle-20261116/pacman",
+      "result_file": "target/linux-package-lifecycle-20261116/pacman/result.json",
+      "result_sha256": "234a3bc822605523a7700c272adeb2ab1b187901a807b9296b66709f05dbba23",
+      "sealed_files": 25
+    },
+    "opkg": {
+      "result": {
+        "status": "passed",
+        "exit": 0,
+        "seconds": 0.315,
+        "engine_source_id": "be21a194a8669f081c6b82f56cc12a6e9460d60a96f100030a1454c26acf169d",
+        "platform": "Linux ARM64; Alpine edge-provided opkg with explicit generic arm64 package architecture, not stock OpenWrt SDK acceptance",
+        "image_id": "sha256:74d7227f46a31c061b74db6f308c00d0b8c33a388a2edf47b8b0e5eb9e4a956f",
+        "old_package_sha256": "b06b8bf9693bb0920e34734b2e809378e826d9b9c57e32ac553db77cc241c519",
+        "new_package_sha256": "c315efa0b5597cfb3f07c5f499a4440f14f18d0f2c791e98e93a19323fa24b35",
+        "scope": "Install 1.2.3, actual upgrade to 1.2.4, validate records/bytes/modes/runtime, uninstall and no active installed package records",
+        "signature_trust": "Local unsigned IPK; explicit private arch arm64 configuration; no repository or package-signature qualification",
+        "isolation": "network none; read-only rootfs and artifact mounts; all capabilities dropped; private /tmp tmpfs; 1CPU/256MiB/128PID; no host installation",
+        "new_worker_proof": null,
+        "old_worker_proof": null,
+        "no_active_package_records_after_removal": true,
+        "requested_and_observed_capabilities": "CapEff: 0000000000000000",
+        "observed_cgroup_limits": {
+          "cpu_max": "100000 100000",
+          "memory_max": 268435456,
+          "pids_max": 128
+        },
+        "own_containers_remaining": 0,
+        "old_bytes_match_prior_policy_authorized_collection": true,
+        "new_fixture_is_unsigned_complete_worker": true,
+        "first_failures_preserved": [
+          "offline-root-run.stdout",
+          "offline-root-command.json",
+          "offline-root-stderr.log",
+          "offline-root-run.stderr",
+          "offline-root-result.json",
+          "offline-root-lifecycle.sh",
+          "offline-root-stdout.log",
+          "dest-root-status-lifecycle.sh",
+          "dest-root-lock-command.json",
+          "dest-root-lock-stdout.log",
+          "dest-root-status-stdout.log",
+          "dest-root-status-command.json",
+          "dest-root-status-run.stdout",
+          "dest-root-lock-run.stdout",
+          "dest-root-lock-run.stderr",
+          "dest-root-status-stderr.log",
+          "dest-root-lock-stderr.log",
+          "dest-root-status-run.stderr",
+          "dest-root-lock-lifecycle.sh",
+          "dest-root-lock-result.json",
+          "dest-root-status-result.json"
+        ]
+      },
+      "evidence_directory": "target/linux-package-lifecycle-20261116/opkg",
+      "result_file": "target/linux-package-lifecycle-20261116/opkg/result.json",
+      "result_sha256": "8b9426942820712d22967f8488e012cdec9dc321650abb825bae275b4369f6b1",
+      "sealed_files": 41
+    }
+  },
+  "qualification_boundaries": [
+    "Both fixture versions use the same implementation source identity. The new 1.2.4 complete worker is unsigned and has not been promoted into a trusted collection.",
+    "The checks exercise local files and private package databases, not distribution repository delivery, dependency resolution against real repositories or package-signature trust.",
+    "The fixture contains ordinary CLI and document files, with no runtime package dependencies, configuration files, installation scripts or services.",
+    "The pacman manager is Alpine-provided pacman/libalpm, not a booted Arch Linux ARM distribution.",
+    "The opkg environment uses an explicit private generic arm64 architecture. Its negative case rejects x86_64 configuration; stock OpenWrt SDK architecture compatibility remains unqualified.",
+    "No host installation, maintained-source change, new remote release or publication occurred."
+  ],
+  "all_own_containers_terminal": true,
+  "new_remote_writes": false,
+  "publication_ready": false
+}

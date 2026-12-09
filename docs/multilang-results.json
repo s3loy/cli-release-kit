@@ -1,0 +1,1186 @@
+{
+  "date": "2026-11-15",
+  "scope": "schema 2 Rust/Go serial plan execution, task snapshots and offline artifact verification",
+  "implementation": "cli-release-kit-engine/0.1.0",
+  "working_tree_changes_included": true,
+  "engine_source_sha256": {
+    "Cargo.toml": "ffe48c1d7f161569170cd20c9f2cec51aaaf8444ba119ec82d575958907f5add",
+    "Cargo.lock": "7a2beee2503443069546cbde9772835752ef7f35022995def86366d61ede9dfa",
+    "src/archive.rs": "5ee2dd5d8d7e27eef1d698b04c244063535a47fde8cf84456f615ddbc5b72322",
+    "src/config.rs": "2bd97ab44f687db73cc99fdff5299b7dcb79befdba37ab1b645eca9eeda6ba69",
+    "src/execute.rs": "012ecf843ebf419e24d81bd99c6a40931c63e50bbac3efc8fafbfc0a4438ea23",
+    "src/lib.rs": "08f99adc64db931ebe62ba22cb7965d22ddccf440066dfc48cdb11d75e416a34",
+    "src/main.rs": "4caa8787d8057be561a7cc842a24a49ce36668b129883b0fc716b4dfba61f3c6",
+    "src/model.rs": "82d7816b4d0467c657d2c9748958faeaa9a4ff87ee904faf10c2ec72e385bc16",
+    "src/plan.rs": "30a53a12c1aaba28a031314621193677fdb683a4d47577887a4c107646120162",
+    "src/process.rs": "575888ce81df75aaa4e5537a9e7dc32641aa5a56d9c03957fbccd68d10135d7a",
+    "src/source.rs": "75f237816e1c8a074f7bfb5c641d66deb3baba174ac3512e1bd57ea67ae105df",
+    "src/v2/builder.rs": "4c1c69e67302d275f7bbe9e456e03cfcd699631132676c9f8a073845d53ec19a",
+    "src/v2/contract.rs": "3381c2b6df2e7eb9cc920299dcf70954780c364aaf842105753521876cf89ce3",
+    "src/v2/mod.rs": "0a8bfbcfaf86ce783ac96efb97960778c3f19e0f5faca0123b792effa22bd59e",
+    "src/v2/model.rs": "0701a3c730d7f2964df0100067ddffd89d2a7ba74d3df40cc8d661cd32d75553",
+    "src/v2/plan.rs": "a870c9c609ceb8c2093cb5c45e140a221e8ae99be2b3e47a44b2f0987e706056",
+    "src/v2/run.rs": "9533559b066b0be248f73ffa0f41c7d0dcec3970ba2ec3dd1be268dbc9ff96a2",
+    "src/verify.rs": "259b06e5ef954256058ed3eef684c3ac2e3db79b4a1e47ac7e3bc9ebffbe7c5f",
+    "tests/multilang.rs": "b7c40b9df317097009baf84a181f545f5dde4d19fe483823563e7ade5bac44ea"
+  },
+  "checks": {
+    "rust_tests": 47,
+    "rust_tests_passed": 47,
+    "legacy_python_tests": 24,
+    "legacy_python_tests_passed": 24,
+    "clippy_all_targets": "passed with -D warnings",
+    "rust_fmt": "passed",
+    "pre_commit": "passed on all 105 tracked and untracked source files",
+    "source_install": "cargo install --locked --offline into a fresh root passed",
+    "installed_cli": "Git-only offline verification and source-free empty-PATH status passed"
+  },
+  "consumer": {
+    "name": "GoAWK",
+    "version": "v1.30.1",
+    "upstream_commit": "fa6df5c3ff1e6532e76faa6c756784836731f4e4",
+    "upstream_url": "https://github.com/benhoyt/goawk/tree/v1.30.1",
+    "source_archive_sha256": "7f2964b474ac3d2d41b5a9bf5a18cd3ee369b2c1cd7aa405299b385ff20ea5db",
+    "upstream_modifications": [
+      "release.toml",
+      "release/check.py"
+    ],
+    "platform": "macos-aarch64",
+    "plan_id": "8a2f151ce58ea6dfd0530a30f6d8c691591d888afc4838bd4b41a5749ba81958",
+    "engine_sha256": "70c659c7fa62ca811f27dfb9fc6363562df02b8645cce18156bdfb8cf27ce885",
+    "status": "verified",
+    "archive": "goawk-v1.30.1-macos-aarch64.tar.gz",
+    "archive_sha256": "469cadb7c78752f047d347c33132b43b57bf6e868b330b8db0963eede3e14c38",
+    "independent_python_tarfile": "passed",
+    "offline_git_only": "passed",
+    "archive_tamper": "rejected",
+    "extra_artifact": "rejected",
+    "raw_evidence": "target/engine-multilang-20261115-goawk",
+    "relocated_evidence_verify": "passed"
+  },
+  "limitations": [
+    "Native runtime acceptance in this increment covers macOS ARM64 only",
+    "GoAWK has no external Go module dependencies; a dependency-heavy Go consumer is not qualified",
+    "Serial execution; no bounded parallel scheduler, persistent resume or worker transfer",
+    "No hosted CI, signing, native packages or publication",
+    "Unsigned receipts establish consistency, not authenticated provenance"
+  ],
+  "publication_ready": false,
+  "hosted_ci_executed": false,
+  "remote_writes": false,
+  "controlled_cmake_native_acceptance": {
+    "date": "2026-11-17",
+    "scope": "Local native macOS ARM64 schema-5/protocol-6 CMake C fixture build, final tar.gz/ZIP checks, completed-checkpoint resume, and relocated source-free offline transport verification",
+    "status": "passed for the recorded local fixture only",
+    "engine_source_id": "4cae46e11ebb081be54c50246e039ade357d8a79207e3a515c51a0e16765fec3",
+    "host": "macos-aarch64",
+    "fixture": {
+      "name": "bird",
+      "version": "9.8.7",
+      "kind": "generated CMake C integration fixture",
+      "upstream_consumer": false,
+      "not_qualified": [
+        "curl",
+        "other upstream CMake applications"
+      ],
+      "source_commit": "fda8d2feee3c8a5aca4054f738eb61ec549c1fdf",
+      "source_tree": "62eef8d33397dca1313f4f8b321e61a968ffc0ff",
+      "test": "tests/qualified_native.rs::macos_arm64_cmake_builds_checks_resumes_and_verifies_export_offline"
+    },
+    "entry_points": {
+      "build_resume_export": "qualified Rust module APIs exercised by the native integration test",
+      "offline_verification": "relship CLI with a nonexistent --project checkout"
+    },
+    "plan_id": "d7821bea2b97b0570a552ea1cddbd0cf98dffbe0e9b9f46e6848e9013f4fdce8",
+    "build_id": "96e0a1a8b1b5dc8fb01b55c8acf1414d21b0c915421b56189430c4b017405819",
+    "sdk_content_sha256": "4a5983090d4adc7fb81f4bd221ba719f13d554e0f3fd56d6bc38e1e28b166740",
+    "reviewed_sdk": {
+      "path": "target/qualified-native-acceptance/run-5/reviewed-sdk.json",
+      "sha256": "92a887391987ea4a9cba092aabc39e40f55c913f18afa8d5191cd40b5d724653",
+      "size": 2728
+    },
+    "plan": {
+      "path": "target/qualified-native-acceptance/run-5/transport/plan.json",
+      "sha256": "250a1681ecd553f0df6bd64426d40e1afb2fe8cea704ea361e05bd8f816db247",
+      "size": 13984
+    },
+    "receipt": {
+      "path": "target/qualified-native-acceptance/run-5/transport/receipt.json",
+      "sha256": "4ed016c14f0c122e8a0fa2ee0211b56b4a3d1db058b606a0d29f3d065abd212e",
+      "size": 17377
+    },
+    "file_api_witness": {
+      "path": "target/qualified-native-acceptance/run-5/transport/evidence/cmake-0/witness.json",
+      "sha256": "e7ffc4f9a30f3b2108a44394025b859bbcc3845f82771a3e40f6ddda4952fc54",
+      "size": 8831
+    },
+    "packages": [
+      {
+        "index": 0,
+        "filename": "bird-9.8.7-macos-aarch64.tar.gz",
+        "package_id": "9661b4c8c55b17e57a95827bfc589f0e7c991e96ef6af67bf987dc285b54f262",
+        "payload_id": "96e0a1a8b1b5dc8fb01b55c8acf1414d21b0c915421b56189430c4b017405819",
+        "sha256": "887833226fad6262e096508e85656a581e73a3197893c0b5bd47fbb0531e885a",
+        "size": 1323,
+        "evidence_path": "target/qualified-native-acceptance/run-5/transport/packages/0/bird-9.8.7-macos-aarch64.tar.gz"
+      },
+      {
+        "index": 1,
+        "filename": "bird-9.8.7-macos-aarch64.zip",
+        "package_id": "662f81c32b9832c5b6f1aeaa00745580938f9b9a8badeb1571ac7928fefe4110",
+        "payload_id": "96e0a1a8b1b5dc8fb01b55c8acf1414d21b0c915421b56189430c4b017405819",
+        "sha256": "f5e4a7bbf17b4215442dd8a512682b4f927a4d5338f250021e09eca1b9580d07",
+        "size": 1408,
+        "evidence_path": "target/qualified-native-acceptance/run-5/transport/packages/1/bird-9.8.7-macos-aarch64.zip"
+      }
+    ],
+    "checks_per_package": 4,
+    "check_assertions": [
+      "application version: bird 9.8.7",
+      "explicit runtime argument: native-argument-checked",
+      "tracked configure-preset effect: source-preset-checked",
+      "source-owned script with source/archive environment expansion: source-script-checked"
+    ],
+    "validations": [
+      {
+        "id": "0056cd766e847d3d7d6a9d9e941c213d012305d8fe535d66010de0bcd4cd0a32",
+        "package_index": 1,
+        "package_sha256": "f5e4a7bbf17b4215442dd8a512682b4f927a4d5338f250021e09eca1b9580d07",
+        "environment_id": "c35bc41b24230e4fd3139f03111d3450bf01e7b29d610befc56d837c2e8e5675",
+        "checks": 4,
+        "evidence": {
+          "path": "target/qualified-native-acceptance/run-5/transport/validations/0056cd766e847d3d7d6a9d9e941c213d012305d8fe535d66010de0bcd4cd0a32/15419cf9768e440d71afd6fcbd3e248d/evidence.json",
+          "sha256": "bd1c21c3d06b86939d34ec89f278da3c7103182ea6278d83fb3177f6705ff062",
+          "size": 5870
+        },
+        "command_log": {
+          "path": "target/qualified-native-acceptance/run-5/transport/validations/0056cd766e847d3d7d6a9d9e941c213d012305d8fe535d66010de0bcd4cd0a32/15419cf9768e440d71afd6fcbd3e248d/logs/commands.json",
+          "sha256": "a8d06dca65487a80fa6e887ddce111942cc008aeddadb9f24faa23b6bcd03982",
+          "size": 1530
+        }
+      },
+      {
+        "id": "5cb80dbd0b7655961452542e3efe320721ec3b06a22c2f768af53bad8b8a714e",
+        "package_index": 0,
+        "package_sha256": "887833226fad6262e096508e85656a581e73a3197893c0b5bd47fbb0531e885a",
+        "environment_id": "c35bc41b24230e4fd3139f03111d3450bf01e7b29d610befc56d837c2e8e5675",
+        "checks": 4,
+        "evidence": {
+          "path": "target/qualified-native-acceptance/run-5/transport/validations/5cb80dbd0b7655961452542e3efe320721ec3b06a22c2f768af53bad8b8a714e/eab9200a08a913592eec1472d34a7f05/evidence.json",
+          "sha256": "f6ba0e04707f06692d9244e2698e3548e5da4bf30a6c34fcd4cf5c86d8422bf0",
+          "size": 5870
+        },
+        "command_log": {
+          "path": "target/qualified-native-acceptance/run-5/transport/validations/5cb80dbd0b7655961452542e3efe320721ec3b06a22c2f768af53bad8b8a714e/eab9200a08a913592eec1472d34a7f05/logs/commands.json",
+          "sha256": "fab9c0d8b84bcaba5cbdee3c4069f482d435f51ece355cbac9ff16d5ee0ab277",
+          "size": 1532
+        }
+      }
+    ],
+    "completed_resume": {
+      "passed": true,
+      "receipt_unchanged": true,
+      "new_build_or_validation_commands": false,
+      "validation_inventory_unchanged": true
+    },
+    "offline_transport_verification": {
+      "passed": true,
+      "transport": "target/qualified-native-acceptance/run-5/transport",
+      "original_source_moved_to": "target/qualified-native-acceptance/run-5/unavailable-source",
+      "original_attempt_moved_to": "target/qualified-native-acceptance/run-5/unavailable-attempt",
+      "original_source_attempt_and_witness_build_paths_unavailable": true,
+      "environment_cleared": true,
+      "PATH": "",
+      "stdout": {
+        "path": "target/qualified-native-acceptance/run-5/offline-verify.stdout",
+        "sha256": "1bb1d03d3cd7a5c9e9f4c0d724f282e7dc925bcba0fb00562905b15d6890096a",
+        "size": 164
+      },
+      "stderr": {
+        "path": "target/qualified-native-acceptance/run-5/offline-verify.stderr",
+        "sha256": "0e242c9f97ed58a7f75d7e6de2080c7a51257bcddebf3bb368bd391b4a3e23f0",
+        "size": 22
+      },
+      "sdk_removed_from_host": false,
+      "boundary": "The original SDK remains installed; verification uses transported records and package bytes without executing compilers or reopening the original source/build paths."
+    },
+    "acceptance_record": {
+      "path": "target/qualified-native-acceptance/run-5/acceptance.json",
+      "sha256": "5bf0b51058415869b5a6304eecabed0f331bdba56231ee030037f663aae4a31d",
+      "size": 2296
+    },
+    "native_run": {
+      "explicit_ignored_test_execution": true,
+      "passed": 1,
+      "failed": 0,
+      "log": {
+        "path": "target/qualified-native-acceptance/run-5.log",
+        "sha256": "a46b314021cc244d0b878b709cb81950078bb4c1fb7efc31951737a239dfa0c9",
+        "size": 1868
+      }
+    },
+    "vendor_cmake_bundle_check": {
+      "status": "passed",
+      "scope": "Pinned official macOS CMake 3.31.12 bundle signature and cache revalidation, including preserved internal symlink topology",
+      "explicit_ignored_test_execution": true,
+      "passed": 1,
+      "failed": 0,
+      "log": {
+        "path": "target/qualified-native-acceptance/cmake-preserved-codesign.log",
+        "sha256": "225f111e3669f92d9bb0d54e601cc932d8f9094b7c8e650144fbc0838ef7ee39",
+        "size": 2686
+      }
+    },
+    "regression_suite": {
+      "scope": "Default Rust test run; explicitly invoked ignored acceptances above are reported separately",
+      "result_blocks": 41,
+      "passed": 470,
+      "failed": 0,
+      "ignored": 5,
+      "log": {
+        "path": "target/qualified-final-full-tests.log",
+        "sha256": "f38df5b5eaf8508f6023a71851971a49df395f6242dac635408fff3df8a16cd5",
+        "size": 47033
+      }
+    },
+    "retained_failures_and_corrections": [
+      {
+        "issue": "Initial tool extraction rejected a vendor framework directory link",
+        "observed_error": "tool link target must resolve to an archived regular file",
+        "log": {
+          "path": "target/qualified-native-acceptance/run-1.log",
+          "sha256": "b5dded3fcde58bafdd319ac5d9c28215c7129a6d91b3df8744313bfa3f12b9d9",
+          "size": 1429
+        },
+        "correction": "Validate the full bounded archive link graph and support internal directory aliases."
+      },
+      {
+        "issue": "Harmless current-directory components in CMake-reported roots were rejected",
+        "observed_error": "CMake reported root contains traversal",
+        "log": {
+          "path": "target/qualified-native-acceptance/run-2.log",
+          "sha256": "b91c0ed95f0257afb9294ac34d7c9483eaa1cad17398b30bb310ead3108811f6",
+          "size": 1446
+        },
+        "correction": "Normalize current-directory components in reported roots while preserving parent-traversal rejection and owned-tree checks."
+      },
+      {
+        "issue": "Materialized vendor framework aliases changed the signed CMake.app topology",
+        "observed_error": "bundle format is ambiguous (could be app or framework)",
+        "log": {
+          "path": "target/qualified-native-acceptance/cmake-codesign-check.log",
+          "sha256": "d81dbcfa95741ff33e35b94d042a7ccdc99f99891978c4e0f030c2cd69c23472",
+          "size": 2740
+        },
+        "correction": "Use preserve-verified for the pinned official macOS CMake archive, bind exact symlink targets in cache inventory, and verify the vendor bundle before configure.",
+        "successful_recheck": {
+          "path": "target/qualified-native-acceptance/cmake-preserved-codesign.log",
+          "sha256": "225f111e3669f92d9bb0d54e601cc932d8f9094b7c8e650144fbc0838ef7ee39",
+          "size": 2686
+        }
+      }
+    ],
+    "pending": [
+      "Real generated six-platform hosted CI, independent sealing, and pinned HTTPS engine bootstrap acceptance",
+      "Native macOS x86_64, Linux x86_64, Linux ARM64, Windows x86_64, and Windows ARM64 controlled execution",
+      "Real Linux x86_64 and ARM64 deb/rpm installation/check/removal acceptance for this protocol",
+      "Native Windows static/dynamic CRT and app-local DLL/license runtime acceptance",
+      "Upstream CMake consumer acceptance, including curl"
+    ],
+    "complete": true,
+    "publication_ready": false,
+    "hosted_ci_executed": false,
+    "remote_writes": false
+  },
+  "controlled_cmake_local_closeout": {
+    "schema": 1,
+    "recorded_on": "2026-11-17",
+    "scope": "Current-source local regression and native macOS ARM64 CMake fixture acceptance after resolved-input boundary integration",
+    "engine_source_id": "f06b8569a6cfbdf16c77a97b89debc5eabb3a920d7b286936b5bf96bb66191df",
+    "host": "macos-aarch64",
+    "product_source_and_tests_unchanged_during_acceptance": true,
+    "regression_suite": {
+      "result_blocks": 43,
+      "passed": 492,
+      "failed": 0,
+      "default_ignored": 6,
+      "log": {
+        "path": "target/local-closeout-full-tests.log",
+        "sha256": "7b51d53332f8d96c2698509227c34eae2515fca920e8fd35134c154e9bf02c0a",
+        "size": 49291
+      },
+      "default_ignored_tests": [
+        "test github_upload_process_interruption_helper ... ignored, invoked only by the process-interruption acceptance test",
+        "test real_nfpm_all_formats_roundtrip ... ignored, requires the independently installed pinned nFPM backend; RELSHIP_NFPM=/absolute/path cargo test --test native_packages real_nfpm -- --ignored",
+        "test real_nfpm_long_paths_all_formats ... ignored, requires the independently installed pinned nFPM backend via RELSHIP_NFPM",
+        "test macos_arm64_cmake_builds_checks_resumes_and_verifies_export_offline ... ignored, requires an explicitly reviewed RELSHIP_NATIVE_SDK_JSON and downloads the pinned CMake archive",
+        "test macos_arm64_cmake_rejects_unbound_static_dependency_before_build ... ignored, requires a reviewed RELSHIP_NATIVE_SDK_JSON and already verified pinned RELSHIP_NATIVE_CMAKE",
+        "test pinned_macos_cmake_bundle_preserves_vendor_codesign_integrity ... ignored, requires RELSHIP_CMAKE_ARCHIVE pointing to the pinned official macOS archive"
+      ]
+    },
+    "explicit_native_tests": {
+      "passed": 2,
+      "failed": 0,
+      "positive_log": {
+        "path": "target/local-closeout-native-positive.log",
+        "sha256": "50198c455bb1c401eebbdf61a179b6280cf1e6ca2c9c15ef9a2277a6b82d7b7e",
+        "size": 1868
+      },
+      "dependency_boundary_log": {
+        "path": "target/local-closeout-static-input.log",
+        "sha256": "35fa002c5ac19b5c34cbeae948bdc013c26c78e33f000c31a45d1c16a83be346",
+        "size": 482
+      }
+    },
+    "positive": {
+      "acceptance": {
+        "path": "target/qualified-native-acceptance/run-6/acceptance.json",
+        "sha256": "1f19b6e1115769c94ea7c43554bb2ab7b274a66a1d2593a14bc34c71701d0926",
+        "size": 2296
+      },
+      "plan_id": "11f5e1642941e6832bb4a40abbee6cab49693cd02e4309827b95193dcfc7a8ed",
+      "packages": {
+        "0": {
+          "filename": "bird-9.8.7-macos-aarch64.tar.gz",
+          "package_id": "573105d64f2f81436196f2ecb2c757a846724f7b350b55ebcd29d9c0df6b9cc8",
+          "payload_id": "3feabaf7cb2ab49c741360d322f12fbe299f6bb183618056abc4fcc35a434aae",
+          "sha256": "01f083f66a32de6741e6c4b6f337bd99432032b78fb738310893fd07b2af59b6",
+          "size": 1323
+        },
+        "1": {
+          "filename": "bird-9.8.7-macos-aarch64.zip",
+          "package_id": "47d9343bd15e410456ec69de4eebeafb11b8d35bd17804ea48b619d25e810ff5",
+          "payload_id": "3feabaf7cb2ab49c741360d322f12fbe299f6bb183618056abc4fcc35a434aae",
+          "sha256": "4942c36bb96923341225da4a624b9a90cbf1a2e4f2875d81694160afb89d2d80",
+          "size": 1408
+        }
+      },
+      "checks_per_package": 4,
+      "completed_resume_without_new_commands": true,
+      "relocated_source_free_cli_verification": true,
+      "cleared_environment_PATH": ""
+    },
+    "dependency_boundary": {
+      "acceptance": {
+        "path": "target/qualified-native-acceptance/static-input-1/acceptance.json",
+        "sha256": "ad278cb71c55325975f16428988d4edc8329460f751a150798b7374098c15384",
+        "size": 2964
+      },
+      "rejections": {
+        "path": "target/qualified-native-acceptance/static-input-1/unbound-rejection.json",
+        "sha256": "6a2d4fc5f7c1c06aaf46b39fc1f264342d872bbaa2ecb147007806be2ddcae8b",
+        "size": 514
+      },
+      "unbound_headers_and_static_archive_rejected_before_application_build": true,
+      "explicitly_bound_dependency_runs_with_answer": 42,
+      "relocated_offline_selection_equal": true
+    },
+    "sdk": {
+      "path": "target/qualified-native-acceptance/sdk-c-macos-aarch64-inputs.json",
+      "sha256": "3ebcd76ff4ee75c197cde1e7a5acd63995c62c75a8882bb80f248612f71d67b0",
+      "size": 2851
+    },
+    "source_manifest": {
+      "path": "target/local-closeout-source-start.json",
+      "sha256": "48d996cadf1f9010867059ad657f129906cc23023e858d4d881cd6cf71ba0fb8",
+      "size": 17572
+    },
+    "historical_checkpoint_key": "controlled_cmake_native_acceptance",
+    "hosted_ci_executed": false,
+    "other_native_platforms_qualified": false,
+    "remote_writes": false,
+    "complete": true,
+    "publication_ready": false
+  },
+  "hosted_native_bootstrap": {
+    "schema": 1,
+    "recorded_on": "2026-11-17",
+    "scope": "Native test engine bootstrap and hosted SDK candidate capture only",
+    "repository": "s3loy/cli-release-kit-acceptance",
+    "branch": "acceptance/cmake-six-platform-20261117",
+    "engine_source_id": "f06b8569a6cfbdf16c77a97b89debc5eabb3a920d7b286936b5bf96bb66191df",
+    "commits": [
+      {
+        "sha": "3310ad02f99fe6150f680eee188eb798a171a2f2",
+        "purpose": "Initial six-platform capture",
+        "github_signature_verified": true
+      },
+      {
+        "sha": "aedbe45f92b3897f5a448f66da055ba8a2ba47e5",
+        "purpose": "Windows batch invocation repair and Windows-only capture",
+        "github_signature_verified": true
+      }
+    ],
+    "runs": [
+      {
+        "id": 44075531111,
+        "url": "https://github.com/s3loy/cli-release-kit-acceptance/actions/runs/44075531111",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "id": 134012415615,
+            "name": "capture (windows-aarch64, windows-11-vs2026-arm, aarch64-pc-windows-msvc)",
+            "conclusion": "failure",
+            "duration_seconds": 26
+          },
+          {
+            "id": 134012415738,
+            "name": "capture (linux-aarch64, ubuntu-24.04-arm, aarch64-unknown-linux-gnu)",
+            "conclusion": "success",
+            "duration_seconds": 115
+          },
+          {
+            "id": 134012415945,
+            "name": "capture (macos-aarch64, macos-15, aarch64-apple-darwin)",
+            "conclusion": "success",
+            "duration_seconds": 265
+          },
+          {
+            "id": 134012416152,
+            "name": "capture (linux-x86_64, ubuntu-24.04, x86_64-unknown-linux-gnu)",
+            "conclusion": "success",
+            "duration_seconds": 160
+          },
+          {
+            "id": 134012416161,
+            "name": "capture (windows-x86_64, windows-2022, x86_64-pc-windows-msvc)",
+            "conclusion": "failure",
+            "duration_seconds": 17
+          },
+          {
+            "id": 134012416522,
+            "name": "capture (macos-x86_64, macos-15-intel, x86_64-apple-darwin)",
+            "conclusion": "success",
+            "duration_seconds": 378
+          }
+        ]
+      },
+      {
+        "id": 44076173549,
+        "url": "https://github.com/s3loy/cli-release-kit-acceptance/actions/runs/44076173549",
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": [
+          {
+            "id": 134015607285,
+            "name": "capture (windows-aarch64, windows-11-vs2026-arm, aarch64-pc-windows-msvc)",
+            "conclusion": "failure",
+            "duration_seconds": 827
+          },
+          {
+            "id": 134015607958,
+            "name": "capture (windows-x86_64, windows-2022, x86_64-pc-windows-msvc)",
+            "conclusion": "failure",
+            "duration_seconds": 848
+          }
+        ]
+      }
+    ],
+    "engine_builds_passed": 6,
+    "sdk_captures_passed": 2,
+    "sdk_captures_failed": 2,
+    "first_failure": {
+      "stage": "Visual Studio developer shell invocation",
+      "observed": "Both Windows jobs exited with status 1 before compiler bootstrap",
+      "cause_under_verification": null,
+      "correction": "Invoke a generated batch file by a plain filename; retain initializer logs without persisting SET output",
+      "product_source_or_baseline_changed": false,
+      "resolved": true,
+      "confirmed_correction": "Both repaired Windows artifacts record successful developer shell initialization followed by successful native engine compilation."
+    },
+    "current_blocker": {
+      "stage": "Windows SDK fingerprint capture",
+      "hosts": [
+        "windows-x86_64",
+        "windows-aarch64"
+      ],
+      "timeout_seconds": 600,
+      "selected_roots_per_host": 5,
+      "observed": "Both native engines build and pass source identity checks, then inspect-sdk exceeds its bounded runtime without emitting a completed SDK expectation.",
+      "source_path": "src/qualified/run.rs:94",
+      "implementation": "SDK roots are traversed sequentially for file SHA256 inventories and then scanned again for link closure.",
+      "remaining_uncertainty": "There are no per-root or per-phase timing records; the current evidence cannot identify the specific directory or separate hashing cost from link inspection.",
+      "next_bounded_check": "Measure per-root and per-phase costs for the same selected Windows SDK inputs before changing scope, traversal or timeouts.",
+      "product_source_changed": false,
+      "baseline_changed": false,
+      "timeout_increased": false
+    },
+    "verified_artifacts": [
+      {
+        "host": "linux-aarch64",
+        "run_id": 44075531111,
+        "artifact_id": 14325715183,
+        "archive_sha256": "1735ef390c6410449a4435cc24d104322b014e99b520d7f09d23f3300ff6ad88",
+        "engine_sha256": "6d5b0a8bd52582eab344393a82c1fe1f9da142064a6c9da3316dd6b68983cb76",
+        "engine_target": "aarch64-unknown-linux-gnu",
+        "engine_source_id": "f06b8569a6cfbdf16c77a97b89debc5eabb3a920d7b286936b5bf96bb66191df",
+        "capture_status": "captured-for-review",
+        "sdk_version": null,
+        "sdk_content_sha256": null,
+        "sdk_roots": 0,
+        "tool_pins": 0,
+        "record": "target/qualified-native-ci-review/execution/artifacts/linux-aarch64-44075531111.json"
+      },
+      {
+        "host": "linux-x86_64",
+        "run_id": 44075531111,
+        "artifact_id": 14323974851,
+        "archive_sha256": "37a5cd6f6675ae8ffaf2276ffa9df77c87c993f21babc1b9506da9e1ebc49abe",
+        "engine_sha256": "c3d0af8eb26274af341c20fe68e8f481d13e8535113a778582049884487d7380",
+        "engine_target": "x86_64-unknown-linux-gnu",
+        "engine_source_id": "f06b8569a6cfbdf16c77a97b89debc5eabb3a920d7b286936b5bf96bb66191df",
+        "capture_status": "captured-for-review",
+        "sdk_version": null,
+        "sdk_content_sha256": null,
+        "sdk_roots": 0,
+        "tool_pins": 0,
+        "record": "target/qualified-native-ci-review/execution/artifacts/linux-x86_64-44075531111.json"
+      },
+      {
+        "host": "macos-aarch64",
+        "run_id": 44075531111,
+        "artifact_id": 14323984989,
+        "archive_sha256": "fe1c7196a1e8177f604c28c58f6e88ff7c38d1db4b87fc43d4b48d7487f37dc8",
+        "engine_sha256": "7bfb69e457fa80464baad493e016df7d762afbbca1d06dfd412104787b0556e4",
+        "engine_target": "aarch64-apple-darwin",
+        "engine_source_id": "f06b8569a6cfbdf16c77a97b89debc5eabb3a920d7b286936b5bf96bb66191df",
+        "capture_status": "captured-for-review",
+        "sdk_version": "15.5",
+        "sdk_content_sha256": "b5e8fd6c1e4fd57590838c7515bd26f5845d6b53969db1135f68ba9df662b204",
+        "sdk_roots": 8,
+        "tool_pins": 6,
+        "record": "target/qualified-native-ci-review/execution/artifacts/macos-aarch64-44075531111.json"
+      },
+      {
+        "host": "macos-x86_64",
+        "run_id": 44075531111,
+        "artifact_id": 14325086431,
+        "archive_sha256": "dd56893ff6bfbed20f5d4221b6602a0cabf2b4ccebca4c3e1f86671d9615bae8",
+        "engine_sha256": "8d292e7984735f2fdac7d37e41db8f1bcb96a4f0465c37ca7839b5e912f9b9a6",
+        "engine_target": "x86_64-apple-darwin",
+        "engine_source_id": "f06b8569a6cfbdf16c77a97b89debc5eabb3a920d7b286936b5bf96bb66191df",
+        "capture_status": "captured-for-review",
+        "sdk_version": "15.5",
+        "sdk_content_sha256": "4a68706279d27add00e7f2bf568363b1811e0b76a992174fcbc9cb3eb29b69dc",
+        "sdk_roots": 8,
+        "tool_pins": 6,
+        "record": "target/qualified-native-ci-review/execution/artifacts/macos-x86_64-44075531111.json"
+      },
+      {
+        "host": "windows-aarch64",
+        "run_id": 44076173549,
+        "artifact_id": 14325023982,
+        "archive_sha256": "4cf51310a7bdb398f6dc18853fc1392529152ce68de348936c6131329e894c95",
+        "engine_sha256": "53b894de2e8bb6f36eda79f1da28125ba26a6f4ae5ab75513d7b15e77bc81804",
+        "engine_target": "aarch64-pc-windows-msvc",
+        "engine_source_id": "f06b8569a6cfbdf16c77a97b89debc5eabb3a920d7b286936b5bf96bb66191df",
+        "capture_status": "failed",
+        "sdk_version": null,
+        "sdk_content_sha256": null,
+        "sdk_roots": 0,
+        "tool_pins": 0,
+        "record": "target/qualified-native-ci-review/execution/artifacts/windows-aarch64-44076173549.json",
+        "sdk_root_selection": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025",
+          "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0",
+          "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0",
+          "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0",
+          "C:\\Users\\runneradmin\\.rustup\\toolchains\\1.96.0-aarch64-pc-windows-msvc"
+        ],
+        "sdk_tool_selection_count": 8,
+        "sdk_timeout_seconds": 600,
+        "runtime_candidate_counts": {
+          "dlls": 26,
+          "licenses": 28,
+          "approved": false
+        },
+        "initializer_exit_code": 0,
+        "engine_build_exit_code": 0,
+        "compile_warnings": [
+          "warning: variable does not need to be mutable",
+          "warning: variable does not need to be mutable",
+          "warning: variable does not need to be mutable",
+          "warning: variable does not need to be mutable",
+          "warning: `relship` (lib) generated 4 warnings (run `cargo fix --lib -p relship` to apply 4 suggestions)"
+        ]
+      },
+      {
+        "host": "windows-x86_64",
+        "run_id": 44076173549,
+        "artifact_id": 14325419063,
+        "archive_sha256": "4378a6676d3f4c30cca79da89f20cf303d87396de14bfb4ae66fc13ece1f233f",
+        "engine_sha256": "558b34fb4bf4a9da89835f42ceab4e48746db9667aec09f6777fe24e90df9acf",
+        "engine_target": "x86_64-pc-windows-msvc",
+        "engine_source_id": "f06b8569a6cfbdf16c77a97b89debc5eabb3a920d7b286936b5bf96bb66191df",
+        "capture_status": "failed",
+        "sdk_version": null,
+        "sdk_content_sha256": null,
+        "sdk_roots": 0,
+        "tool_pins": 0,
+        "record": "target/qualified-native-ci-review/execution/artifacts/windows-x86_64-44076173549.json",
+        "sdk_root_selection": [
+          "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207",
+          "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0",
+          "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0",
+          "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0",
+          "C:\\Users\\runneradmin\\.rustup\\toolchains\\1.96.0-x86_64-pc-windows-msvc"
+        ],
+        "sdk_tool_selection_count": 8,
+        "sdk_timeout_seconds": 600,
+        "runtime_candidate_counts": {
+          "dlls": 17,
+          "licenses": 28,
+          "approved": false
+        },
+        "initializer_exit_code": 0,
+        "engine_build_exit_code": 0,
+        "compile_warnings": [
+          "warning: variable does not need to be mutable",
+          "warning: variable does not need to be mutable",
+          "warning: variable does not need to be mutable",
+          "warning: variable does not need to be mutable",
+          "warning: `relship` (lib) generated 4 warnings (run `cargo fix --lib -p relship` to apply 4 suggestions)"
+        ]
+      }
+    ],
+    "execution_record": "target/qualified-native-ci-review/execution/result.json",
+    "execution_record_sha256": "c5028862ea7b70814dd82da47bf20bd09701c64ed9efb3c1ce8b69cb93f79247",
+    "execution_complete": true,
+    "complete": false,
+    "consumer_ci_qualification": false,
+    "publication_ready": false,
+    "tag_or_release_created": false,
+    "main_or_prior_experiment_changed": false
+  },
+  "hosted_native_sdk_closeout": {
+    "schema": 1,
+    "recorded_on": "2026-11-17",
+    "engine_source_id": "84f7c10a804cb5c492e1515fba7e2e3ba55e2bd56045a94dd036c3be6c12996f",
+    "scope": "Native test engines for six hosts and reviewed SDK candidate captures for both macOS and Windows architectures; not consumer qualification",
+    "diagnosis": "Full MSVC toolset inventories included unused architectures and exceeded 600 seconds before link inspection. Native tool directories plus every existing INCLUDE/LIB/LIBPATH search directory completed within the unchanged limit.",
+    "sdk_digest_contract_changed": false,
+    "linux_baseline_changed": false,
+    "artifacts": [
+      {
+        "host": "linux-x86_64",
+        "run_id": 44094675424,
+        "artifact_id": 14333776546,
+        "sha256": "0fc3241dd1d4fd48f491f876870d654a9392d35bafc553c4c46b9a4c05bdb677",
+        "commit": "ea2e1083424863900b4571963b718fee0362404d",
+        "engine_sha256": "3dd8d72c3de81919b3ca681429789b95d5bc10bbb3314da006470205fe4afacb",
+        "engine_target": "x86_64-unknown-linux-gnu",
+        "artifact_and_engine_hashes_verified": true,
+        "sdk_content_sha256": null
+      },
+      {
+        "host": "linux-aarch64",
+        "run_id": 44094675424,
+        "artifact_id": 14332657771,
+        "sha256": "9bbbc7a27ce3e1dc5c941659d551d268c636ba688ad38dc10c7f25722aa9a3af",
+        "commit": "ea2e1083424863900b4571963b718fee0362404d",
+        "engine_sha256": "46a430259fb0db3c70b7e86089e896cad8c670ee695a3f1feea78f612af68fd1",
+        "engine_target": "aarch64-unknown-linux-gnu",
+        "artifact_and_engine_hashes_verified": true,
+        "sdk_content_sha256": null
+      },
+      {
+        "host": "macos-x86_64",
+        "run_id": 44094675424,
+        "artifact_id": 14334456908,
+        "sha256": "db09c6ca01aeec3948f120e7b9f5a7cbde7801bee1cd9850eb591157e17cbce5",
+        "commit": "ea2e1083424863900b4571963b718fee0362404d",
+        "engine_sha256": "771b6a677520d4d5db49f613cb2f4d0ad7eb9c8995d67e29441c2fefcf153ffd",
+        "engine_target": "x86_64-apple-darwin",
+        "artifact_and_engine_hashes_verified": true,
+        "sdk_content_sha256": "4a68706279d27add00e7f2bf568363b1811e0b76a992174fcbc9cb3eb29b69dc"
+      },
+      {
+        "host": "macos-aarch64",
+        "run_id": 44094675424,
+        "artifact_id": 14334290343,
+        "sha256": "7865230544cc16f7b5081bdd5ddbc8378bda5f41852362f711b2a40c4dd4a5b2",
+        "commit": "ea2e1083424863900b4571963b718fee0362404d",
+        "engine_sha256": "e2ba43ba39ac216b717c4e3b56b857ecb75e3ffb2d5d191fa0b077869925494e",
+        "engine_target": "aarch64-apple-darwin",
+        "artifact_and_engine_hashes_verified": true,
+        "sdk_content_sha256": "b5e8fd6c1e4fd57590838c7515bd26f5845d6b53969db1135f68ba9df662b204"
+      },
+      {
+        "host": "windows-x86_64",
+        "run_id": 44091811814,
+        "artifact_id": 14332887252,
+        "sha256": "65c4d635fa0e787f9dd19a09e095119fec43c93c24feef04d87c6a548ecf7dd1",
+        "commit": "effbb6e937cd4498210dd55b6d8318ad52e43da0",
+        "engine_sha256": "ca0430eac28d7c21ccbb2c11de3a61632a3f7dbb16799825e6b3ce59553c7775",
+        "engine_target": "x86_64-pc-windows-msvc",
+        "artifact_and_engine_hashes_verified": true,
+        "sdk_content_sha256": "6ebaa29277599331787350355e283fd679070b5fed0fe03393ac7237aada9f8d",
+        "inspection": {
+          "roots": 21,
+          "inventory_elapsed_ms": 505469,
+          "link_elapsed_ms": 171,
+          "files": 9128,
+          "file_bytes": 3087233621,
+          "timeout_seconds": 600
+        }
+      },
+      {
+        "host": "windows-aarch64",
+        "run_id": 44091811814,
+        "artifact_id": 14333420015,
+        "sha256": "0274106fdc979da269c6ce9e9916296660ca281cf32e6aa8e629602d40799a83",
+        "commit": "effbb6e937cd4498210dd55b6d8318ad52e43da0",
+        "engine_sha256": "2c00baf8399de1a3b48082a392ff7edcb43e41dc308552f6e388c981a03f645d",
+        "engine_target": "aarch64-pc-windows-msvc",
+        "artifact_and_engine_hashes_verified": true,
+        "sdk_content_sha256": "269621d7b32d142aaf7e6527036cda998c3c747a178c0d6a5b9c045a21595659",
+        "inspection": {
+          "roots": 21,
+          "inventory_elapsed_ms": 235681,
+          "link_elapsed_ms": 290,
+          "files": 9051,
+          "file_bytes": 4396907949,
+          "timeout_seconds": 600
+        }
+      }
+    ],
+    "complete": true,
+    "publication_ready": false
+  },
+  "native_consumer_local_preflight": {
+    "schema": 1,
+    "recorded_on": "2026-11-17",
+    "engine_source_id": "ab332de89dc5332a1630e9f0403eb8f44c95ffce1f41068f0517b32c969d12bb",
+    "regression_suite": {
+      "result_blocks": 43,
+      "passed": 494,
+      "failed": 0,
+      "default_ignored": 6,
+      "log": {
+        "path": "target/native-consumer-full-tests.log",
+        "sha256": "a3f0175a9195a0fde3bed39406af57fc55c9f9d35497109bb36bd9508d6330d1",
+        "size": 49528
+      }
+    },
+    "clippy": {
+      "path": "target/native-consumer-clippy.log",
+      "sha256": "316c1a962ed76609c060487a1fd910aa201ee1495b12f300347ab5a1b7a5e1ae",
+      "size": 136
+    },
+    "format_check_passed": true,
+    "windows_runtime_file_root_regression": {
+      "log": {
+        "path": "target/sdk-runtime-file-roots-tests.log",
+        "sha256": "a5223ec072e5891e9b0ad1be9369ac6924257b75ab554a52085220b30158c312",
+        "size": 1521
+      },
+      "passed": 15,
+      "scope": "Exact pinned files accepted; unbound sibling files rejected"
+    },
+    "plan": {
+      "builds": 18,
+      "packages": 46,
+      "validations": 86,
+      "record": {
+        "path": "target/qualified-native-ci-review/execution/native-consumer-prepush-plan.json",
+        "sha256": "278da3d53572e70277fecab32d11ddc5aeaa007a20436e8f86c72e253c6612a8",
+        "size": 359081
+      }
+    },
+    "publication_ready": false
+  },
+  "native_consumer_fix_regression": {
+    "schema": 1,
+    "recorded_on": "2026-11-17",
+    "engine_source_id": "c6f27ab28402b4904ac22dc396d6cb5d7299ec6b190b8e9423f8417e71204a28",
+    "scope": "Windows Cargo path-prefix normalization without canonicalizing source aliases, and architecture-specific glibc loader dependencies without raising the 2.17 floor",
+    "tests": {
+      "blocks": 43,
+      "passed": 495,
+      "failed": 0,
+      "default_ignored": 6,
+      "log": {
+        "path": "target/native-acceptance-fixes-full-tests.log",
+        "sha256": "a6eeba743d6c32ff3c95d7b8c723c30d5ba4362f08a0f8a088cb74ac2195bf55",
+        "size": 49634
+      }
+    },
+    "clippy": {
+      "path": "target/native-acceptance-fixes-clippy.log",
+      "sha256": "86e92fb236b3b25a059dff6c7ac70d2b398f18d184da85f490acadb066129202",
+      "size": 136
+    },
+    "windows_only_unit_executed_locally": false,
+    "publication_ready": false
+  },
+  "hosted_native_consumer": {
+    "schema": 1,
+    "repository": "s3loy/cli-release-kit-acceptance",
+    "branch": "acceptance/cmake-six-platform-20261117",
+    "scope": "Source-bootstrapped candidate package acceptance; not controlled URL installation or protected sealing",
+    "runs": [
+      {
+        "id": 44105230143,
+        "source_commit": "cfa66cc2ce1350da958e461265d6ff9c1bad8571",
+        "engine_source_id": "ab332de89dc5332a1630e9f0403eb8f44c95ffce1f41068f0517b32c969d12bb",
+        "conclusion": "failure",
+        "linux_aarch64": {
+          "packages": 16,
+          "validations": 36,
+          "complete": true,
+          "artifact_id": 14338093018,
+          "artifact_sha256": "c4f82c41efe58e64a055d484fa45950db8b2b11b10d84bece44044ba69c9f4d6",
+          "artifact_hash_verified": true,
+          "offline_verify_exit_code": 0,
+          "record": {
+            "path": "target/qualified-native-ci-review/execution/artifacts/linux-aarch64-consumer-44105230143.acceptance.json",
+            "sha256": "620e4c50f843c50f1e713419eb0573de3c72de592a40ea6db8e7d1f7c737f76d",
+            "size": 6220
+          }
+        },
+        "failures": {
+          "linux-x86_64": "Rust ELF explicitly needs the glibc loader; missing architecture-specific system dependency allowance",
+          "windows-x86_64": "Cargo ordinary paths differ from canonical verbatim source roots",
+          "windows-aarch64": "Cargo ordinary paths differ from canonical verbatim source roots",
+          "macos-x86_64": "Mixed-repository planner requires Go; runner did not provide it"
+        },
+        "macos_aarch64": "cancelled before execution"
+      },
+      {
+        "id": 44108237752,
+        "source_commit": "1fb9d98f73b95d370e7124546778d8314df1442c",
+        "engine_source_id": "c6f27ab28402b4904ac22dc396d6cb5d7299ec6b190b8e9423f8417e71204a28",
+        "status": "completed",
+        "url": "https://github.com/s3loy/cli-release-kit-acceptance/actions/runs/44108237752",
+        "conclusion": "failure",
+        "results": {
+          "linux-x86_64": "success: 16 packages and 36 validations",
+          "linux-aarch64": "success: 16 packages and 36 validations",
+          "macos-x86_64": "SDK drift rejected after metadata installed requested Rust development components",
+          "macos-aarch64": "SDK drift rejected after metadata installed requested Rust development components",
+          "windows-x86_64": "Go metadata cache requires LOCALAPPDATA in the filtered Windows environment",
+          "windows-aarch64": "Go metadata cache requires LOCALAPPDATA in the filtered Windows environment"
+        }
+      },
+      {
+        "id": 44113808792,
+        "url": "https://github.com/s3loy/cli-release-kit-acceptance/actions/runs/44113808792",
+        "source_commit": "3047c6c5eaf00de691643491329e094b7bb0f0ab",
+        "engine_source_id": "31ed2dd16c4605bdd3ab7a423f9326aba4bce2a3ef37763b927dce3c94686d0c",
+        "status": "completed",
+        "conclusion": "failure",
+        "results": {
+          "linux-x86_64": "success: 16 packages and 36 validations",
+          "linux-aarch64": "success: 16 packages and 36 validations",
+          "macos-x86_64": "failure; native SDK identity mismatch remains unqualified",
+          "macos-aarch64": "failure; Rust prefix identity differs despite matching component names",
+          "windows-x86_64": "failure; Go metadata module path differs between ordinary and verbatim paths",
+          "windows-aarch64": "failure; Go metadata module path differs between ordinary and verbatim paths"
+        },
+        "retained_summary": "target/qualified-native-ci-review/execution/native-consumer-44113808792-watch.log"
+      }
+    ],
+    "complete": false,
+    "publication_ready": false
+  },
+  "native_sdk_component_review": {
+    "schema": 1,
+    "run_id": 44112076579,
+    "source_commit": "33fb8312b2ce2b9e38e492cdf97da4d422af6383",
+    "conclusion": "failure",
+    "reason": "Both macOS captures passed. Both Windows captures rejected an additional ambient PATH after saving the observed data. Only reviewed Rust root digest changes were adopted; the original environment was retained.",
+    "profiles": [
+      {
+        "host": "macos-x86_64",
+        "artifact_id": 14341027365,
+        "archive_sha256": "886551603c9bcb68caf796e1016663ae306f282a1fe1aa0a5ccd64eb1cfb1e06",
+        "components": [
+          "cargo-x86_64-apple-darwin",
+          "clippy-x86_64-apple-darwin",
+          "rust-std-x86_64-apple-darwin",
+          "rustc-x86_64-apple-darwin",
+          "rustfmt-x86_64-apple-darwin"
+        ],
+        "changed_roots": [
+          "/Users/runner/.rustup/toolchains/1.96.0-x86_64-apple-darwin"
+        ],
+        "tool_bytes_unchanged": true,
+        "capture_environment_unchanged": true,
+        "adopted_change": "Only the Rust toolchain root digest; original SDK environment retained",
+        "record": "target/qualified-native-ci-review/execution/artifacts/macos-x86_64-stability-44112076579.json"
+      },
+      {
+        "host": "macos-aarch64",
+        "artifact_id": 14341611632,
+        "archive_sha256": "bafb586b289ce056775e468d32f0f5641fc1d806992ad0982382eb47e646cfa3",
+        "components": [
+          "cargo-aarch64-apple-darwin",
+          "clippy-aarch64-apple-darwin",
+          "rust-std-aarch64-apple-darwin",
+          "rustc-aarch64-apple-darwin",
+          "rustfmt-aarch64-apple-darwin"
+        ],
+        "changed_roots": [
+          "/Users/runner/.rustup/toolchains/1.96.0-aarch64-apple-darwin"
+        ],
+        "tool_bytes_unchanged": true,
+        "capture_environment_unchanged": true,
+        "adopted_change": "Only the Rust toolchain root digest; original SDK environment retained",
+        "record": "target/qualified-native-ci-review/execution/artifacts/macos-aarch64-stability-44112076579.json"
+      },
+      {
+        "host": "windows-x86_64",
+        "artifact_id": 14342031429,
+        "archive_sha256": "edd224bc4615530c3400bd6afd829678d62e1287160a5c9e58817f232d87baff",
+        "components": [
+          "cargo-x86_64-pc-windows-msvc",
+          "clippy-x86_64-pc-windows-msvc",
+          "rust-std-x86_64-pc-windows-msvc",
+          "rustc-x86_64-pc-windows-msvc",
+          "rustfmt-x86_64-pc-windows-msvc"
+        ],
+        "changed_roots": [
+          "C:\\Users\\runneradmin\\.rustup\\toolchains\\1.96.0-x86_64-pc-windows-msvc"
+        ],
+        "tool_bytes_unchanged": true,
+        "capture_environment_unchanged": false,
+        "adopted_change": "Only the Rust toolchain root digest; original SDK environment retained",
+        "record": "target/qualified-native-ci-review/execution/artifacts/windows-x86_64-stability-44112076579.json"
+      },
+      {
+        "host": "windows-aarch64",
+        "artifact_id": 14341452454,
+        "archive_sha256": "6b5d1e36b2aff717a704e7c64ad3fea989b6aaacf7309ff1d2e37ef6af7a3535",
+        "components": [
+          "cargo-aarch64-pc-windows-msvc",
+          "clippy-aarch64-pc-windows-msvc",
+          "rust-std-aarch64-pc-windows-msvc",
+          "rustc-aarch64-pc-windows-msvc",
+          "rustfmt-aarch64-pc-windows-msvc"
+        ],
+        "changed_roots": [
+          "C:\\Users\\runneradmin\\.rustup\\toolchains\\1.96.0-aarch64-pc-windows-msvc"
+        ],
+        "tool_bytes_unchanged": true,
+        "capture_environment_unchanged": false,
+        "adopted_change": "Only the Rust toolchain root digest; original SDK environment retained",
+        "record": "target/qualified-native-ci-review/execution/artifacts/windows-aarch64-stability-44112076579.json"
+      }
+    ],
+    "baseline_changed": false,
+    "publication_ready": false
+  },
+  "native_sdk_stable_local_regression": {
+    "engine_source_id": "31ed2dd16c4605bdd3ab7a423f9326aba4bce2a3ef37763b927dce3c94686d0c",
+    "tests": {
+      "blocks": 43,
+      "passed": 496,
+      "failed": 0,
+      "default_ignored": 6,
+      "log": {
+        "path": "target/native-sdk-stability-full-tests.log",
+        "sha256": "4dc20e92a9a6426abb381395df2b615f2831ef20efbfdfd5a8305e5cb9afd800",
+        "size": 49723
+      }
+    },
+    "clippy": {
+      "path": "target/native-sdk-stability-clippy.log",
+      "sha256": "fab921ac34bbeb70e34d8a61909919dd9faf8bf4f34e98f76ac47271dc14cd2d",
+      "size": 136
+    },
+    "publication_ready": false
+  },
+  "local_review_repairs": {
+    "date": "2026-11-18",
+    "scope": "Local repairs for the six native execution and planning review findings; no new platform or package feature",
+    "engine_source_id": "cd5943e63b619fdb5155c88a49a33e0447be04fea709dfc756ce69d2256c0091",
+    "changes": [
+      "Verify SDK host, root trees, link closure, search paths, and tool bytes before any version probe",
+      "Pin native Rust linker for target and host units; preserve CRT flags and verify the Rust compiler host triple",
+      "Recheck SDK bytes after preparation and build, before checkpointing a completed payload",
+      "Prepare exact coordinator metadata tools, pass explicit contexts to Rust and Go resolution, and validate saved plans without metadata execution",
+      "Share lexical source path identity across Rust metadata, Go metadata and Go discovery without accepting source escapes or symlink aliases",
+      "Define focused native Windows path, metadata and initialization checks as independent failure-propagating workflow steps"
+    ],
+    "full_suite": {
+      "passed": 514,
+      "failed": 0,
+      "default_ignored": 7,
+      "blocks": 45,
+      "evidence": {
+        "path": "target/review-fixes-full-tests.log",
+        "sha256": "eca27ac4765c6e1a7e460622a9ebd4c4468d84f332794a44c5c604f3ba1c643e",
+        "size": 51929
+      },
+      "note": "Followed by final targeted checks after the last probe-name normalization and two added linker integration tests"
+    },
+    "final_targeted_suite": {
+      "passed": 179,
+      "failed": 0,
+      "blocks": 4,
+      "evidence": {
+        "path": "target/review-fixes-final-targeted.log",
+        "sha256": "aa379f91d4622a29d00a845473960b6cbc03625287f52c25b7a27ab34c02af67",
+        "size": 16712
+      }
+    },
+    "native_rust_linker": {
+      "passed": 1,
+      "failed": 0,
+      "scope": "Real offline macOS ARM64 binary, build script and proc macro links with source linker overrides; produced program executed",
+      "evidence": {
+        "path": "target/review-fixes-native-linker.log",
+        "sha256": "9c581c2214c23b2bfc327185ed384b31b8fbac3591c2ec36ca2b05fad9f7d397",
+        "size": 416
+      }
+    },
+    "python_suite": {
+      "passed": 24,
+      "failed": 0,
+      "interpreter": "target/venv/bin/python",
+      "evidence": {
+        "path": "target/review-fixes-python-tests.log",
+        "sha256": "abb164777464cc518d7d9ced330722e907a5778e321f76a2371b6000a0627265",
+        "size": 4499
+      }
+    },
+    "clippy": {
+      "all_targets": true,
+      "deny_warnings": true,
+      "evidence": {
+        "path": "target/review-fixes-clippy.log",
+        "sha256": "1643cc9f9eca4fe1521eff79690fd1c0e94b6107ccfa6dda8a752dd5f98ba5cb",
+        "size": 136
+      }
+    },
+    "format_checked": true,
+    "workflow_actionlint_checked": true,
+    "git_diff_check_passed": true,
+    "limitations": [
+      "No GitHub CI was started for these repairs; workflow generation and Windows definitions have local/static coverage only",
+      "Native Windows-specific tests require a Windows host and were not executed on macOS",
+      "SDK endpoint hashes detect persistent changes, not a concurrent writer that mutates and restores bytes; trusted disposable native workers must keep SDKs exclusive and stable",
+      "The earlier hosted macOS Rust prefix mismatch still needs a file-level cause; this repair does not replace or automatically accept SDK pins"
+    ],
+    "hosted_ci_executed": false,
+    "baseline_changed": false,
+    "publication_ready": false,
+    "remote_writes": [],
+    "native_cmake": {
+      "passed": 2,
+      "failed": 0,
+      "host": "macos-aarch64",
+      "scope": "Reviewed unchanged seven-root C SDK: build, tar.gz/ZIP extraction checks, completed resume, source-free offline export verification; unbound static dependency rejected before compilation, declared dependency built and run",
+      "sdk_content_sha256": "ca8109e927dd277a2f84aa1597a57622277eb43df32c5a36eeaee5b584607478",
+      "evidence": {
+        "path": "target/review-fixes-native-c-tests.log",
+        "sha256": "c00839ab6cf08314fe2697fe4531d145df51ce26bb23ec6c112cde3d7fba8b2c",
+        "size": 36316
+      },
+      "positive_result": {
+        "path": "target/review-fixes-native-c/acceptance.json",
+        "sha256": "ad50bdfaf8d959b0f861371fb3eb21c735aee9e5b7d1f7e7c4787add99061dc8",
+        "size": 2296
+      },
+      "static_dependency_result": {
+        "path": "target/review-fixes-native-c-static/acceptance.json",
+        "sha256": "ae26699d56e6966c09728253e06678697bf40670578a86630efa572967394a3c",
+        "size": 2880
+      },
+      "note": "Fixture acceptance on this local host; not upstream curl or six-platform qualification"
+    }
+  },
+  "independent_environment_local_acceptance": {
+    "date": "2026-11-18",
+    "host": "macos-aarch64",
+    "engine_source_id": "9903147c1cdcff30b6c0e3a749dec2d968c6afceda790127e1d3812d2bbaf062",
+    "engine_sha256": "99fc89b256ecc4778941d110df25b4e334dc35de05702c2b2a0296d7413622d1",
+    "rust_regression": {
+      "passed": 572,
+      "failed": 0,
+      "ignored": 7,
+      "evidence": {
+        "path": "target/optimization-stable-regression.log",
+        "sha256": "80d38e46bee94dd1a5d1f43a562c03f327ba86ff2fb568fed5f2dd3979373922",
+        "size": 57963
+      }
+    },
+    "extra_terminal_regression": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "evidence": {
+        "path": "target/optimization-settings-pty.log",
+        "sha256": "3cdcafbbfaae1a820f0352bd8353f851158d208a5a62c55b5dbc4b02a6f88ce9",
+        "size": 430
+      }
+    },
+    "native_regression": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "evidence": {
+        "path": "target/optimization-verified-native.log",
+        "sha256": "c1b03a62674414f559ccf5ee4748103a617425be2399cf13403b4268e253bebf",
+        "size": 48120
+      }
+    },
+    "real_nfpm_round_trip": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "evidence": {
+        "path": "target/optimization-verified-nfpm.log",
+        "sha256": "94e28d9bf27003de6588d09e33ff91e268fa329cb3b124b70026943fd5df853c",
+        "size": 576
+      }
+    },
+    "native_cmake": {
+      "path": "target/optimization-verified-native-c/acceptance.json",
+      "sha256": "2ae705b98739e77ed0722d120bce406d24cc905c288d8a9d139e2d6f31b49a73",
+      "size": 2296
+    },
+    "native_cmake_static_dependency_boundary": {
+      "path": "target/optimization-verified-native-static/acceptance.json",
+      "sha256": "101c19d5d768fbc5bf57d46c731f0163b9e051d543c654c7947c07747bf4f0c7",
+      "size": 2894
+    },
+    "python_regression": {
+      "passed": 24,
+      "failed": 0,
+      "evidence": {
+        "path": "target/optimization-python.log",
+        "sha256": "6978cf29b43a6b4685304a98bb824026f8eb72d11430014238ec96e84ac0414f",
+        "size": 4499
+      }
+    },
+    "clippy_all_targets_deny_warnings": {
+      "path": "target/optimization-final-lint.log",
+      "sha256": "e4d9c648b600f2c2fd0f1aab68936c6fd4a979a3f5680200c5258aec1819a14d",
+      "size": 136
+    },
+    "preflight": {
+      "checked": 12,
+      "ready_to_plan": 0,
+      "source_only_blockers": 11,
+      "bat_missing_submodule_checkouts": 92,
+      "upstream_heads_and_indexes_preserved": true,
+      "actual_consumer_builds": 0,
+      "actual_consumer_packages": 0,
+      "report": {
+        "path": "target/local-consumer-matrix-20261118/optimization/review.md",
+        "sha256": "25306971a1a3a754e465d170e0fa5aa756ad29d1223c48afd07e99e7e354c6c5",
+        "size": 4718
+      },
+      "results": {
+        "path": "target/local-consumer-matrix-20261118/optimization/verified-doctor/results.json",
+        "sha256": "62cc89ef69c504a84b642185130fc9dc11299bd34db37d7ac3bdebcd01554d61",
+        "size": 19364
+      }
+    },
+    "hosted_ci_executed": false,
+    "publication_ready": false,
+    "remote_writes": []
+  }
+}
