@@ -24,10 +24,12 @@ ENGINE_TRACKING_INPUTS = (
 )
 
 PACKAGE_REQUIRED = {
+    "CHANGELOG.md",
     "Cargo.lock",
     "Cargo.toml",
     "LICENSE",
     "README.md",
+    "SECURITY.md",
     "build.rs",
     "src/lib.rs",
     "src/main.rs",
@@ -92,8 +94,10 @@ def main() -> int:
     expected = {
         "name": "relship",
         "default-run": "relship",
+        "homepage": "https://github.com/s3loy/cli-release-kit",
         "license": "MIT",
         "readme": "README.md",
+        "repository": "https://github.com/s3loy/cli-release-kit",
     }
     for key, value in expected.items():
         if package.get(key) != value:

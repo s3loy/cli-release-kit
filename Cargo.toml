@@ -10,6 +10,8 @@ description = "Source-bound release planning and artifact verification for Rust,
 license = "MIT"
 readme = "README.md"
 documentation = "https://docs.rs/relship"
+repository = "https://github.com/s3loy/cli-release-kit"
+homepage = "https://github.com/s3loy/cli-release-kit"
 keywords = ["release", "packaging", "cli", "artifacts"]
 categories = ["command-line-utilities", "development-tools"]
 
