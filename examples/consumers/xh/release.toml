@@ -1,0 +1,25 @@
+schema = 1
+targets = ["aarch64-unknown-linux-gnu"]
+timeout-seconds = 3600
+
+[[products]]
+package = "xh"
+manifest = "Cargo.toml"
+binaries = ["xh"]
+default-features = false
+features = ["native-tls"]
+assets = [
+  { source = "README.md", path = "README.md" },
+  { source = "CHANGELOG.md", path = "CHANGELOG.md" },
+  { source = "LICENSE", path = "LICENSE" },
+  { source = "doc/xh.1", path = "xh.1" },
+  { source = "completions/xh.bash", path = "completions/xh.bash" },
+  { source = "completions/xh.fish", path = "completions/xh.fish" },
+  { source = "completions/_xh", path = "completions/_xh" },
+  { source = "completions/_xh.ps1", path = "completions/_xh.ps1" },
+  { source = "completions/xh.elv", path = "completions/xh.elv" },
+  { source = "completions/xh.nu", path = "completions/xh.nu" },
+]
+
+[[products.checks]]
+command = ["python3", "release/smoke.py"]

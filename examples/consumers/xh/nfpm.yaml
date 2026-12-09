@@ -1,0 +1,53 @@
+name: xh
+arch: arm64
+platform: linux
+version: 0.26.2
+release: 1
+section: utils
+priority: optional
+maintainer: ducaale <sharaf.13@hotmail.com>
+description: External cli-release-kit integration rehearsal for xh
+license: MIT
+homepage: https://github.com/ducaale/xh
+contents:
+  - src: target/distrib/xh-aarch64-unknown-linux-gnu/xh
+    dst: /usr/bin/xh
+    file_info:
+      mode: 0755
+  - src: doc/xh.1
+    dst: /usr/share/man/man1/xh.1
+  - src: README.md
+    dst: /usr/share/doc/xh/README.md
+  - src: CHANGELOG.md
+    dst: /usr/share/doc/xh/CHANGELOG.md
+  - src: LICENSE
+    dst: /usr/share/licenses/xh/LICENSE
+  - src: completions/xh.bash
+    dst: /usr/share/bash-completion/completions/xh
+  - src: completions/xh.fish
+    dst: /usr/share/fish/vendor_completions.d/xh.fish
+  - src: completions/_xh
+    dst: /usr/share/zsh/vendor-completions/_xh
+  - src: completions/xh.elv
+    dst: /usr/share/xh/completions/xh.elv
+  - src: completions/_xh.ps1
+    dst: /usr/share/xh/completions/_xh.ps1
+  - src: completions/xh.nu
+    dst: /usr/share/xh/completions/xh.nu
+  - src: xh
+    dst: /usr/bin/xhs
+    type: symlink
+  - src: xh.1
+    dst: /usr/share/man/man1/xhs.1
+    type: symlink
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.36)
+      - libgcc-s1
+      - libssl3 (>= 3.0.0)
+  rpm:
+    depends:
+      - glibc >= 2.36
+      - libgcc
+      - openssl-libs >= 3.0.0

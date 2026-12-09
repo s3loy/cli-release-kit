@@ -1,0 +1,17 @@
+[workspace]
+members = ["cargo:."]
+
+[dist]
+cargo-dist-version = "0.33.0"
+ci = []
+installers = []
+targets = ["aarch64-unknown-linux-gnu"]
+source-tarball = false
+checksum = "sha256"
+unix-archive = ".tar.gz"
+include = ["doc/xh.1", "completions", "CHANGELOG.md"]
+default-features = false
+features = ["native-tls"]
+
+[dist.binaries]
+"*" = ["xh"]

@@ -1,0 +1,29 @@
+[tool.cli-release-kit]
+schema = 1
+generated = []
+timeout-seconds = 1800
+
+[[tool.cli-release-kit.products]]
+name = "xh"
+files = ["README.md", "CHANGELOG.md", "LICENSE", "xh.1", "completions/xh.bash", "completions/xh.fish", "completions/_xh", "completions/_xh.ps1", "completions/xh.elv", "completions/xh.nu"]
+matches = {"README.md" = "README.md", "CHANGELOG.md" = "CHANGELOG.md", "LICENSE" = "LICENSE", "xh.1" = "doc/xh.1", "completions/xh.bash" = "completions/xh.bash", "completions/xh.fish" = "completions/xh.fish", "completions/_xh" = "completions/_xh", "completions/_xh.ps1" = "completions/_xh.ps1", "completions/xh.elv" = "completions/xh.elv", "completions/xh.nu" = "completions/xh.nu"}
+
+[[tool.cli-release-kit.products.smoke]]
+command = ["python3", "release/smoke.py"]
+
+[[tool.cli-release-kit.packages]]
+id = "linux-arm64"
+product = "xh"
+target = "aarch64-unknown-linux-gnu"
+config = "nfpm.yaml"
+formats = ["deb", "rpm"]
+files = ["/usr/bin/xh", "/usr/share/man/man1/xh.1", "/usr/share/doc/xh/README.md", "/usr/share/doc/xh/CHANGELOG.md", "/usr/share/licenses/xh/LICENSE", "/usr/share/bash-completion/completions/xh", "/usr/share/fish/vendor_completions.d/xh.fish", "/usr/share/zsh/vendor-completions/_xh", "/usr/share/xh/completions/xh.elv", "/usr/share/xh/completions/_xh.ps1", "/usr/share/xh/completions/xh.nu", "/usr/bin/xhs", "/usr/share/man/man1/xhs.1"]
+matches = {"/usr/bin/xh" = "target/distrib/xh-aarch64-unknown-linux-gnu/xh", "/usr/share/man/man1/xh.1" = "doc/xh.1", "/usr/share/doc/xh/README.md" = "README.md", "/usr/share/doc/xh/CHANGELOG.md" = "CHANGELOG.md", "/usr/share/licenses/xh/LICENSE" = "LICENSE", "/usr/share/bash-completion/completions/xh" = "completions/xh.bash", "/usr/share/fish/vendor_completions.d/xh.fish" = "completions/xh.fish", "/usr/share/zsh/vendor-completions/_xh" = "completions/_xh", "/usr/share/xh/completions/xh.elv" = "completions/xh.elv", "/usr/share/xh/completions/_xh.ps1" = "completions/_xh.ps1", "/usr/share/xh/completions/xh.nu" = "completions/xh.nu"}
+links = {"/usr/bin/xhs" = "xh", "/usr/share/man/man1/xhs.1" = "xh.1"}
+
+[[tool.cli-release-kit.packages.smoke]]
+command = ["python3", "release/package-smoke.py", "release/install-native.py", "release/smoke.py"]
+
+[tool.cli-release-kit.packages.smoke.env]
+REHEARSAL_DEB_IMAGE = "sha256:c70fa9eb2437252d8da2c69c4b70c36a2b000d80d65fc57bb1c7f9a352b03937"
+REHEARSAL_RPM_IMAGE = "sha256:f617793bfb40989c28a80e90d99133cb09b45e33cf6965f5e51095e2ddeda570"
