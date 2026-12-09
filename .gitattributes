@@ -1,0 +1,15 @@
+* text=auto
+
+# Engine source identity hashes tracked build inputs byte-for-byte.
+/src/** text eol=lf
+/build.rs text eol=lf
+/Cargo.toml text eol=lf
+/Cargo.lock text eol=lf
+/rust-toolchain.toml text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
