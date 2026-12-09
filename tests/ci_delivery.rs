@@ -63,8 +63,17 @@ impl Fixture {
                 .args(["generate-lockfile", "--offline"])
                 .current_dir(root.join("rust")),
         );
-        let target = relship::v2::builder::native_target_at(&root.join("rust"), "rust").unwrap();
-        let host = format!("{}-{}", target.os, target.arch);
+        let rust_target =
+            relship::v2::builder::native_target_at(&root.join("rust"), "rust").unwrap();
+        let go_target = relship::v2::model::Target {
+            abi: None,
+            ..rust_target.clone()
+        };
+        let mut native_targets = vec![rust_target.clone()];
+        if go_target != rust_target {
+            native_targets.push(go_target.clone());
+        }
+        let host = format!("{}-{}", rust_target.os, rust_target.arch);
         let rust_probe =
             String::from_utf8(checked(Command::new("rustc").arg("-vV")).stdout).unwrap();
         let rust_version = rust_probe
@@ -82,7 +91,7 @@ impl Fixture {
                 .trim_start_matches("go")
                 .to_string();
         let runner = ci::model::Runner {
-            runs_on: vec![if target.os == "macos" {
+            runs_on: vec![if rust_target.os == "macos" {
                 "macos-15".into()
             } else {
                 "ubuntu-24.04".into()
@@ -120,7 +129,10 @@ impl Fixture {
                 "native".into(),
                 ci::model::Worker {
                     runner,
-                    targets: vec![target.key()],
+                    targets: native_targets
+                        .iter()
+                        .map(relship::v2::model::Target::key)
+                        .collect(),
                 },
             )]),
             trusted: ci::model::Trusted {
@@ -137,29 +149,30 @@ impl Fixture {
             },
         };
         let counter = base.join("build-count");
-        let make_product = |id: &str, directory: &str, build| delivery::model::Product {
-            id: id.into(),
-            directory: directory.into(),
-            binaries: vec![id.into()],
-            build,
-            targets: vec![target.key()],
-            assets: vec![Asset {
-                source: "../README.md".into(),
-                path: "README.md".into(),
-            }],
-            prepare: vec![relship::model::Hook {
-                command: vec![
-                    "sh".into(),
-                    "-c".into(),
-                    format!("echo build >> '{}'", counter.display()),
-                ],
-                env: BTreeMap::new(),
-            }],
-            checks: vec![],
-            version_args: vec!["--version".into()],
-            version_binaries: None,
-            packaging: delivery::model::ProductPackaging::default(),
-        };
+        let make_product =
+            |id: &str, directory: &str, build, product_target: String| delivery::model::Product {
+                id: id.into(),
+                directory: directory.into(),
+                binaries: vec![id.into()],
+                build,
+                targets: vec![product_target],
+                assets: vec![Asset {
+                    source: "../README.md".into(),
+                    path: "README.md".into(),
+                }],
+                prepare: vec![relship::model::Hook {
+                    command: vec![
+                        "sh".into(),
+                        "-c".into(),
+                        format!("echo build >> '{}'", counter.display()),
+                    ],
+                    env: BTreeMap::new(),
+                }],
+                checks: vec![],
+                version_args: vec!["--version".into()],
+                version_binaries: None,
+                packaging: delivery::model::ProductPackaging::default(),
+            };
         // Assets are declared relative to each product directory and stay within
         // the source tree. Copy the fixture text into each product explicitly.
         fs::copy(root.join("README.md"), root.join("rust/README.md")).unwrap();
@@ -174,6 +187,7 @@ impl Fixture {
                     features: vec![],
                     default_features: true,
                 },
+                rust_target.key(),
             ),
             make_product(
                 "gobird",
@@ -183,6 +197,7 @@ impl Fixture {
                     packages: vec![".".into()],
                     ldflags: vec![],
                 },
+                go_target.key(),
             ),
         ];
         for product in &mut products {
@@ -191,11 +206,11 @@ impl Fixture {
         let release = delivery::model::Config {
             schema: 3,
             timeout_seconds: 120,
-            targets: vec![target.clone()],
+            targets: native_targets,
             products,
             packaging: delivery::model::PackagingDefaults {
                 formats: BTreeMap::from([(
-                    target.os,
+                    rust_target.os,
                     vec![delivery::model::Format::TarGz, delivery::model::Format::Zip],
                 )]),
             },
