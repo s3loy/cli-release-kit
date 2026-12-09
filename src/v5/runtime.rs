@@ -896,12 +896,19 @@ mod tests {
             fs::write(path, format!("#!/bin/sh\nprintf '%s\\n' '{message}'\n")).unwrap();
             fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
         }
-        let id = format!(
-            "{}-{}{}",
-            std::env::consts::OS,
-            std::env::consts::ARCH,
-            if cfg!(target_os = "linux") { "-go" } else { "" }
-        );
+        let id = match std::env::consts::OS {
+            "linux" => format!(
+                "linux-{}-{}",
+                std::env::consts::ARCH,
+                if cfg!(target_env = "musl") {
+                    "musl"
+                } else {
+                    "gnu"
+                }
+            ),
+            "macos" => format!("macos-{}", std::env::consts::ARCH),
+            other => panic!("test has no native catalog target for {other}"),
+        };
         let target = crate::catalog::resolve(&id).unwrap();
         for (label, argv0, path, expected, message) in [
             (
