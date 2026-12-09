@@ -208,8 +208,15 @@ fn cargo_metadata_inputs(
     data: &Value,
     files: &BTreeMap<String, String>,
 ) -> Result<()> {
+    let workspace_root = Path::new(text(data, "workspace_root")?);
     ensure!(
-        path_identity(Path::new(text(data, "workspace_root")?)) == path_identity(cwd),
+        !workspace_root
+            .components()
+            .any(|component| matches!(component, Component::ParentDir)),
+        "Cargo workspace root must not contain parent-directory aliases"
+    );
+    ensure!(
+        path_identity(workspace_root) == path_identity(cwd),
         "product.directory must be the Cargo workspace root"
     );
     input(root, &cwd.join("Cargo.toml"), files)?;
