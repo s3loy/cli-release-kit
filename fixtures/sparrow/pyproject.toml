@@ -1,0 +1,32 @@
+[tool.cli-release-kit]
+schema = 1
+generated = ["target/release-assets"]
+
+[[tool.cli-release-kit.prepare]]
+command = ["python3", "prepare.py"]
+
+[[tool.cli-release-kit.products]]
+name = "sparrow"
+files = ["README.md", "LICENSE", "man/sparrow.1", "completions/sparrow.bash"]
+matches = {"README.md" = "README.md", "LICENSE" = "LICENSE", "man/sparrow.1" = "target/release-assets/man/sparrow.1", "completions/sparrow.bash" = "target/release-assets/completions/sparrow.bash"}
+
+[[tool.cli-release-kit.products.smoke]]
+command = ["python3", "smoke.py"]
+
+[[tool.cli-release-kit.packages]]
+id = "linux-x64"
+product = "sparrow"
+target = "x86_64-unknown-linux-gnu"
+config = "nfpm.yaml"
+formats = ["deb", "rpm", "archlinux"]
+files = ["/usr/bin/sparrow", "/usr/share/man/man1/sparrow.1", "/usr/share/bash-completion/completions/sparrow", "/usr/share/licenses/sparrow/LICENSE", "/usr/share/doc/sparrow/README.md"]
+matches = {"/usr/bin/sparrow" = "target/distrib/sparrow-x86_64-unknown-linux-gnu/sparrow", "/usr/share/man/man1/sparrow.1" = "target/release-assets/man/sparrow.1", "/usr/share/bash-completion/completions/sparrow" = "target/release-assets/completions/sparrow.bash", "/usr/share/licenses/sparrow/LICENSE" = "LICENSE", "/usr/share/doc/sparrow/README.md" = "README.md"}
+
+[[tool.cli-release-kit.packages]]
+id = "linux-arm64"
+product = "sparrow"
+target = "aarch64-unknown-linux-gnu"
+config = "nfpm-arm64.yaml"
+formats = ["deb", "rpm", "archlinux"]
+files = ["/usr/bin/sparrow", "/usr/share/man/man1/sparrow.1", "/usr/share/bash-completion/completions/sparrow", "/usr/share/licenses/sparrow/LICENSE", "/usr/share/doc/sparrow/README.md"]
+matches = {"/usr/bin/sparrow" = "target/distrib/sparrow-aarch64-unknown-linux-gnu/sparrow", "/usr/share/man/man1/sparrow.1" = "target/release-assets/man/sparrow.1", "/usr/share/bash-completion/completions/sparrow" = "target/release-assets/completions/sparrow.bash", "/usr/share/licenses/sparrow/LICENSE" = "LICENSE", "/usr/share/doc/sparrow/README.md" = "README.md"}
