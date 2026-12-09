@@ -1,0 +1,21 @@
+schema = 1
+targets = ["x86_64-unknown-linux-gnu"]
+generated = ["target/release-assets"]
+prepare = [{ command = ["sh", "scripts/prepare.sh"] }]
+
+[[products]]
+package = "parcel"
+manifest = "crates/parcel/Cargo.toml"
+binaries = ["parcel", "parcelctl"]
+version-binaries = ["parcel"]
+features = ["release"]
+default-features = false
+assets = [
+  { source = "target/release-assets/share/parcel/catalog.json", path = "share/parcel/catalog.json" },
+  { source = "target/release-assets/share/man/man1/parcel.1", path = "share/man/man1/parcel.1" },
+  { source = "target/release-assets/share/man/man1/parcelctl.1", path = "share/man/man1/parcelctl.1" },
+  { source = "target/release-assets/completions/parcel.bash", path = "completions/parcel.bash" },
+  { source = "README.md", path = "share/doc/parcel/README.md" },
+  { source = "LICENSE", path = "share/doc/parcel/LICENSE" },
+]
+checks = [{ command = ["sh", "scripts/smoke.sh"] }]
