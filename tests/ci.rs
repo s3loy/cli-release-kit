@@ -115,15 +115,24 @@ impl Fixture {
         );
         let os = std::env::consts::OS;
         let arch = std::env::consts::ARCH;
-        let target = relship::v2::model::Target {
+        let rust_target = relship::v2::model::Target {
             os: os.into(),
             arch: arch.into(),
-            abi: if os == "linux" {
-                Some("gnu".into())
-            } else {
-                None
+            abi: match os {
+                "linux" => Some("gnu".into()),
+                "windows" => Some("msvc".into()),
+                _ => None,
             },
         };
+        let go_target = relship::v2::model::Target {
+            os: os.into(),
+            arch: arch.into(),
+            abi: None,
+        };
+        let mut targets = vec![rust_target.clone()];
+        if go_target != rust_target {
+            targets.push(go_target.clone());
+        }
         let host = format!("{os}-{arch}");
         let runner = ci::model::Runner {
             runs_on: vec![
@@ -173,7 +182,10 @@ impl Fixture {
                 "native".into(),
                 ci::model::Worker {
                     runner,
-                    targets: vec![target.key()],
+                    targets: targets
+                        .iter()
+                        .map(relship::v2::model::Target::key)
+                        .collect(),
                 },
             )]),
             trusted: ci::model::Trusted {
@@ -194,7 +206,30 @@ impl Fixture {
             toml::to_string_pretty(&config).unwrap(),
         )
         .unwrap();
-        fs::write(root.join("release.toml"), format!("schema=2\n[[targets]]\nos='{os}'\narch='{arch}'\n{}\n[[products]]\nid='rust-cli'\ndirectory='rust'\nbinaries=['rustbird']\nassets=[{{source='README.md',path='README.md'}}]\n[products.build]\nkind='rust'\npackage='rustbird'\n[[products]]\nid='go-cli'\ndirectory='go'\nbinaries=['gobird']\nassets=[{{source='README.md',path='README.md'}}]\n[products.build]\nkind='go'\nversion='0.8.1'\npackages=['.']\n", if os=="linux" { "abi='gnu'" } else { "" })).unwrap();
+        let target_tables = targets
+            .iter()
+            .map(|target| {
+                format!(
+                    "[[targets]]\nos='{}'\narch='{}'\n{}\n",
+                    target.os,
+                    target.arch,
+                    target
+                        .abi
+                        .as_ref()
+                        .map(|abi| format!("abi='{abi}'\n"))
+                        .unwrap_or_default()
+                )
+            })
+            .collect::<String>();
+        fs::write(
+            root.join("release.toml"),
+            format!(
+                "schema=2\n{target_tables}[[products]]\nid='rust-cli'\ndirectory='rust'\nbinaries=['rustbird']\ntargets=['{}']\nassets=[{{source='README.md',path='README.md'}}]\n[products.build]\nkind='rust'\npackage='rustbird'\n[[products]]\nid='go-cli'\ndirectory='go'\nbinaries=['gobird']\ntargets=['{}']\nassets=[{{source='README.md',path='README.md'}}]\n[products.build]\nkind='go'\nversion='0.8.1'\npackages=['.']\n",
+                rust_target.key(),
+                go_target.key()
+            ),
+        )
+        .unwrap();
         checked(Command::new("git").current_dir(&root).args(["init", "-q"]));
         let key = temp.path().join("key.json");
         let public = temp.path().join("public.json");
