@@ -1,334 +1,150 @@
 # cli-release-kit
 
-A release engine for Rust, pure Go, and CMake C command-line applications.
+`relship` is a pre-release, source-bound release engine for Rust, pure Go, and
+CMake C command-line applications. It creates a plan from a committed Git
+checkout, builds locally, checks packaged bytes, and verifies saved evidence
+without rebuilding. The repository also contains the earlier Python
+`cli-release-kit` track; the two tracks are independent.
 
-Describe binaries, resources, target profiles and behavior checks in
-`release.toml`. The `relship` command resolves a source-bound plan, builds one
-payload per product and target, and creates independently recoverable packages.
-Saved task records explain failures and let you verify results without rebuilding.
-The project is in development and has not published a relship distribution.
+> **0.1 status:** there is no published `relship` distribution. The supported
+> 0.1 path is the local schema-1 Rust archive flow on a matching native host.
+> The other schemas and execution protocols are implemented experiments with
+> narrower acceptance evidence, not part of the 0.1 support promise. See
+> [status](docs/status.md) and [compatibility](docs/compatibility.md).
 
-GitHub Actions is the main execution path. The new schema-5 / protocol-6 flow
-builds credential-free candidates and fresh rebuilds, validates final packages,
-and independently seals the rebuilt collection. It ends with downloadable
-artifacts and evidence. The same build contract runs locally with a reviewed
-environment lock and the matching native host. Existing protocols retain their
-policy-authorized GitHub draft delivery and recovery. Final publication is manual.
+## What 0.1 promises
 
-## Current capabilities and evidence
+For a committed Rust CLI checkout, on a native host matching the selected
+target, `relship` can:
 
-| Capability | Implemented behavior | Acceptance boundary |
-| --- | --- | --- |
-| Languages | Rust workspaces, single-module pure Go, and CMake C with explicit executable mappings and tracked presets | The [local macOS ARM64 CMake fixtures](docs/multilang-results.json) pass controlled build, final-package checks, and resolved dependency boundary checks; real native six-platform qualification remains pending. C++, CGO, and other C build systems need separate adapters. |
-| Targets | Protocol 6 uses native Linux, macOS, and Windows x86_64/ARM64 workers. Earlier catalog protocols retain ARMv6/ARMv7 and x86 SSE2 profiles. | [Catalog results](docs/catalog-results.json) cover their recorded controlled ARM32/x86-32 executions; those results do not qualify the new native profiles. |
-| Linux compatibility | Independent x86_64/ARM64 GNU C/Rust glibc-2.17 build pins, with final-package checks in pinned 2.17/2.31/2.39 userspaces; pure Go has no claimed minimum libc and must remain static | The [controlled-environment contract](docs/linux-compatibility-design.md) separates input pins, ABI checks, and actual runtime evidence. Older x86_64 experiments do not qualify ARM64 or an old kernel. |
-| Windows CRT | Follow project, require static CRT, or require dynamic CRT with pinned app-local Microsoft CRT DLLs and license resources | Ordinary/delay-import closure, architecture, DLL flags, hashes, and license destinations are verified from package bytes. Real Windows x86_64/ARM64 runtime acceptance remains pending. |
-| Packages | Protocol 6 validates final tar.gz/ZIP and Linux deb/rpm through independent runtime/install/remove tasks. Legacy protocols retain APK v2, pacman, and ipk. | Native installation evidence belongs to the [recorded environments](docs/linux-package-results.json). Historical results do not establish the new protocol's platform qualification. |
-| Trust and recovery | Independent data-only CI sealing, signed package/evidence inventory, payload/package/validation checkpoints; legacy scoped rebuild proofs and complete-set merge | [CI](docs/ci.md) and [worker](docs/workers.md) contracts bind source, engine, environment, and required records. Static verification does not rerun behavior or independently certify a runner. |
-| GitHub | Existing account selection, optional missing-tag creation, draft upload/recovery, and remote byte checks | [Live draft evidence](docs/github-live-results.json) is separate from local API tests. Protocol 6 ends with a sealed collection and creates no tag, draft, or release. |
-| Consumer CI | Reviewed workflows and pinned HTTPS engine bootstrap; protocol 6 separates credential-free builds from protected source-free sealing | Real six-platform generated CI remains pending and requires actual engine URLs/SHA256 pins and reviewed native SDK inputs. The [hosted Linux comparison](docs/linux-compatibility-results.json) covers its older self-package experiment. |
+- bind the plan to the source commit, tree, configuration, lockfile, declared
+  inputs, and engine identity;
+- build the selected CLI and one tar.gz or ZIP archive using the existing
+  schema-1 contract;
+- run the configured version and behavior checks against bytes extracted from
+  the archive;
+- expose `verified/` only after the complete archive, checksums, permissions,
+  and resource bytes pass; and
+- inspect and verify that saved result later without rerunning Cargo, hooks, or
+  network requests.
 
-The recorded local macOS ARM64 CMake fixture passes native build, final tar.gz/ZIP
-checks, completed resume, and offline export verification after moving the
-original source/attempt and clearing PATH. It covers the generated `bird`
-fixture, not curl or another upstream consumer. The other five native platforms,
-real Linux x86_64/ARM64 deb/rpm installation, native Windows CRT/DLL runtime
-acceptance, and generated six-platform hosted CI remain pending; see the
-[dated acceptance record](docs/multilang-results.json).
+The promise stops there. In 0.1, `relship` does not promise a hosted
+six-platform release matrix, native package installation on every distribution,
+production signing or attestation, final GitHub publication, or a published
+engine distribution. Those paths are either experimental or not implemented.
 
-CMake C is implemented and still needs real consumer/platform acceptance before
-the first official release. The new final-package validation path also needs its
-actual six-platform CI run. GitHub OIDC attestation verification, platform signing,
-and additional installers remain pending. Tests and saved evidence establish
-only the source, packages, and environments they exercised.
+## Quickstart
 
-Run `relship` in a terminal for initialization, settings, plan/build, task
-recovery, accounts, and the existing GitHub draft flow. `relship settings` opens
-settings directly. Terminal initialization preserves Rust/Go schema-3 behavior
-and adds explicit CMake schema-5 initialization. To use controlled environments
-for Rust/Go, opt in with `--schema 5`. Existing configurations and saved-record
-readers retain their documented behavior. See the
-[terminal guide](docs/interactive.md) and the
-[controlled-environment contract](docs/linux-compatibility-design.md).
-
-## Install from source
-
-Use Git and the Rust toolchain pinned in [rust-toolchain.toml](rust-toolchain.toml).
-From this checkout:
+Requirements: the pinned Rust toolchain, Git, a Cargo workspace root with a
+`Cargo.lock`, a clean tracked checkout, and a native host matching the selected
+target. Install the engine from this source tree:
 
 ```sh
-cargo install --path . --locked
+cargo install --locked --path .
 ```
 
-The Rust package and primary executable are named `relship`; the project
-remains cli-release-kit. Installation also provides `cli-release-kit-engine` as
-a compatibility command with the same subcommands. See the
-[compatibility notes](docs/engine.md#implemented-schema-1) for saved plans.
-
-Legacy execution uses the CLI project's usual compiler, SDK, and system-library
-dependencies. Protocol 6 binds reviewed compiler/SDK bytes and dependency inputs
-to the plan; native Rust/Go tools cannot fall back to an ambient PATH. Linux
-controlled execution also needs Docker on its matching native worker. Building
-the engine's TLS dependency requires a host C compiler. Cross builds
-need the target C compiler and headers; installed Rust target libraries alone do
-not provide that SDK.
-
-## Set up controlled Rust, Go, or CMake C builds
-
-Work in the consumer's Git root with tracked build inputs. Initialize one
-builder, then review targets, package formats, resources, and functional checks:
-
-```sh
-relship init --schema 5 --builder rust
-relship settings
-```
-
-For Go, use `relship init --schema 5 --builder go --app-version 1.2.3` with the
-actual application version. For a CMake project whose executable target is
-`bird_cli`, supply the application version and delivered command mapping:
-
-```sh
-relship init --schema 5 --builder cmake --app-version 1.2.3 \
-  --cmake-target bird=bird_cli
-```
-
-Add `--configure-preset NAME` for a visible tracked source preset. Initialization
-reads project files without configuring CMake or inferring executable targets.
-Existing schema-4 consumers can review `relship migrate --schema 5`; `--apply`
-saves the explicit upgrade with an original backup. Review the full contract
-before committing source-bound inputs.
-
-For local builds, use **Build environments and exact toolchains** in settings
-to import a reviewed profile or SDK. The optional `release-env.lock` records
-compiler versions, SDK identities, and downloadable tool inputs. The
-[environment guide](docs/environments.md) covers import, exact versions,
-tool and submodule preparation, and per-target local overrides.
-
-For a local archive rehearsal, select the matching native target and commit
-the reviewed lock and `release.toml` with the required source files.
-
-```sh
-relship doctor
-relship plan --output target/relship/local-plan.json
-relship rehearse --plan target/relship/local-plan.json \
-  --output target/relship/attempt-1
-relship verify --output target/relship/attempt-1
-```
-
-### Connect controlled builds to CI
-
-Prepare `release-ci.toml` with `schema = 1`, `execution-protocol = 6`, the reviewed
-engine source identity, and real HTTPS URL/SHA256 installation pins for every
-selected native host. When using a lock, set the same `environment-lock` reference
-in both configuration files and review the profiles CI will use. Linux uses
-architecture-specific controlled profiles. Native macOS/Windows profiles need
-reviewed SDK tools and roots. Rust and Go require the selected compiler and its
-standard libraries. Windows dynamic CRT delivery also needs DLL and license
-pins in the SDK profile. See the
-[CI guide](docs/ci.md#protocol-6-controlled-environments-and-sealing) for exact
-runner labels, SDK inspection, bootstrap fields, and protection requirements.
-
-```sh
-relship build-info --json
-relship ci generate
-relship ci check
-```
-
-Review the generated diff and commit the configuration, generated files, and
-source inputs through your normal process. The manual workflow binds the exact
-trusted branch/source/workflow SHA, builds and validates each native profile,
-then independently verifies and seals fresh rebuilt packages on a separate
-protected runner. It uploads the sealed package/evidence collection without a
-tag or release. `relship ci verify-seal --output PATH --public-key KEY` verifies
-that collection without a source checkout, SDK, build tree, or network.
-Real native six-platform execution and platform qualification remain pending.
-
-## Set up legacy GitHub draft delivery
-
-After installing relship, work in the consumer's Git root with its usual
-compiler, SDK and tracked build inputs available. For a Rust project:
-
-```sh
-relship init --schema 4 --builder rust
-relship settings
-relship doctor
-relship build-info --json
-```
-
-For Go, initialize with `relship init --schema 4 --builder go --app-version 1.2.3`
-and supply the application's actual version. Inspect target and format support
-with `relship targets --builder rust --json` or `relship targets --builder go --json`.
-Add functional checks for the behavior that matters to the application.
-
-Prepare `release-ci.toml` and the public trust policy using the
-[CI installation and runner profile](docs/ci.md#prepare-an-installation-profile).
-A catalog consumer sets `execution-protocol = 5`. Supply reviewed HTTPS engine
-URLs and a SHA256 for every runner platform; relship does not publish those
-binaries for you. Configure the repository's protected rebuild/delivery
-environments and their separate secrets. Account identity and repository owner
-are independent, including for organization repositories.
-
-```sh
-relship ci generate
-relship ci check
-```
-
-Review and commit the configuration, public policy, generated `.github` files
-and declared source inputs through your normal process. The PR workflow checks
-unprivileged candidates. The release workflow runs manually from the configured
-trusted branch, performs fresh protected rebuilds and ends with a verified draft.
-Review that draft in GitHub before publishing it manually. Follow the
-[recovery instructions](docs/ci.md#save-and-explicitly-restore-legacy-delivery-state)
-when an upload is interrupted.
-
-## Local archive quickstart
-
-This Rust-only example preserves the simplest existing contract. For selectable
-formats and catalog runtime profiles, use the [delivery](docs/delivery.md) and
-[catalog](docs/catalog.md) guides.
-
-Run the following commands in the Rust CLI project you want to package. Use its
-Git root, which must also be the Cargo workspace root. The project needs a valid
-`Cargo.lock`; create one with `cargo generate-lockfile` if it does not have one.
+In the CLI project you want to package:
 
 ```sh
 relship init
 ```
 
-`init` discovers workspace binaries and creates `release.toml` without overwriting
-an existing file. It selects the current host target. Review the generated file
-and declare the resources and behavior checks your release needs.
-
-For example, a single binary on a Linux ARM64 worker can use:
-
-```toml
-schema = 1
-targets = ["aarch64-unknown-linux-gnu"]
-
-[[products]]
-package = "my-cli"
-binaries = ["my-cli"]
-assets = [
-  { source = "README.md", path = "README.md" },
-  { source = "LICENSE", path = "LICENSE" },
-]
-```
-
-Keep the host target generated by `init` when running on a different platform.
-By default, each binary must support `--version` and print its package version.
-Add product checks for the behavior that matters to your CLI. Features, generated
-resources and helpers without a version interface are covered in the
-[configuration reference](docs/engine.md#implemented-schema-1).
-
-Commit `release.toml`, `Cargo.lock` and all declared resource and hook files.
-Planning requires a clean checkout. Ensure `target/` is ignored by Git before
-using it for output.
+Review the generated `release.toml` and declare the resources and behavior
+checks the CLI needs. Keep the target selected by `init` unless you are prepared
+to build and run on a matching native host. Commit the configuration and every
+declared input, and make sure output below `target/` is ignored.
 
 ```sh
-git add release.toml Cargo.lock
-git commit -m "chore(release): add release configuration"
-
 relship doctor
 relship plan --output target/release-kit/plan.json
 relship rehearse \
   --plan target/release-kit/plan.json \
   --output target/release-kit/attempt-1
 relship verify --output target/release-kit/attempt-1
-relship status --output target/release-kit/attempt-1
 ```
 
-Choose a new plan filename and attempt directory for each run.
+Use `relship status --output target/release-kit/attempt-1` to inspect the saved
+attempt state. A passing attempt contains `verified/` with the archive and
+`SHA256SUMS`, plus the plan, receipt, logs, and work directory. `--skip-runtime` produces
+`build-only/`; `verify` deliberately rejects that result. Use a fresh attempt
+directory for each run. The exact schema-1 fields and source-input rules are in
+the [engine contract](docs/engine.md#implemented-schema-1).
 
-## Results
+## When to use it
 
-A successful schema-1 quickstart attempt contains:
+Use `relship` when you need a local, inspectable release rehearsal or a
+source-bound archive check and can commit every build input. It is useful for
+finding release-layout and behavior failures before they reach a slower CI
+runner.
 
-```text
-attempt-1/
-  verified/       # Release archives and SHA256SUMS
-  plan.json
-  receipt.json
-  logs/           # Commands, exit status, timings, stdout and stderr
-  work/           # Build and runtime-check directories
-```
+Do not use the 0.1 supported path as the only gate for a public release, for a
+platform matrix you have not exercised, for a Go or CMake project that has not
+accepted the experimental contract, or when the release requires a hermetic
+sandbox, authenticated provenance, platform signing, package-repository
+publication, or unattended final publication. Those requirements need explicit
+additional evidence and review.
 
-The engine writes tar.gz or ZIP archives and validates the exact file set,
-resource bytes, permissions and checksums. It runs version checks and your
-product checks against binaries extracted from the archives. Only a passing
-attempt exposes `verified/`; failures retain a receipt and logs.
+## Support layers
 
-The schema-1 quickstart needs a worker matching the selected target for runtime
-verification. Schema 4 additionally supports the explicit
-[controlled runtime profiles](docs/catalog.md#select-native-or-controlled-runtime-execution).
-Use `--skip-runtime` to produce `build-only/` when you only want to build; `verify`
-rejects those results. Offline verification needs the same clean source checkout
-and Git, and does not call Cargo or rerun hooks.
+| Layer | What it contains | How to treat it |
+| --- | --- | --- |
+| Stable 0.1 path | Schema-1 local Rust archive flow: `init`, `doctor`, `plan`, `rehearse`, `status`, `verify`, exact archive checks, native-host runtime checks | The documented path is the release commitment for this pre-release. It has local fixture and real-consumer evidence, not a hosted platform qualification. |
+| Experimental | Schema 2 Rust/pure-Go archives; schemas 3–5; protocols 3–6; CMake C; native package formats; workers, rebuilds, merges, signing; terminal menus; CI generation; GitHub drafts | Implemented paths remain available for review and adoption work, but may change and require their own source, host, SDK, trust, and acceptance checks. |
+| Not available | Production attestation or platform signing, final publication, real six-platform qualification, arbitrary languages or build systems, C++, CGO, non-CMake C, hermetic execution, and a published engine distribution | Do not infer these capabilities from a command name, a generated workflow, or a local passing record. |
 
-## Examples and documentation
+The [status record](docs/status.md) lists the evidence behind each layer. The
+[schema and protocol compatibility guide](docs/compatibility.md) explains the
+different version numbers and saved-record rules. The [roadmap](docs/roadmap.md)
+lists the gates that must be met before any experimental path is promoted.
 
-- [Local and CI build profiles, toolchain selection, and pinned submodules](docs/environments.md)
-- [Controlled Rust, Go and CMake C environments, CRT delivery, and acceptance boundaries](docs/linux-compatibility-design.md)
-- [Baseline experiment plan and retained evidence for Rust, Go and C](docs/linux-baseline-experiments.md)
-- [GitHub Actions setup, pinned installation and explicit recovery](docs/ci.md)
-- [Rust and Go configuration, hooks and task status](docs/multilang.md)
-- [Canonical target IDs, compiler profiles and runtime evidence](docs/catalog.md)
-- [Selectable formats, one-build packaging and package recovery](docs/delivery.md)
-- [Worker assignments, recovery, candidates and trusted collections](docs/workers.md)
-- [GitHub draft uploads, tag creation and recovery](docs/github.md)
-- [Rust schema 1 configuration and input requirements](docs/engine.md)
-- [git-cliff and xh integration examples](examples/consumers/README.md)
-- [Architecture](docs/adr/0003-independent-release-engine.md)
-- [Earlier Python CLI and native package integrations](docs/legacy-python.md)
+## Choose a guide
+
+| If you need | Start here |
+| --- | --- |
+| Schema-1 Rust local archives | [Engine contract](docs/engine.md) |
+| Schema-2 Rust/Go local and worker paths | [Rust and Go guide](docs/multilang.md) |
+| Linux deb/rpm/APK/pacman/ipk packages | [Delivery formats](docs/delivery.md) |
+| Catalog targets and controlled runtime profiles | [Catalog](docs/catalog.md) |
+| CMake C and controlled build environments | [Controlled environments](docs/linux-compatibility-design.md) |
+| Reviewed consumer CI | [CI guide](docs/ci.md) |
+| Workers, recovery, and trusted rebuild collections | [Worker contract](docs/workers.md) |
+| GitHub draft upload and recovery | [GitHub draft guide](docs/github.md) |
+| Terminal menus and settings | [Interactive guide](docs/interactive.md) |
+| Earlier Python implementation | [Legacy Python guide](docs/legacy-python.md) |
+| Examples and architecture decisions | [Examples](examples/consumers/README.md), [ADR 0003](docs/adr/0003-independent-release-engine.md) |
 
 ## Development
 
-The standard test suite needs Rust and Go on PATH. The local CMake integration
-uses `RELSHIP_TEST_CMAKE` or an installed `cmake`, with its C compiler/build tool;
-it skips when CMake is absent. Controlled SDK integration and native platform
-acceptance need their explicit reviewed inputs and corresponding runners.
+The engine checks use the pinned Rust toolchain. The test suite also uses Go,
+and the CMake integration runs only when its explicit test setup is available.
 
 ```sh
 cargo fmt --all -- --check
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
+python3 scripts/check_repository.py --require-tracked
+pre-commit run --all-files
 ```
 
-The [repository checks](.github/workflows/ci.yml) also cover the preserved Python
-implementation. Its dependencies and commands are in the
-[legacy guide](docs/legacy-python.md#ci-development-and-integrations).
+The repository also preserves the Python implementation. Its dependencies and
+checks are documented in the [legacy guide](docs/legacy-python.md). See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the two-track boundary and packaging
+rules. A local test or package listing is not a hosted CI result, a registry
+publication, or a production release.
 
-## Special thanks
+## Credits
 
-The Rust engine uses clap, serde, serde_json, toml, sha2, tar, flate2, zip, libc,
-wait-timeout, anyhow, ed25519-dalek, getrandom, ureq, percent-encoding and log.
-The terminal menus use dialoguer and console; settings edits use toml_edit.
-Native package readers use ar, cpio, rpm and zstd, with semver for native version
-validation and md-5/sha1 for package-format integrity fields. nFPM 2.49.0 is the
-external native-package writer.
-Tests also use tempfile. Thanks to their maintainers;
-exact dependency versions are recorded in [Cargo.lock](Cargo.lock).
-
-Thanks to [cargo-dist](https://github.com/axodotdev/cargo-dist),
-[nFPM](https://github.com/goreleaser/nfpm),
-[libarchive](https://github.com/libarchive/libarchive),
-[libarchive-c](https://github.com/Changaco/python-libarchive-c) and
-[PyYAML](https://github.com/yaml/pyyaml) for the tools used by the Python prototype.
-Their versions, roles and licenses are listed in the
-[legacy integrations](docs/legacy-python.md#upstream-integrations).
-
-Thanks also to the maintainers of [git-cliff](https://github.com/orhun/git-cliff),
-[xh](https://github.com/ducaale/xh), [diskus](https://github.com/sharkdp/diskus),
-[hexyl](https://github.com/sharkdp/hexyl) and
-[hyperfine](https://github.com/sharkdp/hyperfine) and
-[GoAWK](https://github.com/benhoyt/goawk), whose projects have been used to
-test consumer compatibility. This repository contains integration overlays;
-upstream source and licenses remain with those projects.
+The Rust engine uses clap, serde, serde_json, toml, sha2, tar, flate2, zip,
+libc, wait-timeout, anyhow, ed25519-dalek, getrandom, ureq,
+percent-encoding, log, dialoguer, console, toml_edit, ar, cpio, rpm, zstd,
+semver, md-5, and sha1. Native packages use nFPM 2.49.0. Exact versions are in
+[Cargo.lock](Cargo.lock). Thanks to the maintainers of these projects and to the
+projects used for consumer compatibility testing; historical Python integration
+details remain in the [legacy guide](docs/legacy-python.md#upstream-integrations).
 
 ## License
 
 Original cli-release-kit code is licensed under [MIT](LICENSE). Third-party code,
-libraries and tools retain their own licenses.
-
-When copying or adapting upstream code, record its source, revision and changes.
-Preserve the copyright, license and NOTICE material required by the upstream
-terms, including in distributions. Attribution here does not replace those terms.
+libraries, and tools retain their own licenses. When copying or adapting
+upstream code, record its source, revision, and changes and preserve the
+required copyright, license, and NOTICE material.

@@ -2,36 +2,39 @@
 
 ## Repository tracks
 
-This repository currently contains two independently versioned deliverables:
+The repository contains two independently versioned deliverables:
 
-- **`relship`** is the Rust release engine. Its source is defined by `Cargo.toml`,
-  `Cargo.lock`, `build.rs`, and `src/`. `relship` is the canonical command;
-  `cli-release-kit-engine` is a compatibility binary name.
-- **`cli-release-kit`** is the legacy Python CLI. It is built from
-  `pyproject.toml` and `release_kit/` and keeps its own command and release
-  version, `0.1.0.dev0`.
+- **`relship`** is the Rust release engine. Its source is defined by
+  `Cargo.toml`, `Cargo.lock`, `build.rs`, `src/`, the Rust tests, and its
+  fixtures. `relship` is the canonical command; `cli-release-kit-engine` is a
+  compatibility binary name.
+- **`cli-release-kit`** is the legacy Python CLI, built from `pyproject.toml` and
+  `release_kit/`. It has its own command and release version, `0.1.0.dev0`.
 
-The tracks share a repository, not an artifact. Do not mix the Python wheel or
-its generated files into the Cargo package. Keeping this boundary lets the
-engine evolve without silently replacing the legacy command.
+The tracks share a repository, not an artifact. Keep Python wheel inputs and
+generated files out of the Cargo package, and do not treat the Python version as
+the `relship` version. The product support boundary is explained in
+[the status page](docs/status.md) and [compatibility policy](docs/compatibility.md).
 
-## Fresh checkouts
+## Before changing code
 
-Git is the source of truth. Generated directories such as `build/`, `dist/`,
-`target/`, egg metadata, and `__pycache__/` are never inputs. Before handing off
-or publishing, confirm that every required engine input is tracked:
+Read the guide for the contract you are changing:
 
-```sh
-python3 scripts/check_repository.py --require-tracked
-```
+- schema-1 engine: [docs/engine.md](docs/engine.md)
+- Rust/Go and worker paths: [docs/multilang.md](docs/multilang.md)
+- delivery formats: [docs/delivery.md](docs/delivery.md)
+- catalog and controlled environments: [docs/catalog.md](docs/catalog.md) and
+  [docs/linux-compatibility-design.md](docs/linux-compatibility-design.md)
+- CI and GitHub delivery: [docs/ci.md](docs/ci.md) and [docs/github.md](docs/github.md)
 
-During a migration, omit `--require-tracked` to validate metadata and package
-contents while the existing untracked engine tree is still being reviewed.
+Planning is intentionally source-bound. Tests and examples must commit every
+declared input, must not depend on ignored files outside `target/`, and must not
+turn a local passing record into a hosted or production qualification.
 
-## Local checks
+## Checks
 
-Use the pinned Rust toolchain in `rust-toolchain.toml` and Python 3.12 or newer.
-These focused checks are safe for metadata changes:
+Use the pinned Rust toolchain and Python 3.12 or newer. These focused checks are
+safe for metadata and documentation changes:
 
 ```sh
 cargo metadata --locked --no-deps --format-version 1
@@ -41,10 +44,18 @@ pre-commit run repository-metadata --all-files
 pre-commit run check-toml --files Cargo.toml pyproject.toml
 ```
 
-Run the Rust and Python test suites from the relevant track when changing their
-code. Use `cargo test --locked` for the engine and
-`python3 -m unittest discover -s tests -v` for the legacy Python CLI. A
-successful local package listing is not a published package or hosted CI run.
+Run the Rust suite with `cargo test --locked` and the legacy Python suite with
+`python3 -m unittest discover -s tests -v` when changing those tracks. For a
+fresh-checkout check, commit or otherwise provide the intended inputs and run:
+
+```sh
+python3 scripts/check_repository.py --require-tracked
+```
+
+Run `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings`,
+and the relevant acceptance test for the path you touched. Mark or report
+unverified platform, SDK, package-manager, hosted-CI, signing, and publication
+work explicitly.
 
 ## Packaging
 
@@ -55,11 +66,12 @@ cargo package --list --allow-dirty
 cargo package --allow-dirty
 ```
 
-The listing must contain the engine, its fixtures and documentation, and must
-not contain `release_kit/`, `pyproject.toml`, egg metadata, Python bytecode, or
-`build/` and `dist/` output. The Python wheel remains the legacy track's output
-and is built from `pyproject.toml` separately.
+The listing must contain the engine and its intended fixtures and documentation,
+and must not contain `release_kit/`, `pyproject.toml`, egg metadata, Python
+bytecode, or `build/` and `dist/` output. Build the Python wheel from
+`pyproject.toml` separately when changing the legacy track.
 
-Do not commit, tag, publish, or deploy generated packages without explicit
-authorization. The repository currently has no configured Git remote, so remote
-crate or wheel availability is not implied by these local checks.
+A successful `cargo package`, Python wheel build, or pre-commit run does not
+replace hosted CI, a fresh consumer checkout, native runtime acceptance, or an
+explicit release decision. Report the exact source state and what was actually
+executed.
