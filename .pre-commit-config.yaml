@@ -1,0 +1,53 @@
+minimum_pre_commit_version: '4.6.0'
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: 91ab4bf57e58b32adf1a122681f6ebe164d081c8 # v4.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [--strict]
+  - repo: local
+    hooks:
+      - id: legacy-python-tests
+        name: Legacy Python CLI tests
+        entry: python -m unittest discover -s tests -v
+        language: python
+        additional_dependencies: [libarchive-c==5.3, PyYAML==6.0.3]
+        pass_filenames: false
+        always_run: true
+      - id: repository-metadata
+        name: Repository metadata and package boundary
+        entry: python scripts/check_repository.py
+        language: python
+        pass_filenames: false
+        files: '^(Cargo\.toml|pyproject\.toml|rust-toolchain\.toml|\.gitignore|\.gitattributes|CONTRIBUTING\.md|scripts/check_repository\.py)$'
+      - id: fixture-fmt
+        name: Fixture Rust formatting
+        entry: cargo fmt --manifest-path fixtures/sparrow/Cargo.toml -- --check
+        language: system
+        pass_filenames: false
+        files: '\.rs$'
+      - id: engine-fmt
+        name: Engine Rust formatting
+        entry: cargo fmt --all -- --check
+        language: system
+        pass_filenames: false
+        files: '(^src/|^tests/.*\.rs$|^build\.rs$|^Cargo\.(toml|lock)$)'
+      - id: engine-tests
+        name: Independent Rust engine acceptance
+        entry: cargo test --locked
+        language: system
+        pass_filenames: false
+        files: '(^src/|^tests/.*\.rs$|^build\.rs$|^Cargo\.(toml|lock)$)'

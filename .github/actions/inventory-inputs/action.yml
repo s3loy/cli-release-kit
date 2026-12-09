@@ -1,0 +1,17 @@
+name: Download isolated target inventories
+description: Download this run's scratch inventories outside the native public artifact namespace
+inputs:
+  product:
+    description: Consumer product identifier used by the matching upload step
+    required: true
+  destination:
+    description: Private input directory, separate from native dist and exported outputs
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        pattern: kit-inventory-${{ inputs.product }}-${{ github.run_attempt }}-*
+        path: ${{ inputs.destination }}
+        merge-multiple: true
