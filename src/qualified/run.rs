@@ -1572,7 +1572,8 @@ fn extract_archive(spec: &delivery::model::PackageSpec, path: &Path, dest: &Path
             let mut zip = zip::ZipArchive::new(fs::File::open(path)?)?;
             for i in 0..zip.len() {
                 let mut entry = zip.by_index(i)?;
-                let target = crate::config::safe_join(dest, entry.name())?;
+                let name = entry.name().context("non-UTF8 package path")?;
+                let target = crate::config::safe_join(dest, name.as_ref())?;
                 if let Some(p) = target.parent() {
                     fs::create_dir_all(p)?;
                 }

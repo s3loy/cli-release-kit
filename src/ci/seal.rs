@@ -442,7 +442,8 @@ pub fn extract(bytes: &[u8], output: &Path) -> Result<()> {
     // Validate every entry before writing the first file.
     for index in 0..zip.len() {
         let entry = zip.by_index(index)?;
-        let name = entry.name().strip_suffix('/').unwrap_or(entry.name());
+        let name = entry.name().context("invalid artifact ZIP member name")?;
+        let name = name.as_ref().strip_suffix('/').unwrap_or(name.as_ref());
         ensure!(
             data_path(name)
                 && names.insert(name.to_ascii_lowercase())
@@ -466,7 +467,8 @@ pub fn extract(bytes: &[u8], output: &Path) -> Result<()> {
     let result = (|| -> Result<()> {
         for index in 0..zip.len() {
             let mut entry = zip.by_index(index)?;
-            let name = entry.name().strip_suffix('/').unwrap_or(entry.name());
+            let name = entry.name().context("invalid artifact ZIP member name")?;
+            let name = name.as_ref().strip_suffix('/').unwrap_or(name.as_ref());
             let path = crate::config::safe_join(output, name)?;
             if entry.is_dir() {
                 fs::create_dir_all(path)?;

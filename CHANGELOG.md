@@ -24,4 +24,9 @@ and artifacts exist.
 - Cargo package metadata now identifies the canonical GitHub repository and
   project homepage.
 
+### Security
+
+- Updated `zip` to 9.0.5 to address the open Dependabot advisories for unsafe
+  extraction, parser differentials, and decompression denial of service.
+
 [Unreleased]: https://github.com/s3loy/cli-release-kit/commits/main
