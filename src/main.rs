@@ -8,7 +8,36 @@ use std::{
     fs::{self, OpenOptions},
     io::{IsTerminal, Write},
     path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, Ordering},
 };
+
+static FORCE_HUMAN: AtomicBool = AtomicBool::new(false);
+
+const TOP_LEVEL_HELP: &str = "\
+Quick start (first release):
+  1. relship init
+     Review release.toml, then commit it with the required source inputs.
+  2. relship doctor
+     Confirm the committed tree is ready to plan.
+  3. relship plan --output target/release-kit/plan.json
+  4. relship rehearse --plan target/release-kit/plan.json --output target/release-kit/attempt-1
+  5. relship verify --output target/release-kit/attempt-1
+
+Command groups:
+  Core workflow:   init, doctor, plan, rehearse, verify
+  Inspect:         status, build-info, targets
+  Configure:       menu, settings, environment, migrate, runtime
+  Delivery:        ci, github
+  Advanced:        assign, worker, resume, export, import, keygen, rebuild, merge
+
+Run `relship help <command>` for command-specific arguments and examples.";
+
+const TOP_LEVEL_TEMPLATE: &str = "\
+{before-help}{about-with-newline}
+{usage-heading} {usage}
+
+Options:
+{options}{after-help}";
 
 mod interactive {
     include!("interactive.rs");
@@ -84,11 +113,16 @@ enum RuntimeCommand {
 #[command(
     name = env!("CARGO_BIN_NAME"),
     version,
-    about = "Release planning and artifact verification for Rust, Go and CMake C CLIs"
+    about = "Release planning and artifact verification for Rust, Go and CMake C CLIs",
+    after_help = TOP_LEVEL_HELP,
+    help_template = TOP_LEVEL_TEMPLATE
 )]
 struct Cli {
     #[arg(long, global = true, default_value = ".")]
     project: PathBuf,
+    /// Prefer human-readable summaries where a command supports them.
+    #[arg(long, global = true)]
+    human: bool,
     #[command(subcommand)]
     command: Option<Command>,
 }
@@ -556,6 +590,7 @@ enum GithubAuthCommand {
 
 fn run() -> Result<()> {
     let cli = Cli::parse();
+    FORCE_HUMAN.store(cli.human, Ordering::Relaxed);
     match cli.command {
         None => {
             if interactive_terminal() {
@@ -763,25 +798,19 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                     tools.insert(key, process::capture_spec(&cwd, &spec.argv, &spec.env, 60)?);
                 }
                 let planning = doctor_planning_check(&root, config.schema.into())?;
-                let ready = planning["status"].as_str() == Some("ok");
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&serde_json::json!({
+                let next_step = doctor_next_step(&planning);
+                let report = serde_json::json!({
                         "schema": 2, "execution_protocols": [2, 3],
                         "implementation": IMPLEMENTATION, "targets": config.targets,
                         "toolchain": tools, "publication_ready": false,
-                        "ready_to_plan": ready,
+                        "ready_to_plan": planning["status"].as_str() == Some("ok"),
                         "checks": {"planning": planning},
-                        "next_step": if ready {
-                            "run `relship plan --output target/release-kit/plan.json`"
-                        } else {
-                            "resolve the blocked planning check, then rerun `relship doctor`"
-                        },
+                        "next_step": next_step,
                         "available": ["source-bound-plan", "rust-build", "go-build", "task-status", "tar.gz", "zip", "offline-verify"],
                         "protocol_3_available": ["worker-assignments", "worker-transfer", "unit-resume", "candidate-import", "trusted-rebuild", "ed25519-signing", "policy-merge", "github-draft"],
                         "unavailable": ["native-packages", "release-publish", "github-oidc", "go-workspaces", "cgo"]
-                    }))?
-                );
+                });
+                print_doctor_report(&report)?;
                 return Ok(());
             }
             let config = config::load(&root)?;
@@ -810,27 +839,21 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                 "project must be Cargo workspace root"
             );
             let planning = doctor_planning_check(&root, config.schema.into())?;
-            let ready = planning["status"].as_str() == Some("ok");
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&serde_json::json!({
+            let next_step = doctor_next_step(&planning);
+            let report = serde_json::json!({
                     "implementation": IMPLEMENTATION,
                     "schema": config.schema,
                     "host": plan::host(&root)?,
                     "targets": config.targets,
                     "cargo": cargo.trim(),
                     "publication_ready": false,
-                    "ready_to_plan": ready,
+                    "ready_to_plan": planning["status"].as_str() == Some("ok"),
                     "checks": {"planning": planning},
-                    "next_step": if ready {
-                        "run `relship plan --output target/release-kit/plan.json`"
-                    } else {
-                        "resolve the blocked planning check, then rerun `relship doctor`"
-                    },
+                    "next_step": next_step,
                     "available": ["local-plan", "cargo-build", "tar.gz", "zip", "sha256", "offline-verify"],
                     "unavailable": ["native-packages", "worker-transfer", "resume", "publication", "signing"]
-                }))?
-            );
+            });
+            print_doctor_report(&report)?;
         }
         Command::Plan {
             output, protocol, ..
@@ -869,6 +892,10 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                 out.write_all(&bytes)?;
                 out.write_all(b"\n")?;
                 eprintln!("engine: plan {} saved to {}", plan_id, path.display());
+                eprintln!(
+                    "next: relship rehearse --plan {} --output target/release-kit/attempt-1",
+                    path.display()
+                );
             } else {
                 println!("{}", String::from_utf8(bytes)?);
             }
@@ -887,6 +914,14 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
             } else {
                 let receipt = execute::run(&root, &plan::load(&path)?, &output, skip_runtime)?;
                 println!("{}", serde_json::to_string_pretty(&receipt)?);
+            }
+            if skip_runtime {
+                eprintln!(
+                    "next: rerun without --skip-runtime before `relship verify --output {}`",
+                    output.display()
+                );
+            } else {
+                eprintln!("next: relship verify --output {}", output.display());
             }
         }
         Command::Status { output, json } => {
@@ -1707,6 +1742,90 @@ fn write_new_json<T: serde::Serialize>(
     Ok(())
 }
 
+fn print_doctor_report(report: &serde_json::Value) -> Result<()> {
+    if FORCE_HUMAN.load(Ordering::Relaxed) || std::io::stdout().is_terminal() {
+        let schema = report["schema"].as_u64().unwrap_or_default();
+        let targets = report["targets"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(serde_json::Value::as_str)
+            .collect::<Vec<_>>()
+            .join(", ");
+        let planning = &report["checks"]["planning"];
+        println!("relship doctor");
+        println!("schema: {schema}");
+        println!("targets: {targets}");
+        println!(
+            "planning: {}",
+            planning["status"].as_str().unwrap_or("not checked")
+        );
+        if let Some(detail) = planning["detail"].as_str() {
+            println!("reason: {}", detail.trim());
+        }
+        println!(
+            "publication ready: {}",
+            report["publication_ready"].as_bool().unwrap_or(false)
+        );
+        if let Some(next) = report["next_step"].as_str() {
+            println!("next: {next}");
+        }
+    } else {
+        println!("{}", serde_json::to_string_pretty(report)?);
+    }
+    Ok(())
+}
+
+fn doctor_next_step(planning: &serde_json::Value) -> String {
+    if planning["status"].as_str() == Some("ok") {
+        return "run `relship plan --output target/release-kit/plan.json`".into();
+    }
+    let detail = planning["detail"].as_str().unwrap_or_default();
+    if let Some(path) = detail.strip_prefix("required tracked input: ") {
+        return format!(
+            "track and commit `{}`, then rerun `relship doctor`",
+            path.trim()
+        );
+    }
+    if detail.contains("requires a clean committed source tree") {
+        return "commit or clean the listed source changes, then rerun `relship doctor`".into();
+    }
+    if let Some(path) =
+        detail.strip_prefix("ignored input outside target/ is not covered by source identity: ")
+    {
+        return format!(
+            "move `{}` below `target/` or remove it, then rerun `relship doctor`",
+            path.trim()
+        );
+    }
+    "resolve the planning blocker shown above, then rerun `relship doctor`".into()
+}
+
+fn recovery_hint(error: &anyhow::Error) -> Option<String> {
+    let message = format!("{error:#}");
+    if let Some(input) = message
+        .split("required tracked input: ")
+        .nth(1)
+        .and_then(|value| value.lines().next())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        return Some(format!(
+            "add and commit required input `{input}`, then rerun the command"
+        ));
+    }
+    if message.contains("release planning requires a clean committed source tree") {
+        return Some("commit or clean the listed source changes, then rerun the command".into());
+    }
+    if message.contains("release.toml already exists") {
+        return Some("review the existing release.toml, then run `relship doctor`".into());
+    }
+    if message.contains("release.toml not found") {
+        return None;
+    }
+    None
+}
+
 fn doctor_planning_check(root: &Path, schema: u64) -> Result<serde_json::Value> {
     let result = match schema {
         1 => plan::create(root).map(|_| ()),
@@ -1758,6 +1877,9 @@ fn json_schema(path: &std::path::Path) -> Result<u64> {
 fn main() {
     if let Err(error) = run() {
         eprintln!("engine: {error:#}");
+        if let Some(hint) = recovery_hint(&error) {
+            eprintln!("next: {hint}");
+        }
         let interrupted = error.chain().any(|cause| {
             cause
                 .downcast_ref::<std::io::Error>()

@@ -124,6 +124,24 @@ fn doctor_report(output: &Output) -> Value {
 }
 
 #[test]
+fn top_level_help_shows_the_shortest_path_and_stable_groups() {
+    for args in [&["--help"][..], &[][..]] {
+        let output = Command::new(env!("CARGO_BIN_EXE_relship"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_success("top-level help", &output);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(stdout.contains("Quick start (first release):"), "{stdout}");
+        assert!(stdout.contains("1. relship init"), "{stdout}");
+        assert!(stdout.contains("5. relship verify"), "{stdout}");
+        assert!(stdout.contains("Command groups:"), "{stdout}");
+        assert!(stdout.contains("Core workflow:"), "{stdout}");
+        assert!(stdout.contains("Advanced:"), "{stdout}");
+    }
+}
+
+#[test]
 fn missing_config_points_to_init_without_internal_capture_noise() {
     let fixture = Fixture::rust();
     for args in [&["doctor"][..], &["plan"][..]] {
@@ -152,6 +170,18 @@ fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
         "{stdout}"
     );
     assert!(!stderr(&init).contains("kit: capture"));
+
+    let human = fixture.cli(&["--human", "doctor"]);
+    assert_success("human doctor", &human);
+    let human_stdout = String::from_utf8_lossy(&human.stdout);
+    assert!(human_stdout.contains("relship doctor"), "{human_stdout}");
+    assert!(human_stdout.contains("planning: blocked"), "{human_stdout}");
+    assert!(human_stdout.contains("reason:"), "{human_stdout}");
+    assert!(human_stdout.contains("next:"), "{human_stdout}");
+    assert!(
+        !human_stdout.trim_start().starts_with('{'),
+        "{human_stdout}"
+    );
 
     let blocked = doctor_report(&fixture.cli(&["doctor"]));
     assert_eq!(blocked["ready_to_plan"], false);
@@ -183,7 +213,45 @@ fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
     let plan = fixture.cli(&["plan", "--output", "target/release-kit/plan.json"]);
     assert_success("plan", &plan);
     assert!(!stderr(&plan).contains("kit: capture"));
+    assert!(
+        stderr(&plan).contains("next: relship rehearse --plan"),
+        "{}",
+        stderr(&plan)
+    );
     assert!(fixture.root.join("target/release-kit/plan.json").is_file());
+}
+
+#[test]
+fn missing_required_input_reports_a_recovery_action() {
+    let fixture = Fixture::rust();
+    let init = fixture.cli(&["init"]);
+    assert_success("init", &init);
+    fs::remove_file(fixture.root.join("Cargo.lock")).unwrap();
+    fixture.commit("add contract without lock");
+
+    let doctor = fixture.cli(&["--human", "doctor"]);
+    assert_success("doctor", &doctor);
+    let stdout = String::from_utf8_lossy(&doctor.stdout);
+    assert!(
+        stdout.contains("required tracked input: Cargo.lock"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("next: track and commit `Cargo.lock`"),
+        "{stdout}"
+    );
+
+    let plan = fixture.cli(&["plan"]);
+    assert!(!plan.status.success());
+    let error = stderr(&plan);
+    assert!(
+        error.contains("required tracked input: Cargo.lock"),
+        "{error}"
+    );
+    assert!(
+        error.contains("next: add and commit required input `Cargo.lock`"),
+        "{error}"
+    );
 }
 
 #[test]
