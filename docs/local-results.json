@@ -1,0 +1,111 @@
+{
+  "fixture": "sparrow",
+  "version": "0.4.2",
+  "targets": [
+    "x86_64-unknown-linux-gnu"
+  ],
+  "fixture_file_sha256": {
+    "nfpm.yaml": "babc344f31bfbe692a99c3f533b7579fa33c38454e6d4e58395c5ad66c8fc5cd",
+    "Cargo.toml": "57c35f3b867d58947f475763b5ed061b3332f7dbcee41df69af3018e38933339",
+    "dist-workspace.toml": "14910c9206168b2c552a471dde8ce7a27d94ee3b95656bf36de45d56b4a1d153",
+    "Cargo.lock": "f06a87e50b3d9508eb768459dc8f79c7ec71d75b6e5223b51d5a7356d51884e4",
+    "src/main.rs": "1160187f75ff65277a23c3c58be563c042a98658270bff138b0acf579d758395"
+  },
+  "native_artifacts": [
+    "sha256.sum",
+    "sparrow-x86_64-unknown-linux-gnu.tar.gz",
+    "sparrow-x86_64-unknown-linux-gnu.tar.gz.sha256"
+  ],
+  "package_sha256": {
+    "first/deb/sparrow_0.4.2-1_amd64.deb": "176dbea6552cafa03b96a1f1724518483e9a2cf3a39a7a640c07e03da292380d",
+    "first/rpm/sparrow-0.4.2-1.x86_64.rpm": "94eea2f048b3752c8249fd355b6d1e51cf94732b79ec3716b9369a56c29562b7",
+    "first/archlinux/sparrow-0.4.2-1-x86_64.pkg.tar.zst": "168eab15716d48a4bc91b528e9bf70e64a9a8b672ab5ec298ff27a384052e64c",
+    "repeat/deb/sparrow_0.4.2-1_amd64.deb": "176dbea6552cafa03b96a1f1724518483e9a2cf3a39a7a640c07e03da292380d",
+    "repeat/rpm/sparrow-0.4.2-1.x86_64.rpm": "94eea2f048b3752c8249fd355b6d1e51cf94732b79ec3716b9369a56c29562b7",
+    "repeat/archlinux/sparrow-0.4.2-1-x86_64.pkg.tar.zst": "168eab15716d48a4bc91b528e9bf70e64a9a8b672ab5ec298ff27a384052e64c"
+  },
+  "fixed_input_packages_repeat": true,
+  "runtime": [
+    {
+      "format": "deb",
+      "image": "ubuntu@sha256:a2d43bffc46670d7108bb3c0468c67c5557c4c92e83e1e34cbff1322ad1b94dc",
+      "platform": "linux/amd64",
+      "execution": "emulated",
+      "package": "sparrow_0.4.2-1_amd64.deb",
+      "package_sha256": "176dbea6552cafa03b96a1f1724518483e9a2cf3a39a7a640c07e03da292380d",
+      "checks": [
+        "install",
+        "version",
+        "json",
+        "invalid argument exit 2",
+        "uninstall"
+      ],
+      "passed": true,
+      "log_sha256": "099943c05b7bf01410e5565801ccd16bb103410f774ec7c29e1723344028770c"
+    },
+    {
+      "format": "rpm",
+      "image": "fedora@sha256:be9d65e2344d805cc11114319c685ecaa96b6d9b4350a0a6460cdb931babbd19",
+      "platform": "linux/amd64",
+      "execution": "emulated",
+      "package": "sparrow-0.4.2-1.x86_64.rpm",
+      "package_sha256": "94eea2f048b3752c8249fd355b6d1e51cf94732b79ec3716b9369a56c29562b7",
+      "checks": [
+        "install",
+        "version",
+        "json",
+        "invalid argument exit 2",
+        "uninstall"
+      ],
+      "passed": true,
+      "log_sha256": "84c2841611cae45c1c088db0a95bcbf73be18eff5f622142a7418c5aadb18b90"
+    },
+    {
+      "format": "archlinux",
+      "image": "archlinux@sha256:061679925e5d5028f2df9395d441ce6c4b9accf0157ff3486c06b6962e014ef1",
+      "platform": "linux/amd64",
+      "execution": "emulated",
+      "package": "sparrow-0.4.2-1-x86_64.pkg.tar.zst",
+      "package_sha256": "168eab15716d48a4bc91b528e9bf70e64a9a8b672ab5ec298ff27a384052e64c",
+      "checks": [
+        "install",
+        "version",
+        "json",
+        "invalid argument exit 2",
+        "uninstall"
+      ],
+      "passed": true,
+      "log_sha256": "29be5e5de152ab50506e2f76fbad2a2cb4877381cf906abb7778e12d29a62709"
+    }
+  ],
+  "publication_ready": false,
+  "tested_kit_commit": "a3e113f624d68b5180e6b9437fed2b9f4c32505a",
+  "host": {
+    "os": "macOS 27.0.1",
+    "architecture": "aarch64",
+    "build": "Linux x86_64 via cargo-zigbuild",
+    "runtime": "Linux x86_64 containers emulated on ARM64 Docker host"
+  },
+  "checks": {
+    "python_3_12_unit_tests": 11,
+    "host_unit_tests": 11,
+    "rust_fmt": "passed",
+    "rust_clippy": "passed",
+    "pre_commit": "passed",
+    "actionlint": "passed",
+    "readonly_audit": "passed after orphan checksum fix",
+    "hosted_ci": "not executed"
+  },
+  "code_sha256": {
+    "release_kit/inventory.py": "218de013e6e559e541f0562b532fe2d90dd7bc0d1f709967acb5bb3d0a288c4a",
+    "release_kit/artifacts.py": "85bfb48d6e8d11dc0e3201d3e13cacd09d4bb7bc95ffd8a600080067b012140f",
+    "tests/rehearse_tools.py": "014fb95611cc8c0696f87e047d9110fa2d99197690bee4ab33dee3f7a27720a8",
+    "tests/install_fixture.sh": "0200f9120272c5afd399c20956d538c7124e7ec0ccce94f16f2dfeec0459b220"
+  },
+  "limitations": [
+    "Single Linux x86_64 fixture does not establish all consumer target compatibility",
+    "No production signing, immutable promotion or source hosting",
+    "Native cargo-dist 0.33.0 extra-artifact checksum and generated trust defaults remain adoption gates",
+    "Scratch download component has not run on GitHub Actions"
+  ]
+}

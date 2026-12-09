@@ -1,0 +1,244 @@
+{
+  "scope": "real external consumer basic build, native artifact verification and local package installation; not a full release support claim",
+  "kit_commit": "a3e113f624d68b5180e6b9437fed2b9f4c32505a",
+  "kit_snapshot": "git archive fixed commit",
+  "kit_python_files_sha256": {
+    "release_kit/__init__.py": "686c82da63e1f20419af820c1b84b93c996be4ba59177291cb6a19fad82bc1a6",
+    "release_kit/artifacts.py": "85bfb48d6e8d11dc0e3201d3e13cacd09d4bb7bc95ffd8a600080067b012140f",
+    "release_kit/inventory.py": "218de013e6e559e541f0562b532fe2d90dd7bc0d1f709967acb5bb3d0a288c4a"
+  },
+  "host": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "native_tools": {
+    "path": "tool-evidence.json",
+    "sha256": "118ea46ceadbe1a69dc0851adefdfa2de7f165100ae74e5532fe62ffe8f930cf"
+  },
+  "projects": [
+    {
+      "name": "diskus",
+      "repository": "https://github.com/sharkdp/diskus",
+      "tag": "v0.9.0",
+      "source_sha": "d8a77db0f693ec32007cf337572b559cbbff50fe",
+      "license": "MIT/Apache-2.0",
+      "targets": [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-gnu"
+      ],
+      "toolchain": "1.96.0",
+      "dist_build_seconds": 213.671,
+      "archive_sha256": {
+        "diskus-aarch64-apple-darwin.tar.gz": "1dcea476536b5c4961c064abc8765917c38983c78e8ebbc78964a8de2cc65aef",
+        "diskus-aarch64-unknown-linux-gnu.tar.gz": "8a024fb9915e94561c8acb696add446fc4ba28823958a5626254535c494c42c3"
+      },
+      "package_sha256": {
+        "deb/diskus_0.9.0-1_arm64.deb": "fbc7e3e3f94bd35a7483d9eb77cbbaf26664aa82ef585f6542e97b60104251a4",
+        "rpm/diskus-0.9.0-1.aarch64.rpm": "af37ecc8fba0d890b67182329f820bc566561d8321188e7498ebf81d835f9c97"
+      },
+      "native_artifact_count": 5,
+      "macos_archive_runtime": "native ARM64 --version passed",
+      "linux_package_runtime": "native ARM64 VM; deb/rpm install, binary digest, --version, --help, product behavior, man/licenses and uninstall passed",
+      "python312_negative_cases": 3,
+      "source_and_adaptation": {
+        "path": "diskus-evidence/source-inspection.json",
+        "sha256": "6e38d5684870cd0e4e09095da400996ca03c051fce56cfd759c83a15dc5e8c4f"
+      },
+      "upstream_release_config": "https://github.com/sharkdp/diskus/blob/d8a77db0f693ec32007cf337572b559cbbff50fe/.github/workflows/CICD.yml",
+      "archive_contents": {
+        "path": "diskus-evidence/archive-inspection.json",
+        "sha256": "a75f404a8d4ccaffe688c80458ca4b3307665f6e674703a2bf765c3ffdf6c929"
+      },
+      "build_results": {
+        "path": "diskus-evidence/results.json",
+        "sha256": "93043d56a83160913604664e391eab23a8352ada52a7f19adf8fb9d650dc5dcd"
+      },
+      "install_and_python_results": {
+        "path": "diskus-evidence/checks-results.json",
+        "sha256": "89b0e5c1287e0e098c83207733412df7aae2e8e8ef3f76ca1bff281c0bd5a3bd"
+      },
+      "product_content": {
+        "archive": "binary, README.md, CHANGELOG.md, LICENSE-MIT, LICENSE-APACHE and manpage",
+        "native_packages": "binary, manpage, both licenses; README/changelog not included",
+        "completions": "not provided by upstream release configuration",
+        "sbom": "not integrated"
+      },
+      "adapter_config_lines": {
+        "dist": 15,
+        "nfpm": 27,
+        "cargo_profile": 3
+      },
+      "source_code_changes": false,
+      "original_release_workflow_changes": false,
+      "glibc_228_runtime": {
+        "path": "diskus-evidence/glibc228-results.json",
+        "sha256": "73aea689eea594f0811e62bed57ed00733f7a405c70286ba97f0d0454ca10238"
+      }
+    },
+    {
+      "name": "hexyl",
+      "repository": "https://github.com/sharkdp/hexyl",
+      "tag": "v0.17.0",
+      "source_sha": "8eb6d4771ce1ec7af65d06bd335457783b77d557",
+      "license": "MIT/Apache-2.0",
+      "targets": [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-musl"
+      ],
+      "toolchain": "1.96.0",
+      "dist_build_seconds": 27.809,
+      "archive_sha256": {
+        "hexyl-aarch64-apple-darwin.tar.gz": "4762de7b52b037bad75136e1f99d88ab6024f30c9c1fcb31c3ac0f765576105b",
+        "hexyl-aarch64-unknown-linux-musl.tar.gz": "befeef812b6a716170fe5724d30efdbd07958d49f0388859e67ffa26d9600f81"
+      },
+      "package_sha256": {
+        "deb/hexyl_0.17.0-1_arm64.deb": "e422e92ba988b7e48218cfa4347b34c6e86a4652da52419e546791ff905bf1bc",
+        "rpm/hexyl-0.17.0-1.aarch64.rpm": "5b582761de376c8f9aa9447d26fdcd8759671f235d6f7798a5a8df42bc39db17"
+      },
+      "native_artifact_count": 5,
+      "macos_archive_runtime": "native ARM64 --version passed",
+      "linux_package_runtime": "native ARM64 VM; deb/rpm install, binary digest, --version, --help, product behavior, man/licenses and uninstall passed",
+      "python312_negative_cases": 3,
+      "source_and_adaptation": {
+        "path": "hexyl-evidence/source-inspection.json",
+        "sha256": "4ad4210428438cc4e534680258fbfa076ffbb1b172222a36f205efe812af4cb2"
+      },
+      "upstream_release_config": "https://github.com/sharkdp/hexyl/blob/8eb6d4771ce1ec7af65d06bd335457783b77d557/.github/workflows/CICD.yml",
+      "archive_contents": {
+        "path": "hexyl-evidence/archive-inspection.json",
+        "sha256": "3c43153fbebaea8966c4b9b1df138b6b16fe89f5a15a6542b11ca4c3dcff7b0d"
+      },
+      "build_results": {
+        "path": "hexyl-evidence/results.json",
+        "sha256": "588f87cf3787b018e4f4d95b623b62df5eeb4b13e1fbd76dedc7de8f77ad63d5"
+      },
+      "install_and_python_results": {
+        "path": "hexyl-evidence/checks-results.json",
+        "sha256": "4505a3f2ff59064f07be5ad3bbba197c7412d1171dc74bd5c9f449a219e88f12"
+      },
+      "product_content": {
+        "archive": "binary, README.md, CHANGELOG.md, LICENSE-MIT, LICENSE-APACHE and manpage",
+        "native_packages": "binary, manpage, both licenses; README/changelog not included",
+        "completions": "not provided by upstream release configuration",
+        "sbom": "not integrated"
+      },
+      "adapter_config_lines": {
+        "dist": 15,
+        "nfpm": 22,
+        "cargo_profile": 3
+      },
+      "source_code_changes": false,
+      "original_release_workflow_changes": false,
+      "failed_first_dist_build": {
+        "seconds": 293.521,
+        "exit_code": 255,
+        "cause": "generated manpage prerequisite omitted from initial adapter; both binaries compiled successfully",
+        "evidence": {
+          "path": "hexyl-evidence/first-attempt/results.json",
+          "sha256": "a4adf9c490ff0520e98eec5840a2d47a37d2d3a35b3ee818f2d066150ec3fe6e"
+        },
+        "fix": "run upstream's Pandoc manpage command with checksum-verified official Pandoc 3.12.1",
+        "pandoc": {
+          "path": "pandoc-evidence.json",
+          "sha256": "d44affc59c623217a0ecc22d917c95196e9749e25ad73810240dd19c8c3c6ac3"
+        }
+      }
+    },
+    {
+      "name": "hyperfine",
+      "repository": "https://github.com/sharkdp/hyperfine",
+      "tag": "v2.0.0",
+      "source_sha": "b33755fe1fca8bcc1f182c773ca3ab040bfe517d",
+      "license": "MIT OR Apache-2.0",
+      "targets": [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-musl"
+      ],
+      "toolchain": "1.97.0",
+      "dist_build_seconds": 188.362,
+      "archive_sha256": {
+        "hyperfine-aarch64-apple-darwin.tar.gz": "3bb3928987e99096f59ea359caccb238b027b1281e5f2f1c6da2cb3ff1e195d7",
+        "hyperfine-aarch64-unknown-linux-musl.tar.gz": "627268e7c14641049bc1a18f406d32114952e21de6d8fe429c65b66419ccb82a"
+      },
+      "package_sha256": {
+        "deb/hyperfine_2.0.0-1_arm64.deb": "d56b8e550a04b73fe51ddca40651d7b708d857f2795f73ebf0283e010b9c93c4",
+        "rpm/hyperfine-2.0.0-1.aarch64.rpm": "271a48342260aa88e99cf6cfdff1446e2ed4c74787223e264eeed116fb9d7e36"
+      },
+      "native_artifact_count": 5,
+      "macos_archive_runtime": "native ARM64 --version passed",
+      "linux_package_runtime": "native ARM64 VM; deb/rpm install, binary digest, --version, --help, product behavior, man/licenses and uninstall passed",
+      "python312_negative_cases": 3,
+      "source_and_adaptation": {
+        "path": "hyperfine-evidence/source-inspection.json",
+        "sha256": "1da329bdb35b60fc779bcb0bafda82200820474c418966953fb73daa41d82b5e"
+      },
+      "upstream_release_config": "https://github.com/sharkdp/hyperfine/blob/b33755fe1fca8bcc1f182c773ca3ab040bfe517d/.github/workflows/CICD.yml",
+      "archive_contents": {
+        "path": "hyperfine-evidence/archive-inspection.json",
+        "sha256": "a96e571da5362018033cd16d74696070ff7ff63bc14d2f10b0de6c4e1fa7b276"
+      },
+      "build_results": {
+        "path": "hyperfine-evidence/results.json",
+        "sha256": "aacef7d25ad17a5dd61ff365769767a1230b30b386cd10446f14406388ce92de"
+      },
+      "install_and_python_results": {
+        "path": "hyperfine-evidence/checks-results.json",
+        "sha256": "5a5c905665a9ccbf77b22ca826f4bba7b649bdc35339ce7ef319b3621e1ffdaa"
+      },
+      "product_content": {
+        "archive": "binary, README.md, CHANGELOG.md, LICENSE-MIT, LICENSE-APACHE and manpage",
+        "native_packages": "binary, manpage, both licenses; README/changelog not included",
+        "completions": "upstream archives/packages include generated completions; omitted from this limited adapter, therefore incomplete product packaging",
+        "sbom": "not integrated"
+      },
+      "adapter_config_lines": {
+        "dist": 15,
+        "nfpm": 22,
+        "cargo_profile": 3
+      },
+      "source_code_changes": false,
+      "original_release_workflow_changes": false
+    }
+  ],
+  "unmeasured": [
+    "Windows and x86_64 targets",
+    "Arch/pacman packages",
+    "Homebrew/tap",
+    "SBOM and third-party notices",
+    "signatures, attestations, OIDC and source repository publication",
+    "version management and GitHub CI execution",
+    "package reproducibility, distro policy compliance and full upstream test suites"
+  ],
+  "publications_or_remote_writes": false,
+  "totals": {
+    "projects": 3,
+    "real_archives": 6,
+    "real_linux_packages": 6,
+    "native_manifest_artifacts_verified": 15,
+    "python312_negative_cases_rejected": 9,
+    "macos_archive_version_smokes": 3,
+    "linux_package_install_behavior_uninstall_smokes": 6
+  },
+  "entry_usability": {
+    "out_of_box": false,
+    "current_interface": "Python library functions plus a hardcoded sparrow fixture driver; no installable pyproject or CLI entry point",
+    "required_manual_work": [
+      "pin and install official cargo-dist/nFPM and a compatible Rust toolchain",
+      "select actual targets and write native dist/nFPM configurations",
+      "arrange product-specific resource generation such as Pandoc",
+      "call kit verification functions and arrange matching OS package tests"
+    ],
+    "temporary_harness_lines": {
+      "run_projects.py": 67,
+      "run_checks.py": 19,
+      "verify_python312.py": 21,
+      "install.sh": 35
+    },
+    "classification": "most Python lines are experiment orchestration/logging/negative tests; native configs and three behavior cases are consumer-specific; these scripts are not a new kit API",
+    "sample_limit": "all three projects share one maintainer and similar release workflow lineage; not representative of workspaces or native system dependencies"
+  },
+  "failures_retained": [
+    "codeload downloads disconnected; used official git clone fixed tag and verified API SHA",
+    "unauthenticated Pandoc API hit rate limit; authenticated read-only gh API succeeded",
+    "hexyl missing generated manpage failed before acceptance; native upstream Pandoc step repaired it",
+    "diskus first deb/rpm tests wrongly expected TTY-formatted 5 B; corrected non-TTY integer assertion, preserved first logs and successful retries"
+  ],
+  "local_evidence_directory": "/Users/s3loy/workshop/project/ddup/target/kit-consumer-usability"
+}

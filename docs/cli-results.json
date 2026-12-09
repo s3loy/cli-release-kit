@@ -1,0 +1,163 @@
+{
+  "scope": "public CLI fixture acceptance, not production publication",
+  "tested_kit_commit": "265f474588e5e006377af7e7dbd97971249a94f4",
+  "framework_python_sha256": {
+    "__init__.py": "686c82da63e1f20419af820c1b84b93c996be4ba59177291cb6a19fad82bc1a6",
+    "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "artifacts.py": "85bfb48d6e8d11dc0e3201d3e13cacd09d4bb7bc95ffd8a600080067b012140f",
+    "cli.py": "ccd71a335ac2b96604a2da3713f04a5de422eeec11654d53583b8b50113524e2",
+    "config.py": "20eefb5b44b90cf22f5dffb146c7aa2f89dd73f7857b1ffd9cdd12f016a4dbc4",
+    "content.py": "ffdd4a68c3fb8939e86b38483b63b2f73fe30c08cd2aae993f9844da134bda1d",
+    "inventory.py": "218de013e6e559e541f0562b532fe2d90dd7bc0d1f709967acb5bb3d0a288c4a",
+    "native.py": "0892aa5ea4362c4f3682909ae026517c6c061387b5133718e160d90205ae4d5d",
+    "pipeline.py": "52c195716adffe6d9863ee5339b0e2e66ff0891cd7c3f7fbc46772b7dd52cb16",
+    "process.py": "b26fe751b3dde6c65416d6bb73726b793037d401abf74442f764dc46f6f5c79c",
+    "selection.py": "9a9c387dfab9e44c42cf4c841f924b0af3af16d0b241fd799b2fe2750a93cf6d",
+    "verification.py": "958d2e23d4b06aa40f6699a89106df2ce00a10033faa8d375162b27083b339b6"
+  },
+  "python_runtime": {
+    "python": "3.12.15 (main, Oct  6 2026, 02:08:14) [GCC 12.2.0]",
+    "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.36",
+    "libarchive": 3006002,
+    "libarchive-c": "5.3",
+    "PyYAML": "6.0.3"
+  },
+  "native_tools": {
+    "dist": {
+      "path": "/tools/dist",
+      "version": "0.33.0",
+      "sha256": "0c3f55308c9ba2008365274e3774b6c23baee4dc42138c038d2e838292f4c867"
+    },
+    "nfpm": {
+      "path": "/tools/nfpm",
+      "version": "2.48.0",
+      "sha256": "74631f33142d8606096149555817d1f9bbbed8df830dead07cf54b3d7ae5faab"
+    }
+  },
+  "wheel": {
+    "filename": "cli_release_kit-0.1.0.dev0-py3-none-any.whl",
+    "sha256": "7a285ff4f6cf7ca2522ad2e75839e87d22126c5cb25899122c67f4ddbb0a71c2",
+    "console_entry": "installed wheel; executed outside source checkout",
+    "module_path": "Python 3.12 site-packages"
+  },
+  "fixture": {
+    "name": "sparrow",
+    "version": "0.4.2",
+    "target": "aarch64-unknown-linux-gnu",
+    "resource_generation": "manpage and Bash completion per target",
+    "archive_content": "binary, README, license, manpage and completion; exact names and source byte matches",
+    "archive_sha256": {
+      "sparrow-aarch64-unknown-linux-gnu.tar.gz": "a4fe4be6d3c47cbe97d8d995d22c46822f193a59be00577ad880343715f5e195"
+    },
+    "packages": [
+      {
+        "format": "deb",
+        "filename": "sparrow_0.4.2-1_arm64.deb",
+        "sha256": "1b23f3cbc0f33f18e04e95bf61be54a412df5202fc09a9e40b5bea299d261ba9",
+        "matched_binaries": [
+          "sparrow"
+        ]
+      },
+      {
+        "format": "rpm",
+        "filename": "sparrow-0.4.2-1.aarch64.rpm",
+        "sha256": "3556ec19d75163eb5b6ee394b153cfed5894125081935e4ba58680cdcb1cc1e0",
+        "matched_binaries": [
+          "sparrow"
+        ]
+      },
+      {
+        "format": "archlinux",
+        "filename": "sparrow-0.4.2-1-aarch64.pkg.tar.zst",
+        "sha256": "004bea2a5c9e9b92614bed547a448591100adc29aa3716e9e3319d7ce319661f",
+        "matched_binaries": [
+          "sparrow"
+        ]
+      }
+    ],
+    "three_native_packages_repeat": true,
+    "package_install": {
+      "deb": "normal install, version, JSON, invalid argument exit 2 and uninstall passed; installed man/completion separately checked",
+      "rpm": "normal install, version, JSON, invalid argument exit 2 and uninstall passed",
+      "archlinux": "content and fixed-input package repeat passed; fresh ARM installation not exercised"
+    }
+  },
+  "acceptance_outcomes": {
+    "doctor": {
+      "exit_code": 0,
+      "expected_success": true
+    },
+    "plan": {
+      "exit_code": 0,
+      "expected_success": true
+    },
+    "first": {
+      "exit_code": 0,
+      "expected_success": true
+    },
+    "first-verify": {
+      "exit_code": 0,
+      "expected_success": true
+    },
+    "repeat": {
+      "exit_code": 0,
+      "expected_success": true
+    },
+    "repeat-verify": {
+      "exit_code": 0,
+      "expected_success": true
+    },
+    "missing-completion": {
+      "exit_code": 1,
+      "expected_success": false
+    },
+    "failed-prepare": {
+      "exit_code": 1,
+      "expected_success": false
+    },
+    "tampered-archive": {
+      "exit_code": 1,
+      "expected_success": false
+    },
+    "build-only": {
+      "exit_code": 0,
+      "expected_success": true
+    },
+    "build-only-rejected": {
+      "exit_code": 1,
+      "expected_success": false
+    },
+    "hook-scratch-rejected": {
+      "exit_code": 1,
+      "expected_success": false
+    }
+  },
+  "evidence": {
+    "base": "/Users/s3loy/workshop/project/cli-release-kit/target/public-cli-acceptance-02",
+    "pinned_wheel_run": "/Users/s3loy/workshop/project/cli-release-kit/target/pinned-wheel-fixture-01",
+    "sha256": {
+      "target/public-cli-acceptance-02/results.json": "0543eb6e257b0cdc84f3205c01a7d40281300082b8d9f9b0a65ccfeac65abd2d",
+      "target/public-cli-acceptance-02/first/report.json": "963a6fc43430bcc052b51f0ac877aed5ae48ce4da17173ae9ce03bf0f0cb9e7e",
+      "target/public-cli-acceptance-02/repeat/report.json": "77411667d93b871ddb70a04e5b1808324976a5c2f4097faf99199c6851d92127",
+      "target/pinned-wheel-fixture-01/report.json": "7f230a545385fb60857ac5e5de83240f379f51ae386ca3fa42a425974d4b72f2",
+      "target/fixture-arm64-deb-install.log": "141de56ed4393db98c44d54f86e1553dd058de908279a6ff582d0c91cb1cc54b",
+      "target/fixture-arm64-rpm-install.log": "84c2841611cae45c1c088db0a95bcbf73be18eff5f622142a7418c5aadb18b90",
+      "target/python312-tests.log": "8309928b3507bb592153b86b89219ef189d9a059d66fc479d1f53d939e2e73d5"
+    }
+  },
+  "checks": {
+    "python312_unit_tests": 24,
+    "host_unit_tests": 24,
+    "pre_commit": "passed",
+    "rust_fmt_clippy": "passed",
+    "actionlint": "passed",
+    "read_only_audit": "known findings closed; no remaining P1/P2 in audited scope",
+    "hosted_ci": "not executed"
+  },
+  "limitations": [
+    "One fresh Linux ARM fixture is not eight-platform runtime coverage",
+    "Local unsigned receipts are not provenance or immutable release proof",
+    "Native cargo-dist extra-artifact/Homebrew checksum gaps and generated publication defaults remain production adoption gates"
+  ],
+  "publication_ready": false
+}

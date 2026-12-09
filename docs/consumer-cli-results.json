@@ -1,0 +1,166 @@
+{
+  "status": "passed",
+  "framework_commit": "265f474588e5e006377af7e7dbd97971249a94f4",
+  "installed_modules_identical_to_commit": true,
+  "module_count": 12,
+  "framework_chronology": "wheel was built from a working-tree snapshot before this commit existed; comparison performed afterward",
+  "framework_comparison": {
+    "path": "framework-commit-comparison.json",
+    "sha256": "6c372ac295c15a75bf25e0cef8f5b68360b3cd7f3c7e2ea085f509922b3c0258"
+  },
+  "wheel_sha256": "150e94c9d0840a344234a281fe5cedd1cb86be089fc1c5802e9b7738cbb4b087",
+  "consumer_adapters": {
+    "path": "adapter-manifest.json",
+    "sha256": "0cdc37348da3f357ddb3a1fc1de9434f2a79fd5034734430d52e173ef89ad7cd"
+  },
+  "projects": [
+    {
+      "name": "git-cliff",
+      "repository": "https://github.com/orhun/git-cliff",
+      "tag": "v2.14.2",
+      "source_sha": "5d996de8220d26c0cb8ff329d31791570cab262f",
+      "target": "aarch64-unknown-linux-gnu",
+      "rounds_passed": 3,
+      "final_report": {
+        "path": "evidence/git-cliff/rehearse-03-cleanup/report.json",
+        "sha256": "3fb9ce543438e747a3be9d2a5be7bda422bd1b8923e53c95299f0cd2b8f77c22"
+      },
+      "final_verify": {
+        "path": "git-cliff-verify-03-cleanup.stdout",
+        "sha256": "f1281ac4456ad2397a3fea54366633e7df08abce2f8b4d3538da1a0d2f54667d"
+      },
+      "archive_count": 1,
+      "archive_member_count": 13,
+      "shipped_binaries": [
+        "git-cliff",
+        "git-cliff-completions",
+        "git-cliff-mangen"
+      ],
+      "package_count": 2,
+      "packages": {
+        "deb": {
+          "member_count": 13,
+          "sha256": "75ba411812c704836d1a2f8fb8f72a72bf1730e2d1d512830e5223ba5162aa5e"
+        },
+        "rpm": {
+          "member_count": 13,
+          "sha256": "ba6fa536941aa38eb8836901e88998d4cf0ca33738a32f372ee72b137694f52d"
+        }
+      },
+      "behavior_assertions": [
+        "offline changelog generation",
+        "both shipped generators run",
+        "five complete shell resources and manpage",
+        "all three binaries packaged"
+      ],
+      "runtime_proof_logs": {
+        "git-cliff-aarch64-unknown-linux-gnu.tar.gz-smoke-0.stdout": {
+          "path": "evidence/git-cliff/rehearse-03-cleanup/logs/git-cliff-aarch64-unknown-linux-gnu.tar.gz-smoke-0.stdout",
+          "sha256": "9b817f0e8605365c970b4e3085ee0707babe1358c7d10e07c9d6c6f9e21cf9d5"
+        },
+        "linux-arm64-deb-smoke-0.stdout": {
+          "path": "evidence/git-cliff/rehearse-03-cleanup/logs/linux-arm64-deb-smoke-0.stdout",
+          "sha256": "13948d06446c447ee6a058b52b7f4caf92799b662424dc1d80868bb8d832395a"
+        },
+        "linux-arm64-rpm-smoke-0.stdout": {
+          "path": "evidence/git-cliff/rehearse-03-cleanup/logs/linux-arm64-rpm-smoke-0.stdout",
+          "sha256": "1083511f337e2c724a7e79752ad5f8d000b25023d0537a01fc7a4f761f69fb8e"
+        }
+      }
+    },
+    {
+      "name": "xh",
+      "repository": "https://github.com/ducaale/xh",
+      "tag": "v0.26.2",
+      "source_sha": "3255393e10e5d2ed4c49eb036c0c7679d4653796",
+      "target": "aarch64-unknown-linux-gnu",
+      "rounds_passed": 3,
+      "final_report": {
+        "path": "evidence/xh/rehearse-03-cleanup/report.json",
+        "sha256": "17a0ee2c3ed02c70d369960e450a2220fbf9743007cf3fa8a7f35b8d67634274"
+      },
+      "final_verify": {
+        "path": "xh-verify-03-cleanup.stdout",
+        "sha256": "f1281ac4456ad2397a3fea54366633e7df08abce2f8b4d3538da1a0d2f54667d"
+      },
+      "archive_count": 1,
+      "archive_member_count": 11,
+      "shipped_binaries": [
+        "xh"
+      ],
+      "package_count": 2,
+      "packages": {
+        "deb": {
+          "member_count": 13,
+          "sha256": "2bfc90f4a99d8a15c06eca2328755398a91bd32bdd5b42ef2692ebd64b54955d"
+        },
+        "rpm": {
+          "member_count": 13,
+          "sha256": "9700677a51582af2aaab047dd5250a5dfb28ea560986b5c3b63c34e600a987fe"
+        }
+      },
+      "behavior_assertions": [
+        "HTTP JSON POST",
+        "HTTPS with trusted local CA",
+        "untrusted HTTPS CA rejected",
+        "OS OpenSSL DT_NEEDED and ldd"
+      ],
+      "runtime_proof_logs": {
+        "linux-arm64-deb-smoke-0.stdout": {
+          "path": "evidence/xh/rehearse-03-cleanup/logs/linux-arm64-deb-smoke-0.stdout",
+          "sha256": "20f5383da219962b2f6bbf2fb0032adc9dd9bb6bb2ba766dff0c38af7bc19629"
+        },
+        "linux-arm64-rpm-smoke-0.stdout": {
+          "path": "evidence/xh/rehearse-03-cleanup/logs/linux-arm64-rpm-smoke-0.stdout",
+          "sha256": "fac7065ef0b43fefac438519fe178b2ff492dc3ad65204ecb117a425ec040048"
+        },
+        "xh-aarch64-unknown-linux-gnu.tar.gz-smoke-0.stdout": {
+          "path": "evidence/xh/rehearse-03-cleanup/logs/xh-aarch64-unknown-linux-gnu.tar.gz-smoke-0.stdout",
+          "sha256": "b91a08115ce24b6153bd89b80a63a4583bd684a515725fb79f46a0fe6ccc09e6"
+        }
+      }
+    }
+  ],
+  "timeout_cleanup_negative": {
+    "path": "timeout-negative/results.json",
+    "sha256": "e605fa8cbb9d258a6e2a559a15e59804173474193e7d3d3acccdf92232fceb60"
+  },
+  "publication_ready": false,
+  "hosted_ci_executed": false,
+  "remote_writes": false,
+  "complete_local_results": {
+    "path": "results.json",
+    "sha256": "a19fbaed7deeb7454f37bdc33b17de2d378e8f9c1d9c479d8f24a3e38ea5157e"
+  },
+  "scope": "two different maintainers; public CLI resource generation, independent content checks and normal Debian/Fedora install tests",
+  "raw_evidence_base": "/Users/s3loy/workshop/project/ddup/target/kit-consumers-v2",
+  "example_file_sha256": {
+    "examples/consumers/git-cliff/pyproject.toml": "8e5b021e92e7530a6cbdcedde7fd9a4c526362d4ee817a6c7ec96c78a1eb2f05",
+    "examples/consumers/git-cliff/dist-workspace.toml": "c982e8e4c468287e975799ee8c78f716ad6c4f6c65f573b0bec638f2f7cc5726",
+    "examples/consumers/git-cliff/nfpm.yaml": "4bc5256db1bcd2e50ca1b54f29d7ffe59145a6fc35aa19ecafc925960ef67e63",
+    "examples/consumers/git-cliff/.cargo/config.toml": "7af9ec6837490d1ca073d1db582eab96aff336a76a7fff3236d3dbad3bdd3756",
+    "examples/consumers/git-cliff/release/install-native.py": "934c3b3514fe6ead0ebd20f399b8f72d6bfaabb2f06911bdd69c2562ddeb2088",
+    "examples/consumers/git-cliff/release/package-smoke.py": "ffa1cca88c94688e4d6524edb6c148283dc283859d878f866fc7f37b15670e68",
+    "examples/consumers/git-cliff/release/prepare-directories.py": "fbbe4f12bb0c9cb424403a27c8433dca6e4e91fddc33deb4f6e167df574e3242",
+    "examples/consumers/git-cliff/release/smoke.py": "1536d14d3b02c6feade2b8ea2110aeec213c95aa2747b3c22eb859c738d786d7",
+    "examples/consumers/git-cliff/release/smoke-cliff.toml": "c5f4cc9ea114a2e618270a22080bc9979328ba3f31356a80eb018701a797bc72",
+    "examples/consumers/git-cliff/cargo-profile.append.toml": "1fd5c1f045fbff713349f5b3224919dd9048b8e389154943b0c81453b5d99ffd",
+    "examples/consumers/xh/pyproject.toml": "3f2f2e75c41f856f704ace7c3b2ead9eb19dd406fe9bf3be7cfa31defdb2e2f1",
+    "examples/consumers/xh/dist-workspace.toml": "93311c46ea2ad4c47b33d1c132b16878f0fbe96c3e2e6f5fb10e0e2093430a1a",
+    "examples/consumers/xh/nfpm.yaml": "9329680208b85aeef99b7e1fbe5a6e4fe0b7395673d8758389f02ded69f0b051",
+    "examples/consumers/xh/.cargo/config.toml": "7af9ec6837490d1ca073d1db582eab96aff336a76a7fff3236d3dbad3bdd3756",
+    "examples/consumers/xh/release/install-native.py": "934c3b3514fe6ead0ebd20f399b8f72d6bfaabb2f06911bdd69c2562ddeb2088",
+    "examples/consumers/xh/release/package-smoke.py": "ffa1cca88c94688e4d6524edb6c148283dc283859d878f866fc7f37b15670e68",
+    "examples/consumers/xh/release/smoke.py": "a39dffe2b309163a4759803d969a4f4885609fc08c85b59aa2b31809b9c15d40",
+    "examples/consumers/xh/cargo-profile.append.toml": "1fd5c1f045fbff713349f5b3224919dd9048b8e389154943b0c81453b5d99ffd",
+    "examples/consumers/environment/Dockerfile": "515cd89317c0caed096455775578e1d6f22fbbf2bbc74d74f3f91c55bbd782ef",
+    "examples/consumers/environment/Fedora.Dockerfile": "1ed0a6d9e079570bbe537c0d3c16ed01c266b9353d6e7563b85084a55ff9c6d9"
+  },
+  "source_changes": "three-line dist Cargo profile only; no upstream Rust source, Cargo.lock or CI edits",
+  "limitations": [
+    "GNU Linux ARM64 only in these fresh tests",
+    "No SBOM, other-target runtime, Homebrew or hosted CI coverage is implied",
+    "Local image IDs require rebuilding provided environments and rebinding hook env on another machine",
+    "Production signing, source hosting and complete release proof closure remain separate gates"
+  ]
+}
