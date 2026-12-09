@@ -47,11 +47,9 @@ impl Fixture {
         .unwrap();
         fs::write(root.join(".gitignore"), "/target/\n").unwrap();
         let counter = base.join("count");
-        let target = format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH);
-        let target = if target.starts_with("linux-") {
-            format!("{target}-go")
-        } else {
-            target
+        let target = match std::env::consts::OS {
+            "linux" => format!("linux-{}-pure-go", std::env::consts::ARCH),
+            other => format!("{other}-{}", std::env::consts::ARCH),
         };
         let config = Config {
             schema: 4,
