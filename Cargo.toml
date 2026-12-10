@@ -36,7 +36,7 @@ ar = "=0.9.0"
 cpio = "=0.4.2"
 ed25519-dalek = "=3.0.0"
 getrandom = "=0.4.3"
-anyhow = "=1.0.104"
+anyhow = "=1.0.105"
 clap = { version = "=4.6.7", features = ["derive"] }
 console = "=0.16.6"
 dialoguer = { version = "=0.12.0", default-features = false }
