@@ -37,7 +37,7 @@ cpio = "=0.4.2"
 ed25519-dalek = "=3.0.0"
 getrandom = "=0.4.3"
 anyhow = "=1.0.104"
-clap = { version = "=4.6.7", features = ["derive"] }
+clap = { version = "=4.6.10", features = ["derive"] }
 console = "=0.16.6"
 dialoguer = { version = "=0.12.0", default-features = false }
 flate2 = "=1.1.9"
