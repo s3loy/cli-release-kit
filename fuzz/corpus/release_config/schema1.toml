@@ -1,0 +1,6 @@
+schema = 1
+targets = ["x86_64-unknown-linux-gnu"]
+
+[[products]]
+package = "app"
+binaries = ["app"]

@@ -1,0 +1,45 @@
+name: fuzz smoke
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  untrusted-input-boundaries:
+    name: nightly fuzz smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      FUZZ_SECONDS: ${{ github.event_name == 'schedule' && '300' || '30' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install the pinned fuzzing toolchains
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal
+          rustup toolchain install nightly-2026-06-07 --profile minimal --component llvm-tools --component rust-src --component rustfmt
+      - name: Install pinned cargo-fuzz
+        run: cargo +1.96.0 install cargo-fuzz --version 0.13.2 --locked
+      - name: Build and smoke every fuzz target
+        run: python3 scripts/quality_fuzz.py --seconds "$FUZZ_SECONDS"
+      - name: Upload fuzz report and crash artifacts
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: fuzz-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            target/quality-fuzz.json
+            fuzz/artifacts/
+          if-no-files-found: warn
+          retention-days: 14

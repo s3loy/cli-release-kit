@@ -34,7 +34,7 @@ exclude = [
 [dependencies]
 ar = "=0.9.0"
 cpio = "=0.4.2"
-ed25519-dalek = "=2.2.0"
+ed25519-dalek = "=3.0.0"
 getrandom = "=0.4.3"
 anyhow = "=1.0.104"
 clap = { version = "=4.6.7", features = ["derive"] }
@@ -43,7 +43,7 @@ dialoguer = { version = "=0.12.0", default-features = false }
 flate2 = "=1.1.9"
 libc = "=0.2.189"
 serde = { version = "=1.0.230", features = ["derive"] }
-serde_json = "=1.0.150"
+serde_json = "=1.0.157"
 md-5 = "=0.10.6"
 sha1 = "=0.10.7"
 rpm = { version = "=0.30.2", default-features = false }
@@ -54,7 +54,7 @@ toml = "=0.8.23"
 toml_edit = "=0.22.27"
 wait-timeout = "=0.2.1"
 zip = { version = "=9.0.5", default-features = false, features = ["deflate-flate2"] }
-zstd = "=0.13.3"
+zstd = "=0.14.5"
 ureq = { version = "=3.5.2", default-features = false, features = ["rustls"] }
 percent-encoding = "=2.3.2"
 log = { version = "=0.4.35", features = ["max_level_info"] }

@@ -6,13 +6,15 @@ repos:
     hooks:
       - id: check-yaml
       - id: check-json
+        exclude: '^fuzz/corpus/'
       - id: check-toml
+        exclude: '^fuzz/corpus/'
       - id: check-merge-conflict
       - id: detect-private-key
       - id: check-added-large-files
       - id: trailing-whitespace
       - id: end-of-file-fixer
-        exclude: '^src/compatibility/pins/.*-(config|index|manifest)\.json$'
+        exclude: '^(src/compatibility/pins/.*-(config|index|manifest)\.json$|fuzz/corpus/)'
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: 91ab4bf57e58b32adf1a122681f6ebe164d081c8 # v4.4.0
     hooks:

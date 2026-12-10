@@ -1,0 +1,78 @@
+name: security
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '41 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-quality-baseline:
+    name: source quality baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check reviewed unsafe, panic-like, and oversized-module baselines
+        run: python3 scripts/quality_guard.py --report target/quality-guard.json
+      - name: Require immutable third-party action references
+        run: python3 scripts/quality_workflows.py --report target/quality-workflows.json
+      - name: Upload source quality report
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: source-quality-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            target/quality-guard.json
+            target/quality-workflows.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  rustsec:
+    name: RustSec dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install the pinned product and audit toolchains
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal
+          cargo +1.96.0 install cargo-audit --version 0.23.0 --locked
+      - name: Audit product and fuzz lockfiles
+        shell: bash
+        run: |
+          set -u
+          mkdir -p target
+          set +e
+          cargo audit --deny warnings --file Cargo.lock --json > target/cargo-audit-product.json 2> target/cargo-audit-product.stderr
+          product_status=$?
+          cargo audit --deny warnings --file fuzz/Cargo.lock --json > target/cargo-audit-fuzz.json 2> target/cargo-audit-fuzz.stderr
+          fuzz_status=$?
+          set -e
+          cat target/cargo-audit-product.stderr target/cargo-audit-fuzz.stderr
+          test "$product_status" -eq 0
+          test "$fuzz_status" -eq 0
+      - name: Upload RustSec report
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: rustsec-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            target/cargo-audit-product.json
+            target/cargo-audit-product.stderr
+            target/cargo-audit-fuzz.json
+            target/cargo-audit-fuzz.stderr
+          if-no-files-found: warn
+          retention-days: 30

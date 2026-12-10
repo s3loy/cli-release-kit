@@ -1,0 +1,53 @@
+[package]
+name = "relship-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Nightly fuzz harnesses for relship untrusted-input boundaries"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+relship = { path = ".." }
+tempfile = "=3.27.0"
+toml = "=0.8.23"
+
+[[bin]]
+name = "release_config"
+path = "fuzz_targets/release_config.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "json_records"
+path = "fuzz_targets/json_records.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "archive_zip"
+path = "fuzz_targets/archive_zip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "archive_tar_gz"
+path = "fuzz_targets/archive_tar_gz.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "safe_join"
+path = "fuzz_targets/safe_join.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+resolver = "3"
