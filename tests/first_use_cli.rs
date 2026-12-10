@@ -103,6 +103,16 @@ impl Fixture {
             .output()
             .unwrap()
     }
+
+    fn lab_cli(&self, args: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
+            .arg("--project")
+            .arg(&self.root)
+            .args(args)
+            .current_dir(&self.root)
+            .output()
+            .unwrap()
+    }
 }
 
 fn assert_success(label: &str, output: &Output) {
@@ -132,12 +142,17 @@ fn top_level_help_shows_the_shortest_path_and_stable_groups() {
             .unwrap();
         assert_success("top-level help", &output);
         let stdout = String::from_utf8_lossy(&output.stdout);
-        assert!(stdout.contains("Quick start (first release):"), "{stdout}");
-        assert!(stdout.contains("1. relship init"), "{stdout}");
-        assert!(stdout.contains("5. relship verify"), "{stdout}");
-        assert!(stdout.contains("Command groups:"), "{stdout}");
-        assert!(stdout.contains("Core workflow:"), "{stdout}");
-        assert!(stdout.contains("Advanced:"), "{stdout}");
+        assert!(
+            stdout.contains("Quick start (supported 0.1 path):"),
+            "{stdout}"
+        );
+        assert!(stdout.contains("relship init"), "{stdout}");
+        assert!(stdout.contains("relship verify"), "{stdout}");
+        assert!(stdout.contains("relship-lab"), "{stdout}");
+        assert!(!stdout.contains("Command groups:"), "{stdout}");
+        for experimental in ["github", "worker", "ci generate", "settings"] {
+            assert!(!stdout.contains(experimental), "{stdout}");
+        }
     }
 }
 
@@ -257,23 +272,23 @@ fn missing_required_input_reports_a_recovery_action() {
 #[test]
 fn go_first_run_requires_version_and_reaches_plan() {
     let fixture = Fixture::go();
-    let doctor = fixture.cli(&["doctor"]);
+    let doctor = fixture.lab_cli(&["doctor"]);
     assert!(!doctor.status.success());
     assert!(stderr(&doctor).contains("relship init"));
 
-    let init = fixture.cli(&["init"]);
+    let init = fixture.lab_cli(&["init"]);
     assert!(!init.status.success());
     assert!(stderr(&init).contains("explicit application version"));
 
-    let init = fixture.cli(&["init", "--builder", "go", "--app-version", "1.2.3"]);
+    let init = fixture.lab_cli(&["init", "--builder", "go", "--app-version", "1.2.3"]);
     assert_success("go init", &init);
     assert!(!stderr(&init).contains("kit: capture"));
     fixture.commit("add release contract");
 
-    let report = doctor_report(&fixture.cli(&["doctor"]));
+    let report = doctor_report(&fixture.lab_cli(&["doctor"]));
     assert_eq!(report["schema"], 2);
     assert_eq!(report["ready_to_plan"], true);
-    let plan = fixture.cli(&["plan", "--output", "target/release-kit/plan.json"]);
+    let plan = fixture.lab_cli(&["plan", "--output", "target/release-kit/plan.json"]);
     assert_success("go plan", &plan);
     assert!(!stderr(&plan).contains("kit: capture"));
     assert!(fixture.root.join("target/release-kit/plan.json").is_file());

@@ -722,7 +722,7 @@ fn cli_project() -> TempDir {
 }
 
 fn cli(project: &Path, args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_relship"))
+    Command::new(env!("CARGO_BIN_EXE_relship-lab"))
         .arg("--project")
         .arg(project)
         .args(args)

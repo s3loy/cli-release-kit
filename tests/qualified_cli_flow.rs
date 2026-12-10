@@ -83,7 +83,7 @@ build = { kind = "cmake", version = "1.2.3", binary-targets = [{ binary = "bird"
     }
 
     fn cli(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(&self.root)
             .args(args)
@@ -178,7 +178,7 @@ fn saved_status_and_static_verification_reach_qualified_evidence_without_a_check
     save_pending(&plan, &attempt, vec![0]);
     let unrelated = tempfile::tempdir().unwrap();
     let status = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(unrelated.path())
             .args(["status", "--output", attempt.to_str().unwrap(), "--json"])
@@ -187,7 +187,7 @@ fn saved_status_and_static_verification_reach_qualified_evidence_without_a_check
     let receipt: Receipt = serde_json::from_slice(&status.stdout).unwrap();
     assert_eq!(receipt.selected, [0]);
     for command in ["verify", "export"] {
-        let mut invocation = Command::new(env!("CARGO_BIN_EXE_relship"));
+        let mut invocation = Command::new(env!("CARGO_BIN_EXE_relship-lab"));
         invocation
             .arg("--project")
             .arg(unrelated.path())

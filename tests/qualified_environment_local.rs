@@ -126,7 +126,7 @@ build = {kind = "go", version = "1.2.3", packages = ["."]}
     )
     .unwrap();
     let report = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(&root)
             .arg("doctor")
@@ -141,7 +141,7 @@ build = {kind = "go", version = "1.2.3", packages = ["."]}
     );
     let output = base.join("plan.json");
     checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(&root)
             .args(["plan", "--protocol", "6", "--output"])

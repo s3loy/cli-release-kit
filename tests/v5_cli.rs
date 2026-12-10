@@ -8,7 +8,7 @@ use std::{fs, process::Command};
 fn catalog_is_source_free_and_exposes_compiler_and_distribution_constraints() {
     let unrelated = tempfile::tempdir().unwrap();
     let output = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(unrelated.path())
             .args(["targets", "--builder", "go", "--json"])
@@ -33,7 +33,7 @@ fn catalog_is_source_free_and_exposes_compiler_and_distribution_constraints() {
         assert_eq!(row["formats"].as_array().unwrap().len(), 7);
     }
     let output = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(unrelated.path())
             .args(["targets", "--builder", "rust"])

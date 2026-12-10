@@ -413,7 +413,7 @@ fn sdk_cli_reports_root_phase_counts_without_changing_stdout_identity() {
     fs::create_dir(&root).unwrap();
     let tool = root.join("compiler");
     fs::write(&tool, b"fixture compiler bytes").unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_relship"))
+    let output = Command::new(env!("CARGO_BIN_EXE_relship-lab"))
         .args([
             "ci",
             "inspect-sdk",

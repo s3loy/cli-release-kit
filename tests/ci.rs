@@ -25,7 +25,7 @@ fn checked(command: &mut Command) -> Output {
 fn build_info_is_source_free_and_checks_the_exact_installed_identity() {
     let empty = tempfile::tempdir().unwrap();
     for executable in [
-        env!("CARGO_BIN_EXE_relship"),
+        env!("CARGO_BIN_EXE_relship-lab"),
         env!("CARGO_BIN_EXE_cli-release-kit-engine"),
     ] {
         let output = checked(
@@ -250,7 +250,7 @@ impl Fixture {
         }
     }
     fn command(&self) -> Command {
-        let mut c = Command::new(env!("CARGO_BIN_EXE_relship"));
+        let mut c = Command::new(env!("CARGO_BIN_EXE_relship-lab"));
         c.arg("--project")
             .arg(&self.root)
             .env("CARGO_NET_OFFLINE", "true")

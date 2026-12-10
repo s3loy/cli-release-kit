@@ -130,7 +130,7 @@ impl Fixture {
                     .current_dir(&root),
             );
             let command = |action: &str| {
-                let mut command = Command::new(env!("CARGO_BIN_EXE_relship"));
+                let mut command = Command::new(env!("CARGO_BIN_EXE_relship-lab"));
                 command
                     .arg("--project")
                     .arg(&root)
@@ -852,7 +852,7 @@ fn tampering_and_output_overlap_fail_before_mutation_and_status_is_source_free()
     let saved = run::status(&output).unwrap();
     assert_eq!(saved.status, "draft_complete");
     let status = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(scratch.path().join("absent-source"))
             .args(["github", "status", "--output"])
@@ -866,7 +866,7 @@ fn tampering_and_output_overlap_fail_before_mutation_and_status_is_source_free()
     let displayed: Receipt = serde_json::from_slice(&status.stdout).unwrap();
     assert_eq!(displayed.plan_id, saved.plan_id);
     assert_eq!(displayed.status, saved.status);
-    let help = checked(Command::new(env!("CARGO_BIN_EXE_relship")).args(["github", "--help"]));
+    let help = checked(Command::new(env!("CARGO_BIN_EXE_relship-lab")).args(["github", "--help"]));
     let help = String::from_utf8(help.stdout).unwrap();
     for action in ["plan", "stage", "resume", "verify", "status"] {
         assert!(help.contains(action), "{help}");

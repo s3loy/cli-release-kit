@@ -506,7 +506,7 @@ fn changed_ci_toolchain_rejects_rebuild_before_opening_key_or_creating_attempt()
     cohort::io::write_json_atomic(&plan_path, &plan).unwrap();
     cohort::io::write_json_atomic(&schedule_path, &schedule).unwrap();
     let cli_output = f.base.join("failed-cli-attempt");
-    let refused = Command::new(env!("CARGO_BIN_EXE_relship"))
+    let refused = Command::new(env!("CARGO_BIN_EXE_relship-lab"))
         .current_dir(&f.root)
         .args(["ci", "run-job", "--config"])
         .arg(&config_path)
@@ -627,7 +627,7 @@ fn native_formats_require_only_the_owning_worker_packager_pin() {
 #[test]
 fn public_cli_plan_and_schedule_bind_schema_three_to_reviewed_protocol_four() {
     let f = Fixture::new();
-    let executable = env!("CARGO_BIN_EXE_relship");
+    let executable = env!("CARGO_BIN_EXE_relship-lab");
     let plan_path = f.base.join("cli-plan.json");
     checked(
         Command::new(executable)

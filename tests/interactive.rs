@@ -5,7 +5,7 @@ mod common;
 fn bare_nonterminal_invocation_shows_help_without_project_or_input() {
     let project = tempfile::tempdir().unwrap();
     for executable in [
-        env!("CARGO_BIN_EXE_relship"),
+        env!("CARGO_BIN_EXE_relship-lab"),
         env!("CARGO_BIN_EXE_cli-release-kit-engine"),
     ] {
         let result = Command::new(executable)
@@ -27,7 +27,7 @@ fn bare_nonterminal_invocation_shows_help_without_project_or_input() {
 fn explicit_interactive_entries_reject_pipes_before_project_discovery() {
     let project = tempfile::tempdir().unwrap();
     for entry in ["menu", "settings"] {
-        let result = Command::new(env!("CARGO_BIN_EXE_relship"))
+        let result = Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .current_dir(project.path())
             .env_clear()
             .env("PATH", project.path())
@@ -45,7 +45,7 @@ fn explicit_interactive_entries_reject_pipes_before_project_discovery() {
 #[test]
 fn explicit_json_commands_remain_source_free_and_noninteractive() {
     let project = tempfile::tempdir().unwrap();
-    let result = Command::new(env!("CARGO_BIN_EXE_relship"))
+    let result = Command::new(env!("CARGO_BIN_EXE_relship-lab"))
         .current_dir(project.path())
         .env_clear()
         .env("PATH", project.path())

@@ -164,7 +164,7 @@ fn partial_go_worker_and_candidate_rebuild_need_no_rust_sdk() {
     let unrelated = fixture.output("unrelated");
     fs::create_dir(&unrelated).unwrap();
     checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(&unrelated)
             .args(["status", "--json", "--output"])

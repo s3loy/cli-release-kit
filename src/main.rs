@@ -13,31 +13,45 @@ use std::{
 
 static FORCE_HUMAN: AtomicBool = AtomicBool::new(false);
 
-const TOP_LEVEL_HELP: &str = "\
-Quick start (first release):
-  1. relship init
-     Review release.toml, then commit it with the required source inputs.
-  2. relship doctor
-     Confirm the committed tree is ready to plan.
-  3. relship plan --output target/release-kit/plan.json
-  4. relship rehearse --plan target/release-kit/plan.json --output target/release-kit/attempt-1
-  5. relship verify --output target/release-kit/attempt-1
+const STABLE_TOP_LEVEL_HELP: &str = "\
+Quick start (supported 0.1 path):
+  relship init
+  relship doctor
+  relship plan --output target/release-kit/plan.json
+  relship rehearse --plan target/release-kit/plan.json --output target/release-kit/attempt-1
+  relship status --output target/release-kit/attempt-1
+  relship verify --output target/release-kit/attempt-1
+
+The default command intentionally exposes only the supported schema-1 Rust flow.
+Additional experimental commands are available through the separate `relship-lab`
+binary and are outside the 0.1 compatibility promise.
+
+Run `relship help <command>` for command-specific arguments.";
+
+const LAB_TOP_LEVEL_HELP: &str = "\
+Quick start (stable 0.1 path):
+  relship-lab init
+  relship-lab doctor
+  relship-lab plan --output target/release-kit/plan.json
+  relship-lab rehearse --plan target/release-kit/plan.json --output target/release-kit/attempt-1
+  relship-lab status --output target/release-kit/attempt-1
+  relship-lab verify --output target/release-kit/attempt-1
 
 Command groups:
-  Core workflow:   init, doctor, plan, rehearse, verify
-  Inspect:         status, build-info, targets
+  Stable path:     init, doctor, plan, rehearse, status, verify
+  Inspect:         build-info, targets
   Configure:       menu, settings, environment, migrate, runtime
   Delivery:        ci, github
   Advanced:        assign, worker, resume, export, import, keygen, rebuild, merge
 
-Run `relship help <command>` for command-specific arguments and examples.";
+Experimental commands do not inherit the 0.1 compatibility promise.
+Run `relship-lab help <command>` for command-specific arguments.";
 
 const TOP_LEVEL_TEMPLATE: &str = "\
 {before-help}{about-with-newline}
 {usage-heading} {usage}
 
-Options:
-{options}{after-help}";
+{all-args}{after-help}";
 
 mod interactive {
     include!("interactive.rs");
@@ -109,15 +123,122 @@ enum RuntimeCommand {
     },
 }
 
+// The stable and lab parsers share one execution engine. Keeping the parser
+// boundary here lets experimental modules move behind Cargo features later
+// without changing the supported command semantics.
 #[derive(Parser)]
 #[command(
     name = env!("CARGO_BIN_NAME"),
     version,
     about = "Release planning and artifact verification for Rust, Go and CMake C CLIs",
-    after_help = TOP_LEVEL_HELP,
+    after_help = STABLE_TOP_LEVEL_HELP,
     help_template = TOP_LEVEL_TEMPLATE
 )]
-struct Cli {
+struct StableCli {
+    #[arg(long, global = true, default_value = ".")]
+    project: PathBuf,
+    /// Prefer human-readable summaries where a command supports them.
+    #[arg(long, global = true)]
+    human: bool,
+    #[command(subcommand)]
+    command: Option<StableCommand>,
+}
+
+#[derive(Subcommand)]
+enum StableCommand {
+    /// Discover workspace binaries and create schema-1 release.toml without overwriting.
+    Init,
+    /// Inspect the schema-1 configuration and confirm the committed tree can be planned.
+    Doctor,
+    /// Resolve a source-bound schema-1 plan before any build.
+    Plan {
+        /// Save JSON to a fresh file; defaults to stdout.
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
+    /// Execute a saved schema-1 plan in a fresh attempt directory.
+    #[command(alias = "build")]
+    Rehearse {
+        #[arg(long)]
+        plan: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        /// Produce build-only evidence which offline verify will reject.
+        #[arg(long)]
+        skip_runtime: bool,
+    },
+    /// Inspect the last recorded schema-1 attempt without compilers or source checkout.
+    Status {
+        #[arg(long)]
+        output: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Check saved schema-1 inputs, receipt and exact artifact bytes without compilers/network.
+    Verify {
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// Experimental commands are provided by the separate `relship-lab` binary.
+    #[command(external_subcommand, hide = true)]
+    Experimental(Vec<String>),
+}
+
+impl TryFrom<StableCommand> for Command {
+    type Error = anyhow::Error;
+
+    fn try_from(command: StableCommand) -> Result<Self> {
+        Ok(match command {
+            StableCommand::Init => Command::Init {
+                builder: None,
+                directory: ".".into(),
+                app_version: None,
+                schema: Some(1),
+                cmake_target: Vec::new(),
+                configure_preset: None,
+                generator: None,
+            },
+            StableCommand::Doctor => Command::Doctor,
+            StableCommand::Plan { output } => Command::Plan {
+                environment: None,
+                protocol: None,
+                output,
+            },
+            StableCommand::Rehearse {
+                plan,
+                output,
+                skip_runtime,
+            } => Command::Rehearse {
+                plan,
+                output,
+                skip_runtime,
+                nfpm: None,
+                runtime: RuntimeArgs::default(),
+            },
+            StableCommand::Status { output, json } => Command::Status { output, json },
+            StableCommand::Verify { output } => Command::Verify {
+                output,
+                policy: None,
+            },
+            StableCommand::Experimental(args) => {
+                let command = args.first().map(String::as_str).unwrap_or("<command>");
+                anyhow::bail!(
+                    "`{command}` is not part of the stable relship interface; use `relship-lab {command} ...` for experimental commands"
+                )
+            }
+        })
+    }
+}
+
+#[derive(Parser)]
+#[command(
+    name = env!("CARGO_BIN_NAME"),
+    version,
+    about = "Release planning and artifact verification for Rust, Go and CMake C CLIs",
+    after_help = LAB_TOP_LEVEL_HELP,
+    help_template = TOP_LEVEL_TEMPLATE
+)]
+struct LabCli {
     #[arg(long, global = true, default_value = ".")]
     project: PathBuf,
     /// Prefer human-readable summaries where a command supports them.
@@ -589,14 +710,39 @@ enum GithubAuthCommand {
 }
 
 fn run() -> Result<()> {
-    let cli = Cli::parse();
+    if is_stable_entrypoint() {
+        run_stable()
+    } else {
+        run_lab()
+    }
+}
+
+fn is_stable_entrypoint() -> bool {
+    env!("CARGO_BIN_NAME") == "relship"
+}
+
+fn run_stable() -> Result<()> {
+    let cli = StableCli::parse();
+    FORCE_HUMAN.store(cli.human, Ordering::Relaxed);
+    match cli.command {
+        None => {
+            StableCli::command().print_help()?;
+            println!();
+            Ok(())
+        }
+        Some(command) => run_command(&cli.project, command.try_into()?),
+    }
+}
+
+fn run_lab() -> Result<()> {
+    let cli = LabCli::parse();
     FORCE_HUMAN.store(cli.human, Ordering::Relaxed);
     match cli.command {
         None => {
             if interactive_terminal() {
                 interactive::run(cli.project, interactive::Entry::Home)
             } else {
-                Cli::command().print_help()?;
+                LabCli::command().print_help()?;
                 println!();
                 Ok(())
             }
@@ -622,6 +768,82 @@ fn interactive_terminal() -> bool {
         && std::io::stdout().is_terminal()
         && std::io::stderr().is_terminal()
         && std::env::var_os("TERM").is_none_or(|value| value != "dumb")
+}
+
+fn ensure_stable_surface(root: &Path, command: &Command) -> Result<()> {
+    match command {
+        Command::Init {
+            builder,
+            directory,
+            app_version,
+            schema,
+            cmake_target,
+            configure_preset,
+            generator,
+        } => {
+            ensure!(
+                builder.is_none()
+                    && directory == "."
+                    && app_version.is_none()
+                    && schema.as_ref().is_some_and(|value| *value == 1)
+                    && cmake_target.is_empty()
+                    && configure_preset.is_none()
+                    && generator.is_none()
+                    && root.join("Cargo.toml").is_file(),
+                "the stable init command only supports a root Rust workspace; use `relship-lab init` for other adapters"
+            );
+        }
+        Command::Doctor => {
+            ensure_stable_schema(config_schema(root)?, "doctor")?;
+        }
+        Command::Plan {
+            environment,
+            protocol,
+            ..
+        } => {
+            ensure!(
+                environment.is_none() && protocol.is_none(),
+                "`relship plan` only exposes the stable schema-1 contract; use `relship-lab plan` for controlled environments or older protocols"
+            );
+            ensure_stable_schema(config_schema(root)?, "plan")?;
+        }
+        Command::Rehearse {
+            plan,
+            nfpm,
+            runtime,
+            ..
+        } => {
+            ensure!(
+                nfpm.is_none() && runtime.emulators.is_empty() && runtime.rootfs.is_empty(),
+                "native package and controlled-runtime replay options are experimental; use `relship-lab rehearse`"
+            );
+            ensure_stable_schema(json_schema(plan)?, "rehearse")?;
+        }
+        Command::Status { output, .. } => {
+            ensure_stable_schema(json_schema(&output.join("receipt.json"))?, "status")?;
+        }
+        Command::Verify { output, policy } => {
+            ensure!(
+                policy.is_none(),
+                "collection verification is experimental; use `relship-lab verify --policy ...`"
+            );
+            ensure_stable_schema(json_schema(&output.join("plan.json"))?, "verify")?;
+        }
+        _ => {
+            anyhow::bail!(
+                "this command is experimental and is only available through `relship-lab`"
+            );
+        }
+    }
+    Ok(())
+}
+
+fn ensure_stable_schema(schema: u64, command: &str) -> Result<()> {
+    ensure!(
+        schema == 1,
+        "`relship {command}` supports the stable schema-1 Rust flow only; use `relship-lab {command}` for schema {schema}"
+    );
+    Ok(())
 }
 
 fn run_command(project: &Path, command: Command) -> Result<()> {
@@ -660,6 +882,9 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
     } else {
         source::root(project)?
     };
+    if is_stable_entrypoint() {
+        ensure_stable_surface(&root, &command)?;
+    }
     eprintln!(
         "engine: {}/{}",
         env!("CARGO_PKG_NAME"),

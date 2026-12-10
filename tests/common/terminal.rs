@@ -61,7 +61,7 @@ impl Session {
                 "-c",
                 "\"$@\"; relship_test_status=$?; printf '\\nRELSHIP_TEST_DONE:%s\\n' \"$relship_test_status\"; IFS= read -r relship_test_ack; exit \"$relship_test_status\"",
                 "relship-terminal-test",
-                env!("CARGO_BIN_EXE_relship"),
+                env!("CARGO_BIN_EXE_relship-lab"),
             ])
             .arg("--project")
             .arg(project)

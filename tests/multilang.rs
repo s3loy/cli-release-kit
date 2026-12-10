@@ -185,7 +185,7 @@ impl Fixture {
     }
 
     fn command(&self, args: &[&str]) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_relship"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_relship-lab"));
         command
             .arg("--project")
             .arg(&self.root)
@@ -360,7 +360,7 @@ fn mixed_subdirectory_products_build_check_and_verify_without_compilers() {
     let absent_project = f.output("source-checkout-not-present");
     assert!(!absent_project.exists());
     let detached_status = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(absent_project)
             .args(["status", "--output"])
@@ -495,7 +495,7 @@ fn plan_is_portable_and_rehashed_command_tampering_is_rejected() {
             .arg(&other),
     );
     let cloned = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(&other)
             .arg("plan")

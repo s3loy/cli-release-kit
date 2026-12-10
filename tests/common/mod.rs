@@ -77,7 +77,7 @@ impl Fixture {
     }
 
     pub fn command(&self, args: &[&str]) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_relship"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_relship-lab"));
         command.arg("--project").arg(&self.root).args(args);
         command
     }

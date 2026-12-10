@@ -35,7 +35,7 @@ impl Fixture {
         Self { _temp: temp, root }
     }
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(&self.root)
             .args(args)

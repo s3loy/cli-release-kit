@@ -35,7 +35,7 @@ impl Sandbox {
     }
 
     fn command(&self) -> Command {
-        self.command_for(env!("CARGO_BIN_EXE_relship"))
+        self.command_for(env!("CARGO_BIN_EXE_relship-lab"))
     }
 
     fn command_for(&self, executable: &str) -> Command {
@@ -97,7 +97,7 @@ fn displayed(output: &Output) -> String {
 fn primary_and_legacy_binary_help_and_version_are_available_without_source_or_credentials() {
     let sandbox = Sandbox::new();
     for (executable, name) in [
-        (env!("CARGO_BIN_EXE_relship"), "relship"),
+        (env!("CARGO_BIN_EXE_relship-lab"), "relship-lab"),
         (
             env!("CARGO_BIN_EXE_cli-release-kit-engine"),
             "cli-release-kit-engine",
@@ -364,7 +364,7 @@ fn legacy_alias_preserves_source_free_status_and_exit_semantics() {
     let original_receipt = fs::read(snapshot.join("receipt.json")).unwrap();
     let mut results = Vec::new();
     for executable in [
-        env!("CARGO_BIN_EXE_relship"),
+        env!("CARGO_BIN_EXE_relship-lab"),
         env!("CARGO_BIN_EXE_cli-release-kit-engine"),
     ] {
         let output = checked(

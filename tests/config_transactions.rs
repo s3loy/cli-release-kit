@@ -171,7 +171,7 @@ fn help_describes_current_capabilities_without_obsolete_schema_restrictions() {
             "protocol-3 work",
         ),
     ] {
-        let output = Command::new(env!("CARGO_BIN_EXE_relship"))
+        let output = Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .args([command, "--help"])
             .output()
             .unwrap();

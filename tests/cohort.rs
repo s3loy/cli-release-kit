@@ -231,7 +231,7 @@ impl Fixture {
     }
 
     fn command(&self, action: &str) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_relship"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_relship-lab"));
         command
             .arg("--project")
             .arg(&self.root)
@@ -512,7 +512,7 @@ fn disjoint_workers_need_only_the_selected_language_and_status_needs_no_source()
     assert!(!f.root.exists());
     let detached = f.path("absent-project");
     let status = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(detached)
             .args(["status", "--output"])

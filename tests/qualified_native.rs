@@ -366,7 +366,7 @@ fn macos_arm64_cmake_builds_checks_resumes_and_verifies_export_offline() -> Resu
     fs::rename(&attempt, base.join("unavailable-attempt"))?;
     ensure!(!root.exists() && !attempt.exists() && !witness.build.exists());
     let offline = checked(
-        Command::new(env!("CARGO_BIN_EXE_relship"))
+        Command::new(env!("CARGO_BIN_EXE_relship-lab"))
             .arg("--project")
             .arg(base.join("no-checkout"))
             .arg("verify")
