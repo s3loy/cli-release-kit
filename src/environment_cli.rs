@@ -113,19 +113,54 @@ pub(super) fn run(root: &Path, command: EnvironmentCommand) -> Result<()> {
             from_ci,
             profile,
             sdk,
+            cmake_only,
             rust_version,
             go_version,
             output,
             apply,
         } => {
             let config = qualified::config::load(root)?;
+            ensure!(
+                !cmake_only || (from_ci.is_none() && profile.is_none() && sdk.is_none()),
+                "--cmake-only cannot be combined with --from-ci, --profile, or --sdk"
+            );
             let ci_path = root.join("release-ci.toml");
             let ci_snapshot = from_ci
                 .as_ref()
                 .filter(|path| root.join(path) == ci_path)
                 .map(|_| Snapshot::load_file(root, "release-ci.toml"))
                 .transpose()?;
-            let mut lock = if let Some(path) = from_ci {
+            let mut lock = if cmake_only {
+                ensure!(
+                    config.products.iter().all(|product| product.build.name() == "cmake"),
+                    "--cmake-only requires a configuration containing only CMake products"
+                );
+                ensure!(
+                    config.targets.len() == 1,
+                    "--cmake-only currently supports exactly one configured target"
+                );
+                let target = &config.targets[0];
+                let descriptor =
+                    qualified::plan::descriptor(target, &config.products[0].build)?;
+                ensure!(
+                    descriptor.os == "linux",
+                    "--cmake-only uses curated Linux profiles; import a reviewed SDK profile for {}",
+                    target
+                );
+                let mut profile = compatibility::Profile::linux_glibc217(
+                    compatibility::Architecture::parse(&descriptor.arch)?,
+                )?;
+                qualified::environment::freeze_linux_support(&mut profile)?;
+                let name = profile.id.clone();
+                qualified::environment::Lock {
+                    schema: 1,
+                    planning_tools: Default::default(),
+                    profiles: BTreeMap::from([(name.clone(), profile)]),
+                    targets: BTreeMap::from([(target.clone(), name)]),
+                    local_targets: BTreeMap::new(),
+                    build_tools: BTreeMap::new(),
+                }
+            } else if let Some(path) = from_ci {
                 let ci = if let Some(snapshot) = &ci_snapshot {
                     let ci = parse_ci(snapshot.text())?;
                     relship::ci::config::validate(&ci)?;

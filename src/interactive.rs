@@ -29,7 +29,7 @@ pub(super) fn run(project: PathBuf, entry: Entry) -> Result<()> {
         .and_then(|root| source::root(Path::new(root.trim())))
         .unwrap_or(project);
     let mut account = None;
-    println!("relship — interactive release preparation");
+    println!("{} — experimental release preparation", super::entrypoint());
     println!("Project: {}", path_label(&project));
     println!("Use arrow keys and Enter; Space selects multiple items. Esc or q returns.");
     println!("Text prompts: submit an empty value to cancel. Ctrl-C exits.\n");
@@ -683,8 +683,9 @@ fn edit_settings(document: &settings::Document) -> Result<()> {
     if confirm("Save exactly this release.toml proposal?")? {
         document.save(&proposal)?;
         println!(
-            "Saved {}. Review and commit the contract before planning; relship does not commit it.",
-            path_label(document.path())
+            "Saved {}. Review and commit the contract before planning; {} does not commit it.",
+            path_label(document.path()),
+            super::entrypoint()
         );
     }
     Ok(())

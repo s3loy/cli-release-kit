@@ -129,7 +129,6 @@ fn stderr(output: &Output) -> String {
 }
 
 fn doctor_report(output: &Output) -> Value {
-    assert_success("doctor", output);
     serde_json::from_slice(&output.stdout).unwrap()
 }
 
@@ -187,7 +186,10 @@ fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
     assert!(!stderr(&init).contains("kit: capture"));
 
     let human = fixture.cli(&["--human", "doctor"]);
-    assert_success("human doctor", &human);
+    assert!(
+        !human.status.success(),
+        "blocked doctor should exit non-zero"
+    );
     let human_stdout = String::from_utf8_lossy(&human.stdout);
     assert!(human_stdout.contains("relship doctor"), "{human_stdout}");
     assert!(human_stdout.contains("planning: blocked"), "{human_stdout}");
@@ -215,7 +217,9 @@ fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
     );
 
     fixture.commit("add release contract");
-    let ready = doctor_report(&fixture.cli(&["doctor"]));
+    let ready_output = fixture.cli(&["doctor"]);
+    assert_success("ready doctor", &ready_output);
+    let ready = doctor_report(&ready_output);
     assert_eq!(ready["ready_to_plan"], true);
     assert_eq!(ready["checks"]["planning"]["status"], "ok");
     assert!(
@@ -225,12 +229,28 @@ fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
             .contains("relship plan")
     );
 
-    let plan = fixture.cli(&["plan", "--output", "target/release-kit/plan.json"]);
+    fs::create_dir_all(fixture.root.join("target/release-kit/attempt-1")).unwrap();
+    let plan = fixture.cli(&[
+        "--human",
+        "plan",
+        "--output",
+        "target/release-kit/plan.json",
+    ]);
     assert_success("plan", &plan);
+    assert!(
+        String::from_utf8_lossy(&plan.stdout).contains("saved plan"),
+        "{}",
+        String::from_utf8_lossy(&plan.stdout)
+    );
     assert!(!stderr(&plan).contains("kit: capture"));
     assert!(
         stderr(&plan).contains("next: relship rehearse --plan"),
         "{}",
+        stderr(&plan)
+    );
+    assert!(
+        stderr(&plan).contains("attempt-2"),
+        "existing attempt should advance the hint: {}",
         stderr(&plan)
     );
     assert!(fixture.root.join("target/release-kit/plan.json").is_file());
@@ -245,7 +265,10 @@ fn missing_required_input_reports_a_recovery_action() {
     fixture.commit("add contract without lock");
 
     let doctor = fixture.cli(&["--human", "doctor"]);
-    assert_success("doctor", &doctor);
+    assert!(
+        !doctor.status.success(),
+        "blocked doctor should exit non-zero"
+    );
     let stdout = String::from_utf8_lossy(&doctor.stdout);
     assert!(
         stdout.contains("required tracked input: Cargo.lock"),
@@ -274,7 +297,7 @@ fn go_first_run_requires_version_and_reaches_plan() {
     let fixture = Fixture::go();
     let doctor = fixture.lab_cli(&["doctor"]);
     assert!(!doctor.status.success());
-    assert!(stderr(&doctor).contains("relship init"));
+    assert!(stderr(&doctor).contains("relship-lab init"));
 
     let init = fixture.lab_cli(&["init"]);
     assert!(!init.status.success());
@@ -285,11 +308,32 @@ fn go_first_run_requires_version_and_reaches_plan() {
     assert!(!stderr(&init).contains("kit: capture"));
     fixture.commit("add release contract");
 
-    let report = doctor_report(&fixture.lab_cli(&["doctor"]));
+    let doctor = fixture.lab_cli(&["doctor"]);
+    assert_success("go doctor", &doctor);
+    let report = doctor_report(&doctor);
     assert_eq!(report["schema"], 2);
     assert_eq!(report["ready_to_plan"], true);
     let plan = fixture.lab_cli(&["plan", "--output", "target/release-kit/plan.json"]);
     assert_success("go plan", &plan);
     assert!(!stderr(&plan).contains("kit: capture"));
     assert!(fixture.root.join("target/release-kit/plan.json").is_file());
+}
+
+#[test]
+fn go_human_doctor_reports_targets_and_blocked_exit() {
+    let fixture = Fixture::go();
+    let init = fixture.lab_cli(&["init", "--builder", "go", "--app-version", "1.2.3"]);
+    assert_success("go init", &init);
+    fixture.commit("add release contract");
+    fs::write(fixture.root.join("go.work"), "go 1.24\n\nuse .\n").unwrap();
+    fixture.commit("add unsupported workspace");
+
+    let output = fixture.lab_cli(&["--human", "doctor"]);
+    assert!(!output.status.success(), "blocked lab doctor should fail");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("relship-lab doctor"), "{stdout}");
+    assert!(stdout.contains("targets: "), "{stdout}");
+    assert!(!stdout.contains("targets: \n"), "{stdout}");
+    assert!(stdout.contains("planning: blocked"), "{stdout}");
+    assert!(stdout.contains("result: blocked"), "{stdout}");
 }

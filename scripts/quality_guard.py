@@ -31,7 +31,7 @@ LARGE_FILE_BASELINE: dict[str, int] = {
     'src/github/run.rs': 1447,
     'src/github/api.rs': 1518,
     'src/delivery/run.rs': 1524,
-    'src/main.rs': 2115,
+    'src/main.rs': 2102,
     'src/interactive.rs': 1380,
 }
 

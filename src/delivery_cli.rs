@@ -70,6 +70,21 @@ fn retry_builds(plan: &delivery::model::Plan, names: &[String]) -> Result<Vec<us
     }
 }
 
+fn planning_preflight(root: &Path) -> serde_json::Value {
+    match delivery::plan::create(root) {
+        Ok(_) => serde_json::json!({
+            "status": "ok",
+            "required_for_plan": true,
+            "detail": "A local plan can be created from the current committed source."
+        }),
+        Err(error) => serde_json::json!({
+            "status": "blocked",
+            "required_for_plan": true,
+            "detail": format!("{error:#}")
+        }),
+    }
+}
+
 pub(super) fn export_default(root: &Path, output: &Path) -> Result<()> {
     let plan = delivery::plan::load(&output.join("plan.json"))?;
     let result = output.join("result");
@@ -136,15 +151,19 @@ pub(super) fn run(root: &Path, command: Command) -> Result<()> {
             } else {
                 None
             };
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&serde_json::json!({
-                    "schema": 3, "execution_protocols": [4], "targets": config.targets,
-                    "toolchain": tools, "nfpm": nfpm, "publication_ready": false,
-                    "available": ["multi-format-plan", "payload-checkpoints", "package-checkpoints", "tar.gz", "zip", "deb", "rpm", "apk-v2", "pacman", "ipk", "offline-verify", "trusted-rebuild", "github-draft"],
-                    "unavailable": ["install-scripts", "services", "native-package-signing", "release-publish"]
-                }))?
-            );
+            let planning = planning_preflight(root);
+            let ready = planning["status"].as_str() == Some("ok");
+            let report = serde_json::json!({
+                "schema": 3, "execution_protocols": [4], "targets": config.targets,
+                "toolchain": tools, "nfpm": nfpm, "publication_ready": false,
+                "ready_to_plan": ready,
+                "checks": {"planning": planning},
+                "next_step": super::doctor_next_step(&planning),
+                "available": ["multi-format-plan", "payload-checkpoints", "package-checkpoints", "tar.gz", "zip", "deb", "rpm", "apk-v2", "pacman", "ipk", "offline-verify", "trusted-rebuild", "github-draft"],
+                "unavailable": ["install-scripts", "services", "native-package-signing", "release-publish"]
+            });
+            super::cli_report::print_doctor_report(&report)?;
+            super::cli_report::ensure_ready(ready)?;
         }
         Command::Plan { protocol, output, .. } => {
             ensure!(

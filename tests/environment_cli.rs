@@ -103,6 +103,69 @@ fn environment_import_preview_is_read_only_and_apply_needs_no_ci() {
 }
 
 #[test]
+fn environment_import_cmake_only_creates_curated_linux_lock() {
+    let fixture = Fixture::new();
+    let original = fs::read(fixture.root.join("release.toml")).unwrap();
+    success(fixture.run(&["environment", "import", "--cmake-only"]));
+    assert_eq!(
+        fs::read(fixture.root.join("release.toml")).unwrap(),
+        original
+    );
+    assert!(!fixture.root.join("release-env.lock").exists());
+    success(fixture.run(&["environment", "import", "--cmake-only", "--apply"]));
+    let config = relship::qualified::config::load(&fixture.root).unwrap();
+    assert_eq!(config.environment_lock.as_deref(), Some("release-env.lock"));
+    let lock =
+        environment::parse(&fs::read_to_string(fixture.root.join("release-env.lock")).unwrap())
+            .unwrap();
+    let profile = environment::profile_for_target_in(&lock, "linux-x86_64-gnu", true).unwrap();
+    assert_eq!(profile.os, "linux");
+    let encoded = serde_json::to_string(profile).unwrap();
+    assert!(encoded.contains("cmake"));
+    assert!(encoded.contains("perl"));
+}
+
+#[test]
+fn environment_import_cmake_only_rejects_non_gnu_linux_before_writing() {
+    let fixture = Fixture::new();
+    success(fixture.run(&["environment", "import", "--cmake-only", "--apply"]));
+    let config_path = fixture.root.join("release.toml");
+    let lock_path = fixture.root.join("release-env.lock");
+    let config = fs::read_to_string(&config_path)
+        .unwrap()
+        .replace("linux-x86_64-gnu", "linux-x86_64");
+    fs::write(&config_path, config).unwrap();
+    let config_before = fs::read(&config_path).unwrap();
+    let lock_before = fs::read(&lock_path).unwrap();
+
+    let output = fixture.run(&["environment", "import", "--cmake-only", "--apply"]);
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8_lossy(&output.stderr)
+            .contains("CMake requires a native GNU, Darwin or MSVC target")
+    );
+    assert_eq!(fs::read(&config_path).unwrap(), config_before);
+    assert_eq!(fs::read(&lock_path).unwrap(), lock_before);
+}
+
+#[test]
+fn environment_import_cmake_only_rejects_language_version_selection() {
+    let fixture = Fixture::new();
+    let before = fs::read(fixture.root.join("release.toml")).unwrap();
+    let output = fixture.run(&[
+        "environment",
+        "import",
+        "--cmake-only",
+        "--rust-version",
+        "1.96.0",
+        "--apply",
+    ]);
+    assert!(!output.status.success());
+    assert_eq!(fs::read(fixture.root.join("release.toml")).unwrap(), before);
+    assert!(!fixture.root.join("release-env.lock").exists());
+}
+
+#[test]
 fn environment_import_rejects_profile_target_conflicts_before_writing() {
     let fixture = Fixture::new();
     let mut profile = Profile::linux_glibc217(Architecture::Aarch64).unwrap();

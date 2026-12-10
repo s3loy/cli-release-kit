@@ -28,7 +28,7 @@ fn init_inspects_real_workspace_and_refuses_overwrite() {
     );
     let config = relship::config::load(&f.root).unwrap();
     assert_eq!(config.products[0].binaries, ["sparrow"]);
-    assert!(f.cli(&["doctor"]).status.success());
+    assert!(!f.cli(&["doctor"]).status.success());
     assert!(!f.cli(&["init"]).status.success());
 }
 

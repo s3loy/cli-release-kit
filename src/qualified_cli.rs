@@ -431,11 +431,26 @@ pub(super) fn run(root: &Path, command: Command) -> Result<()> {
                 configure_preset.as_deref(),
                 generator.as_deref(),
             )?;
+            let cli = super::entrypoint();
             println!(
                 "created {}; review source version, explicit targets and environment pins before committing the schema 5 contract",
                 path.display()
             );
-            compatibility_summary(&qualified::config::load(root)?)?;
+            let config = qualified::config::load(root)?;
+            compatibility_summary(&config)?;
+            if config
+                .products
+                .iter()
+                .all(|product| product.build.name() == "cmake")
+            {
+                println!(
+                    "next: for a curated Linux target, run `{cli} environment import --cmake-only --apply`; native macOS/Windows CMake requires a reviewed SDK profile"
+                );
+            } else {
+                println!(
+                    "next: import a reviewed environment profile or CI lock, then run `{cli} doctor`"
+                );
+            }
         }
         Command::Targets { builder: _, json } => {
             let targets = catalog::all()
@@ -483,10 +498,27 @@ pub(super) fn run(root: &Path, command: Command) -> Result<()> {
             }
         }
         Command::Doctor => {
-            let report = doctor(root)?;
-            println!("{}", serde_json::to_string_pretty(&report)?);
+            let mut report = doctor(root)?;
+            let ready = report["ready_to_plan"].as_bool() == Some(true);
+            let next = if ready {
+                format!(
+                    "run `{} plan --output target/release-kit/qualified-plan.json`",
+                    super::entrypoint()
+                )
+            } else {
+                format!(
+                    "resolve the first blocker, then rerun `{} doctor`",
+                    super::entrypoint()
+                )
+            };
+            report["next_step"] = serde_json::Value::String(next);
+            if super::human_output() {
+                super::cli_report::print_doctor_report(&report)?;
+            } else {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+            }
             ensure!(
-                report["ready_to_plan"].as_bool() == Some(true),
+                ready,
                 "preflight found planning blockers; inspect the doctor report"
             );
         }
@@ -507,7 +539,17 @@ pub(super) fn run(root: &Path, command: Command) -> Result<()> {
             let plan = qualified::plan::create_in(root, context)?;
             if let Some(output) = output {
                 write_new_json(root, &output, &plan)?;
-                println!("saved protocol 6 plan {} to {}", plan.id, output.display());
+                if super::human_output() {
+                    println!("saved protocol 6 plan {} to {}", plan.id, output.display());
+                }
+                eprintln!("engine: protocol 6 plan {} saved to {}", plan.id, output.display());
+                let attempt = super::cli_report::fresh_attempt_path(&output);
+                eprintln!(
+                    "next: {} rehearse --plan {} --output {}",
+                    super::entrypoint(),
+                    output.display(),
+                    attempt.display()
+                );
             } else {
                 println!("{}", serde_json::to_string_pretty(&plan)?);
             }
@@ -531,7 +573,17 @@ pub(super) fn run(root: &Path, command: Command) -> Result<()> {
             let selected = (0..plan.builds.len()).collect::<Vec<_>>();
             let receipt =
                 qualified::run::execute(root, &plan, &output, &selected, false, nfpm.as_deref())?;
-            println!("{}", serde_json::to_string_pretty(&receipt)?);
+            let value = serde_json::to_value(&receipt)?;
+            if super::human_output() {
+                super::cli_report::print_receipt_summary(&value, &output);
+            } else {
+                println!("{}", serde_json::to_string_pretty(&receipt)?);
+            }
+            eprintln!(
+                "next: {} verify --output {}",
+                super::entrypoint(),
+                output.display()
+            );
         }
         Command::Status { output, json } => {
             let receipt = qualified::run::status(&output)?;

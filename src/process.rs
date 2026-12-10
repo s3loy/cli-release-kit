@@ -215,7 +215,7 @@ impl Commands {
         #[cfg(not(unix))]
         let _ = disable_core;
         if announce {
-            eprintln!("kit: {label}");
+            eprintln!("progress: {label}");
         }
         let started = Instant::now();
         let spawned = command.spawn();

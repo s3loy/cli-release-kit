@@ -74,6 +74,21 @@ fn retry_builds(plan: &v5::model::Plan, names: &[String]) -> Result<Vec<usize>> 
     }
 }
 
+fn planning_preflight(root: &Path) -> serde_json::Value {
+    match v5::plan::create(root) {
+        Ok(_) => serde_json::json!({
+            "status": "ok",
+            "required_for_plan": true,
+            "detail": "A local plan can be created from the current committed source."
+        }),
+        Err(error) => serde_json::json!({
+            "status": "blocked",
+            "required_for_plan": true,
+            "detail": format!("{error:#}")
+        }),
+    }
+}
+
 pub(super) fn export_default(root: &Path, output: &Path) -> Result<()> {
     let plan = v5::plan::load(&output.join("plan.json"))?;
     let result = output.join("result");
@@ -168,12 +183,20 @@ pub(super) fn run(root: &Path, command: Command) -> Result<()> {
                 };
                 tools.insert(key, process::capture_spec(&cwd, &spec.argv, &spec.env, 60)?);
             }
-            println!(
-                "{}",
-                serde_json::to_string_pretty(
-                    &serde_json::json!({"schema":4,"execution_protocols":[5],"targets":config.targets,"toolchain":tools,"publication_ready":false})
-                )?
-            );
+            let planning = planning_preflight(root);
+            let ready = planning["status"].as_str() == Some("ok");
+            let report = serde_json::json!({
+                "schema":4,
+                "execution_protocols":[5],
+                "targets":config.targets,
+                "toolchain":tools,
+                "publication_ready":false,
+                "ready_to_plan":ready,
+                "checks":{"planning":planning},
+                "next_step":super::doctor_next_step(&planning)
+            });
+            super::cli_report::print_doctor_report(&report)?;
+            super::cli_report::ensure_ready(ready)?;
         }
         Command::Plan { protocol, output, .. } => {
             ensure!(

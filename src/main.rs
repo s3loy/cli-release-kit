@@ -8,10 +8,7 @@ use std::{
     fs::{self, OpenOptions},
     io::{IsTerminal, Write},
     path::{Path, PathBuf},
-    sync::atomic::{AtomicBool, Ordering},
 };
-
-static FORCE_HUMAN: AtomicBool = AtomicBool::new(false);
 
 const STABLE_TOP_LEVEL_HELP: &str = "\
 Quick start (supported 0.1 path):
@@ -29,7 +26,7 @@ binary and are outside the 0.1 compatibility promise.
 Run `relship help <command>` for command-specific arguments.";
 
 const LAB_TOP_LEVEL_HELP: &str = "\
-Quick start (stable 0.1 path):
+Quick start (experimental entry):
   relship-lab init
   relship-lab doctor
   relship-lab plan --output target/release-kit/plan.json
@@ -38,7 +35,7 @@ Quick start (stable 0.1 path):
   relship-lab verify --output target/release-kit/attempt-1
 
 Command groups:
-  Stable path:     init, doctor, plan, rehearse, status, verify
+  Shared commands: init, doctor, plan, rehearse, status, verify
   Inspect:         build-info, targets
   Configure:       menu, settings, environment, migrate, runtime
   Delivery:        ci, github
@@ -52,6 +49,15 @@ const TOP_LEVEL_TEMPLATE: &str = "\
 {usage-heading} {usage}
 
 {all-args}{after-help}";
+
+mod cli_report {
+    include!("cli_report.rs");
+}
+
+use cli_report::{
+    doctor_next_step, entrypoint, fresh_attempt_path, human_age, human_output, print_doctor_report,
+    print_receipt_summary, recovery_hint, set_human,
+};
 
 mod interactive {
     include!("interactive.rs");
@@ -76,6 +82,9 @@ enum EnvironmentCommand {
         profile: Option<PathBuf>,
         #[arg(long)]
         sdk: Option<PathBuf>,
+        /// Generate a curated Linux CMake-only lock for the configured target.
+        #[arg(long, conflicts_with_all = ["from_ci", "profile", "sdk", "rust_version", "go_version"])]
+        cmake_only: bool,
         #[arg(long)]
         rust_version: Option<String>,
         #[arg(long)]
@@ -130,7 +139,7 @@ enum RuntimeCommand {
 #[command(
     name = env!("CARGO_BIN_NAME"),
     version,
-    about = "Release planning and artifact verification for Rust, Go and CMake C CLIs",
+    about = "Stable schema-1 release rehearsal for committed Rust CLI workspaces",
     after_help = STABLE_TOP_LEVEL_HELP,
     help_template = TOP_LEVEL_TEMPLATE
 )]
@@ -310,7 +319,7 @@ enum Command {
         builder: Option<String>,
         #[arg(long, default_value = ".")]
         directory: String,
-        /// Go application version; never inferred from the Go toolchain version.
+        /// Application version for Go or CMake; never inferred from the toolchain version.
         #[arg(long)]
         app_version: Option<String>,
         #[arg(long, value_parser = clap::value_parser!(u32).range(1..=5))]
@@ -723,7 +732,7 @@ fn is_stable_entrypoint() -> bool {
 
 fn run_stable() -> Result<()> {
     let cli = StableCli::parse();
-    FORCE_HUMAN.store(cli.human, Ordering::Relaxed);
+    set_human(cli.human);
     match cli.command {
         None => {
             StableCli::command().print_help()?;
@@ -736,7 +745,7 @@ fn run_stable() -> Result<()> {
 
 fn run_lab() -> Result<()> {
     let cli = LabCli::parse();
-    FORCE_HUMAN.store(cli.human, Ordering::Relaxed);
+    set_human(cli.human);
     match cli.command {
         None => {
             if interactive_terminal() {
@@ -1005,10 +1014,11 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                 );
                 plan::initialize(&root)?
             };
+            let cli = entrypoint();
             println!("created {}; review and commit the contract", path.display());
             println!("next: commit the reviewed contract and required source inputs, then run:");
-            println!("  relship doctor");
-            println!("  relship plan --output target/release-kit/plan.json");
+            println!("  {cli} doctor");
+            println!("  {cli} plan --output target/release-kit/plan.json");
         }
         Command::Doctor => {
             if config_schema(&root)? == 2 {
@@ -1035,7 +1045,12 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                         "protocol_3_available": ["worker-assignments", "worker-transfer", "unit-resume", "candidate-import", "trusted-rebuild", "ed25519-signing", "policy-merge", "github-draft"],
                         "unavailable": ["native-packages", "release-publish", "github-oidc", "go-workspaces", "cgo"]
                 });
+                let ready = report["ready_to_plan"].as_bool() == Some(true);
                 print_doctor_report(&report)?;
+                ensure!(
+                    ready,
+                    "preflight found planning blockers; inspect the doctor report"
+                );
                 return Ok(());
             }
             let config = config::load(&root)?;
@@ -1078,7 +1093,12 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                     "available": ["local-plan", "cargo-build", "tar.gz", "zip", "sha256", "offline-verify"],
                     "unavailable": ["native-packages", "worker-transfer", "resume", "publication", "signing"]
             });
+            let ready = report["ready_to_plan"].as_bool() == Some(true);
             print_doctor_report(&report)?;
+            ensure!(
+                ready,
+                "preflight found planning blockers; inspect the doctor report"
+            );
         }
         Command::Plan {
             output, protocol, ..
@@ -1116,10 +1136,16 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                     .open(&path)?;
                 out.write_all(&bytes)?;
                 out.write_all(b"\n")?;
+                if human_output() {
+                    println!("saved plan {plan_id} to {}", path.display());
+                }
                 eprintln!("engine: plan {} saved to {}", plan_id, path.display());
+                let attempt = fresh_attempt_path(&path);
                 eprintln!(
-                    "next: relship rehearse --plan {} --output target/release-kit/attempt-1",
-                    path.display()
+                    "next: {} rehearse --plan {} --output {}",
+                    entrypoint(),
+                    path.display(),
+                    attempt.display()
                 );
             } else {
                 println!("{}", String::from_utf8(bytes)?);
@@ -1132,22 +1158,40 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
             nfpm: _,
             ..
         } => {
-            if json_schema(&path)? == 2 {
+            let receipt = if json_schema(&path)? == 2 {
                 let receipt =
                     v2::run::execute(&root, &v2::plan::load(&path)?, &output, skip_runtime)?;
-                println!("{}", serde_json::to_string_pretty(&receipt)?);
+                let value = serde_json::to_value(&receipt)?;
+                if human_output() {
+                    print_receipt_summary(&value, &output);
+                } else {
+                    println!("{}", serde_json::to_string_pretty(&receipt)?);
+                }
+                value
             } else {
                 let receipt = execute::run(&root, &plan::load(&path)?, &output, skip_runtime)?;
-                println!("{}", serde_json::to_string_pretty(&receipt)?);
-            }
+                let value = serde_json::to_value(&receipt)?;
+                if human_output() {
+                    print_receipt_summary(&value, &output);
+                } else {
+                    println!("{}", serde_json::to_string_pretty(&receipt)?);
+                }
+                value
+            };
             if skip_runtime {
                 eprintln!(
-                    "next: rerun without --skip-runtime before `relship verify --output {}`",
+                    "next: rerun without --skip-runtime before `{} verify --output {}`",
+                    entrypoint(),
                     output.display()
                 );
             } else {
-                eprintln!("next: relship verify --output {}", output.display());
+                eprintln!(
+                    "next: {} verify --output {}",
+                    entrypoint(),
+                    output.display()
+                );
             }
+            let _ = receipt;
         }
         Command::Status { output, json } => {
             if json_schema(&output.join("receipt.json"))? == 3 {
@@ -1156,11 +1200,11 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                     println!("{}", serde_json::to_string_pretty(&receipt)?);
                 } else {
                     println!(
-                        "{}: last recorded {} ({} completed units, updated {} ms since Unix epoch)",
+                        "{}: last recorded {} ({} completed units, updated {})",
                         receipt.plan_id,
                         receipt.status,
                         receipt.units.len(),
-                        receipt.updated_at_ms
+                        human_age(receipt.updated_at_ms)
                     );
                     for invocation in &receipt.invocations {
                         println!("invocation {}: {}", invocation.id, invocation.status);
@@ -1192,8 +1236,10 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                     println!("{}", serde_json::to_string_pretty(&receipt)?);
                 } else {
                     println!(
-                        "{}: last recorded state {} (updated {} ms since Unix epoch)",
-                        receipt.plan_id, receipt.status, receipt.updated_at_ms
+                        "{}: last recorded state {} (updated {})",
+                        receipt.plan_id,
+                        receipt.status,
+                        human_age(receipt.updated_at_ms)
                     );
                     if receipt.finished_at_ms.is_none() {
                         println!(
@@ -1223,10 +1269,25 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                 if json {
                     println!("{}", serde_json::to_string_pretty(&receipt)?);
                 } else {
-                    println!(
-                        "{}: {} (schema 1 has no task-level status)",
-                        receipt.plan_id, receipt.status
-                    );
+                    println!("{}: {}", receipt.plan_id, receipt.status);
+                    println!("archives: {}", receipt.artifacts.len());
+                    println!("publication ready: {}", receipt.publication_ready);
+                    let result = output.join(&receipt.status);
+                    if result.exists() {
+                        println!("result: {}", result.display());
+                    }
+                    let logs = output.join("logs");
+                    if logs.exists() {
+                        println!("logs: {}", logs.display());
+                    }
+                    if let Some(error) = &receipt.error {
+                        println!("error: {error}");
+                        println!(
+                            "next: inspect {} and rerun `{} rehearse` with a fresh output directory",
+                            logs.display(),
+                            entrypoint()
+                        );
+                    }
                 }
             }
         }
@@ -1967,90 +2028,6 @@ fn write_new_json<T: serde::Serialize>(
     Ok(())
 }
 
-fn print_doctor_report(report: &serde_json::Value) -> Result<()> {
-    if FORCE_HUMAN.load(Ordering::Relaxed) || std::io::stdout().is_terminal() {
-        let schema = report["schema"].as_u64().unwrap_or_default();
-        let targets = report["targets"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(serde_json::Value::as_str)
-            .collect::<Vec<_>>()
-            .join(", ");
-        let planning = &report["checks"]["planning"];
-        println!("relship doctor");
-        println!("schema: {schema}");
-        println!("targets: {targets}");
-        println!(
-            "planning: {}",
-            planning["status"].as_str().unwrap_or("not checked")
-        );
-        if let Some(detail) = planning["detail"].as_str() {
-            println!("reason: {}", detail.trim());
-        }
-        println!(
-            "publication ready: {}",
-            report["publication_ready"].as_bool().unwrap_or(false)
-        );
-        if let Some(next) = report["next_step"].as_str() {
-            println!("next: {next}");
-        }
-    } else {
-        println!("{}", serde_json::to_string_pretty(report)?);
-    }
-    Ok(())
-}
-
-fn doctor_next_step(planning: &serde_json::Value) -> String {
-    if planning["status"].as_str() == Some("ok") {
-        return "run `relship plan --output target/release-kit/plan.json`".into();
-    }
-    let detail = planning["detail"].as_str().unwrap_or_default();
-    if let Some(path) = detail.strip_prefix("required tracked input: ") {
-        return format!(
-            "track and commit `{}`, then rerun `relship doctor`",
-            path.trim()
-        );
-    }
-    if detail.contains("requires a clean committed source tree") {
-        return "commit or clean the listed source changes, then rerun `relship doctor`".into();
-    }
-    if let Some(path) =
-        detail.strip_prefix("ignored input outside target/ is not covered by source identity: ")
-    {
-        return format!(
-            "move `{}` below `target/` or remove it, then rerun `relship doctor`",
-            path.trim()
-        );
-    }
-    "resolve the planning blocker shown above, then rerun `relship doctor`".into()
-}
-
-fn recovery_hint(error: &anyhow::Error) -> Option<String> {
-    let message = format!("{error:#}");
-    if let Some(input) = message
-        .split("required tracked input: ")
-        .nth(1)
-        .and_then(|value| value.lines().next())
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-    {
-        return Some(format!(
-            "add and commit required input `{input}`, then rerun the command"
-        ));
-    }
-    if message.contains("release planning requires a clean committed source tree") {
-        return Some("commit or clean the listed source changes, then rerun the command".into());
-    }
-    if message.contains("release.toml already exists") {
-        return Some("review the existing release.toml, then run `relship doctor`".into());
-    }
-    if message.contains("release.toml not found") {
-        return None;
-    }
-    None
-}
-
 fn doctor_planning_check(root: &Path, schema: u64) -> Result<serde_json::Value> {
     let result = match schema {
         1 => plan::create(root).map(|_| ()),
@@ -2075,8 +2052,9 @@ fn config_schema(root: &std::path::Path) -> Result<u64> {
     let path = config::safe_join(root, "release.toml")?;
     ensure!(
         path.is_file(),
-        "release.toml not found in {}; run `relship init` first",
-        root.display()
+        "release.toml not found in {}; run `{} init` first",
+        root.display(),
+        entrypoint()
     );
     let value: toml::Value = toml::from_str(
         &fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?,

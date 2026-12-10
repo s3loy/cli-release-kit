@@ -283,6 +283,7 @@ fn edit_environment(project: &Path) -> Result<()> {
         from_ci,
         profile,
         sdk,
+        cmake_only: false,
         rust_version,
         go_version,
         output: "release-env.lock".into(),
@@ -294,6 +295,7 @@ fn edit_environment(project: &Path) -> Result<()> {
             from_ci,
             profile,
             sdk,
+            cmake_only,
             rust_version,
             go_version,
             output,
@@ -308,6 +310,7 @@ fn edit_environment(project: &Path) -> Result<()> {
                 from_ci,
                 profile,
                 sdk,
+                cmake_only,
                 rust_version,
                 go_version,
                 output,
@@ -431,7 +434,8 @@ fn runtime_mode_name(mode: WindowsRuntimeMode) -> &'static str {
 
 fn show_windows_runtime_inputs(project: &Path) -> Result<()> {
     println!(
-        "Advanced SDK curation: relship ci inspect-windows-runtime --sdk <sdk.json> --arch <x86_64|aarch64> --directory <SDK-redist-directory> --license <SDK-license-file> --mode <follow-project|static|dynamic>. Repeat --directory and --license for additional inputs. Review the provider and license pins in the build environment profile."
+        "Advanced SDK curation: {} ci inspect-windows-runtime --sdk <sdk.json> --arch <x86_64|aarch64> --directory <SDK-redist-directory> --license <SDK-license-file> --mode <follow-project|static|dynamic>. Repeat --directory and --license for additional inputs. Review the provider and license pins in the build environment profile.",
+        super::super::entrypoint()
     );
     let cfg = qualified::config::load(project)?;
     let profiles = if cfg.environment_lock.is_some() {
