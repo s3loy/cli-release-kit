@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/s3loy/cli-release-kit/security/advisories/new
+    about: Report suspected vulnerabilities privately, not in a public issue.
+  - name: Support and failure-report guide
+    url: https://github.com/s3loy/cli-release-kit/blob/main/docs/support.md#reporting-a-failure
+    about: Read what evidence to collect before opening a defect.

@@ -1,5 +1,10 @@
 # Controlled environments and Linux compatibility
 
+> **Experimental `relship-lab` surface.** This guide is outside the 0.1
+> support promise. The intended entry is `relship-lab`; references to
+> `relship` remain implementation names until final integration evidence
+> proves the split. See [experimental](experimental.md).
+
 Schema 5 / execution protocol 6 adds a CMake C adapter, pinned Linux x86_64 and
 ARM64 build profiles, native macOS and Windows SDK expectations, Windows static
 CRT and app-local dynamic CRT delivery, final-package validation, and independent

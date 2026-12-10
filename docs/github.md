@@ -1,5 +1,10 @@
 # GitHub draft uploads and recovery
 
+> **Experimental `relship-lab` surface.** This guide is outside the 0.1
+> support promise. The intended entry is `relship-lab`; references to
+> `relship` remain implementation names until final integration evidence
+> proves the split. See [experimental](experimental.md).
+
 The GitHub adapter consumes a complete, policy-authorized
 [worker collection](workers.md#merge-the-complete-set). It uploads its selected
 artifacts and original `SHA256SUMS` to a draft on GitHub.com. Protocol 3 archive

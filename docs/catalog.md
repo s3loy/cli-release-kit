@@ -1,5 +1,10 @@
 # Target catalog and runtime evidence
 
+> **Experimental `relship-lab` surface.** This guide is outside the 0.1
+> support promise. The intended entry is `relship-lab`; references to
+> `relship` remain implementation names until final integration evidence
+> proves the split. See [experimental](experimental.md).
+
 Schema 4 selects targets by canonical catalog ID. Each ID describes a builder,
 compiler target, CPU/FPU baseline, libc and C ABI. Protocol 5 binds that descriptor
 and each format's package profile into the plan, payload records and package

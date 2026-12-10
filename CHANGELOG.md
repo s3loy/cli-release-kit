@@ -15,14 +15,24 @@ and artifacts exist.
 - A manual and `v*` tag-triggered workflow now builds native Linux, macOS, and
   Windows release archives in GitHub Actions.
 - Release archives include the canonical `relship` binary, license, README,
-  changelog, security policy, and build provenance. Each archive has a SHA-256
-  checksum, and a separate manifest checks every archive from all matrix jobs.
+  changelog, security policy, artifact instructions, and build provenance. Each
+  archive has a SHA-256 checksum, and a separate manifest checks every archive
+  from all matrix jobs.
 - Added a security reporting policy and a pull request release-impact checklist.
+- Added a product-maturity scorecard, engineering-quality gates, support and
+  lifecycle policy, release checklist, artifact-consumption guide, and
+  structured bug-report template.
+- Split the product entry points: `relship` now exposes only the supported
+  schema-1 flow, while `relship-lab` carries experimental commands. Both binaries
+  are installed from source and included in release workflow artifacts.
 
 ### Changed
 
 - Cargo package metadata now identifies the canonical GitHub repository and
   project homepage.
+- README and support documentation now lead with the narrow schema-1 source
+  installation path and keep experimental capabilities out of the stable
+  quickstart.
 
 ### Security
 

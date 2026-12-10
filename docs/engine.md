@@ -30,10 +30,12 @@ The plan records declared/source identity, not proof of every ambient build inpu
 
 ## First-use diagnostics
 
-Run one of `relship init`, `relship init --builder go --app-version VERSION`,
-or an explicit schema initializer. Initialization prints the generated contract
-and the next commands to run. Review that file together with the required source
-inputs, commit them, and then run `relship doctor` before `relship plan`.
+For the stable path, run `relship init`. Builder flags, non-default schemas, and
+other experimental initializers belong to the `relship-lab` surface described in
+[experimental](experimental.md); do not use them as part of the stable
+quickstart. Initialization prints the generated contract and the next commands
+to run. Review that file together with the required source inputs, commit them,
+and then run `relship doctor` before `relship plan`.
 
 `doctor` is read-only and still succeeds for work in progress so it can explain
 what is missing. For schema 1 and 2 contracts its JSON report includes

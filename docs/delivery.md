@@ -1,5 +1,10 @@
 # Multiple delivery formats (schema 3 / protocol 4)
 
+> **Experimental `relship-lab` surface.** This guide is outside the 0.1
+> support promise. The intended entry is `relship-lab`; references to
+> `relship` remain implementation names until final integration evidence
+> proves the split. See [experimental](experimental.md).
+
 This guide retains the schema-3 / protocol-4 contract. For canonical target IDs,
 ARMv6/v7 and x86-32 compiler profiles, and explicit native or controlled-emulator
 runtime evidence, use [schema 4 / protocol 5](catalog.md). Its builds retain the

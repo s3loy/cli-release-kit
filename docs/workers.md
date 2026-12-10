@@ -1,5 +1,10 @@
 # Worker results, recovery and trusted preparation
 
+> **Experimental `relship-lab` surface.** This guide is outside the 0.1
+> support promise. The intended entry is `relship-lab`; references to
+> `relship` remain implementation names until final integration evidence
+> proves the split. See [experimental](experimental.md).
+
 Execution protocol 3 uses the existing schema 2 `release.toml`. It adds worker
 assignments, completed-unit checkpoints, candidate imports and policy-authorized
 result collections. A unit is one product and target combination. Each worker

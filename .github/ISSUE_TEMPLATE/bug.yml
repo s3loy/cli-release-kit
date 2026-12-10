@@ -1,0 +1,76 @@
+name: Bug report
+description: Report a reproducible relship defect with sanitized evidence
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, private source, or unreviewed build artifacts.
+        Report suspected vulnerabilities through the private security link.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Stable relship schema-1 local Rust path
+        - Experimental relship-lab surface
+        - Compatibility alias cli-release-kit-engine
+        - Legacy Python cli-release-kit
+        - Documentation, workflow, or packaging
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and source identity
+      description: Output of relship --version and the affected Git commit or tag.
+      placeholder: relship 0.1.0; commit 59613faa
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host and target
+      description: Operating system, architecture, Rust target, and toolchain.
+      placeholder: Linux ARM64; aarch64-unknown-linux-gnu; Rust 1.96.0
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and exit code
+      description: Paste the exact command, working directory, and exit code.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and sanitized evidence
+      description: Include the first actionable error, report.json or relevant log excerpt, and whether verified/, build-only/, or no result was produced.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Doctor and repository state
+      description: Include sanitized output from relship doctor, git rev-parse HEAD, and git status --short.
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I removed secrets, private source, and unreviewed artifacts.
+          required: true
+        - label: I understand that local results are not hosted CI or production-release evidence.
+          required: true

@@ -1,5 +1,10 @@
 # Interactive terminal
 
+> **Experimental `relship-lab` surface.** This guide is outside the 0.1
+> support promise. The intended entry is `relship-lab`; references to
+> `relship` remain implementation names until final integration evidence
+> proves the split. See [experimental](experimental.md).
+
 Run `relship` in a terminal to open the integrated menu. `relship menu` opens
 the same menu explicitly; `relship settings` opens project settings first.
 Use `--project PATH` to work with another project.

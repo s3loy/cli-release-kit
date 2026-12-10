@@ -1,5 +1,10 @@
 # Rust and Go consumer contract (schema 2)
 
+> **Experimental `relship-lab` surface.** This guide is outside the 0.1
+> support promise. The intended entry is `relship-lab`; references to
+> `relship` remain implementation names until final integration evidence
+> proves the split. See [experimental](experimental.md).
+
 Schema 2 gives Rust and Go CLI products the same source identity, task plan,
 artifact checks and attempt inspection. This guide describes its original serial
 execution protocol 2. [Worker protocol 3](workers.md) uses the same consumer

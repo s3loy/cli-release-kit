@@ -21,7 +21,9 @@ A newer number is not automatically more stable.
 ## Current matrix
 
 The following is the implemented dispatch matrix for `relship 0.1.0`. Only the
-first row is in the 0.1 support promise.
+first row is in the 0.1 support promise. The product target moves all other rows
+behind the experimental `relship-lab` entry; the final integration report must
+prove that split before it is treated as available.
 
 | `release.toml` schema | Saved plan/receipt | Execution path | Product status |
 | --- | --- | --- | --- |
@@ -41,9 +43,16 @@ receipts become valid under the new contract.
 
 ### Command names
 
-`relship` is the canonical command. The `cli-release-kit-engine` binary name is
-retained as a compatibility entry point for existing callers. New documentation
-uses `relship` unless a task specifically exercises the alias.
+`relship` is the only supported command and the canonical name. The
+`relship-lab` binary is the intended experimental entry for schemas and
+protocols outside the first row of the matrix. Experimental commands are not a
+0.1 compatibility promise merely because they are reachable from a development
+binary.
+
+The `cli-release-kit-engine` binary name is retained as a compatibility entry
+point for existing Rust callers. New documentation uses `relship` unless a task
+specifically exercises the alias. The alias receives no new user-facing feature
+path and is announced for at least one pre-1.0 minor release before removal.
 
 The legacy Python command is a separate deliverable. Its `0.1.0.dev0` version,
 installation, and release boundary do not imply compatibility with the Rust
@@ -86,6 +95,8 @@ new contract where saved records would otherwise be ambiguous, provide a clear
 rejection/error, and document the migration path. Removing a schema or protocol
 requires a release note and a migration window; it is not an internal cleanup.
 
+Upgrade, deprecation, and support channels are defined in [support](support.md).
+
 ## Common mistakes
 
 - Treating a plan schema number as a `release.toml` schema number.
@@ -98,4 +109,5 @@ requires a release note and a migration window; it is not an internal cleanup.
   resolution, upgrade, service behavior, or package-signature trust.
 
 See [status](status.md) for the current evidence boundary and
-[roadmap](roadmap.md) for the promotion gates.
+[roadmap](roadmap.md) for the promotion gates. Releasable workflows follow the
+[release checklist](releasing.md).

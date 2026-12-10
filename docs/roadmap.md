@@ -9,9 +9,11 @@ the source state being shipped.
 The supported 0.1 path remains the schema-1 local Rust archive flow. Before the
 project presents a broader 0.1 release, all of the following need to be true.
 
-1. **One advertised entry point.** The README and CLI lead with the supported
-   path. Experimental schemas and protocols remain reachable only when the user
-   explicitly selects them and receives a clear compatibility boundary.
+1. **One stable entry point.** The README, CLI help, tests, and release notes
+   lead with `relship`. Experimental schemas and protocols are isolated behind
+   `relship-lab` and reachable only with an explicit experimental boundary. A
+   built lab binary, its help output, and its tests must be recorded before the
+   split is considered complete.
 2. **Fresh-checkout proof.** A clean clone can install or build the engine,
    restore tracked inputs, produce a plan, rehearse, and verify without relying
    on ignored files or local state.
@@ -24,12 +26,18 @@ project presents a broader 0.1 release, all of the following need to be true.
 5. **Failure proof.** Tampered archives, extra files, changed source inputs, and
    skipped runtime checks remain rejected; the failure paths retain useful
    logs and do not expose a success selection.
-6. **Distribution decision.** The project either publishes a reproducible engine
-   installation path with reviewed URL/hash/source identity metadata, or states
-   plainly that source installation remains the only supported acquisition mode.
+6. **Distribution decision.** For 0.1, source installation is the only supported
+   acquisition mode. Release-workflow archives remain reviewable evidence
+   candidates until a separately authorized publication changes that decision.
+   Any later binary distribution must have reviewed URL/hash/source identity
+   metadata and a downloaded-artifact acceptance record.
 7. **Documentation check.** README, status, compatibility, and the linked guides
    agree on stable, experimental, and unavailable behavior. No local result is
    described as hosted, production, or six-platform acceptance.
+8. **Maturity evidence.** The current [maturity scorecard](maturity.md) is
+   updated against the release commit. A score of 9/10 requires the weighted
+   threshold, current-source evidence, a hosted CI result, and a consumed
+   release-artifact run; workflow definitions and local tests do not qualify.
 
 ## Promotion gates for experimental paths
 

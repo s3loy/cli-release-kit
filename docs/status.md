@@ -1,6 +1,6 @@
 # 0.1 status, support, and evidence
 
-Updated: 2026-12-09. This page describes the product boundary for the source
+Updated: 2026-12-10. This page describes the product boundary for the source
 tree that reports `relship 0.1.0`. The dated result files are historical and
 remain bound to the source identities they record.
 
@@ -17,6 +17,13 @@ This is a local release-planning and artifact-verification promise. It is not a
 promise that every implemented language, target, package format, worker path,
 CI workflow, or delivery adapter is ready for production use. The project is a
 pre-release and has no published `relship` distribution.
+
+The supported entry point is `relship`; experimental commands are exposed by
+the separate `relship-lab` binary. Both binaries are built from the same engine,
+and source installation installs both. Only `relship` is part of the 0.1
+support promise. The current score and remaining gaps are tracked in
+[maturity](maturity.md); installation and lifecycle details are in
+[support](support.md).
 
 ## Support layers
 
@@ -55,10 +62,16 @@ Those records qualify the fixtures, consumers, hosts, and source identities
 listed in the files. They do not establish Windows, macOS x86_64, Linux
 x86_64, arbitrary large workspaces, or every Cargo dependency shape.
 
+The concise host support matrix is in [support](support.md#support-matrix).
+Other host and target combinations remain unqualified even when the source
+builds successfully.
+
 ### Experimental
 
 The code contains the following paths, but they are outside the 0.1 support
-promise until the roadmap gates are met:
+promise until the roadmap gates are met. They are the intended contents of the
+experimental `relship-lab` entry, subject to final integration evidence. The
+guide index is [experimental](experimental.md).
 
 | Surface | Current evidence and boundary |
 | --- | --- |
@@ -110,4 +123,5 @@ When changing the engine, plan, fixture, or documented acceptance scope, rerun
 the relevant command or record the gap explicitly. The [roadmap](roadmap.md)
 defines the evidence required before a path is promoted. The
 [compatibility guide](compatibility.md) defines what existing saved records and
-configuration versions mean.
+configuration versions mean. [Quality gates](quality.md) defines the evidence
+required for an engineering-quality claim.

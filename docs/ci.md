@@ -1,5 +1,10 @@
 # Reviewed consumer CI
 
+> **Experimental `relship-lab` surface.** This guide is outside the 0.1
+> support promise. The intended entry is `relship-lab`; references to
+> `relship` remain implementation names until final integration evidence
+> proves the split. See [experimental](experimental.md).
+
 The CI adapter generates reviewed GitHub Actions workflows from
 `release-ci.toml`. Schema 2, 3, and 4 Rust/Go consumers retain execution protocols
 3, 4, and 5 with their existing GitHub draft adapter. Schema 5 adds protocol 6
