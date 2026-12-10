@@ -38,7 +38,7 @@ A high test count alone cannot raise this score.
 
 ## Audit state
 
-This score applies to source commit `2ab73982c5d3d8c28a011c6c0bec34e1ac47e14e`
+This score applies to source commit `26697bf9e9f220ff9b19f5b923d1e7089c9e1864`
 and the evidence summarized in [integration-results.json](integration-results.json).
 It is a **9/10 maturity score for the declared 0.1 pre-release scope**, not a
 claim that experimental paths or public publication are production-ready.

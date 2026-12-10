@@ -34,7 +34,7 @@ A quality claim is rejected when:
 ## Scorecard
 
 The engineering score uses fixed weights. Current audit state is source commit
-`2ab73982c5d3d8c28a011c6c0bec34e1ac47e14e`, with the machine-readable evidence
+`26697bf9e9f220ff9b19f5b923d1e7089c9e1864`, with the machine-readable evidence
 in [integration-results.json](integration-results.json).
 
 | Dimension | Weight | 9/10 requirement | Current evidence | Score |

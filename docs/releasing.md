@@ -91,7 +91,7 @@ evidence.
 
 The release workflow may build and upload Actions artifacts. It does not publish
 a GitHub Release or promote an artifact into the support matrix. Hosted run
-[48456964037](https://github.com/s3loy/cli-release-kit/actions/runs/48456964037)
-passed for commit `2ab7398`; all three artifacts were downloaded and verified,
+[48460277373](https://github.com/s3loy/cli-release-kit/actions/runs/48460277373)
+passed for commit `26697bf`; all three artifacts were downloaded and verified,
 but they remain evidence candidates until a release decision explicitly names
 them supported distributions.
