@@ -90,6 +90,8 @@ evidence.
 ## Current boundary
 
 The release workflow may build and upload Actions artifacts. It does not publish
-a GitHub Release or promote an artifact into the support matrix. The project has
-not completed a hosted release run for the current commit, so release artifacts
-are currently reviewable build outputs rather than a supported distribution.
+a GitHub Release or promote an artifact into the support matrix. Hosted run
+[48456964037](https://github.com/s3loy/cli-release-kit/actions/runs/48456964037)
+passed for commit `2ab7398`; all three artifacts were downloaded and verified,
+but they remain evidence candidates until a release decision explicitly names
+them supported distributions.

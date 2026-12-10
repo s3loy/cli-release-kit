@@ -15,7 +15,10 @@ rebuilding.
 The entry-point split is implemented: `relship` exposes only the supported
 schema-1 flow, while a separate `relship-lab` binary exposes experimental
 commands. Experimental command reachability does not promote it into the 0.1
-support promise.
+support promise. The current evidence-backed score is **9/10 for product
+maturity and 9/10 for engineering quality within that declared pre-release
+scope**; see [integration evidence](docs/integration-results.json),
+[maturity](docs/maturity.md), and [quality](docs/quality.md).
 
 ## Install from source
 

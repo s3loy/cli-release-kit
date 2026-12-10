@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "date": "2026-12-10",
+  "source_commit": "2ab73982c5d3d8c28a011c6c0bec34e1ac47e14e",
+  "engine": {
+    "package": "relship",
+    "version": "0.1.0",
+    "binaries": ["relship", "relship-lab", "cli-release-kit-engine"]
+  },
+  "local_acceptance": {
+    "host": "macos-aarch64",
+    "source_install": {
+      "status": "passed",
+      "relship_version": "relship 0.1.0",
+      "relship_lab_version": "relship-lab 0.1.0"
+    },
+    "stable_fixture": {
+      "status": "verified",
+      "publication_ready": false
+    },
+    "real_consumer": {
+      "name": "git-cliff",
+      "version": "2.14.2",
+      "target": "aarch64-apple-darwin",
+      "status": "verified",
+      "publication_ready": false,
+      "artifact": "git-cliff-2.14.2-aarch64-apple-darwin.tar.gz",
+      "artifact_sha256": "835bc9dd8d1655861cef73fbcb7b3169ec31e46edbceaafd1135de3de0836bbd"
+    }
+  },
+  "hosted": {
+    "main_ci": {
+      "run": "48456947137",
+      "url": "https://github.com/s3loy/cli-release-kit/actions/runs/48456947137",
+      "status": "passed",
+      "jobs": ["repository-checks", "rust-engine", "windows-native-subset", "legacy-native-packages"]
+    },
+    "security": {
+      "run": "48456947193",
+      "url": "https://github.com/s3loy/cli-release-kit/actions/runs/48456947193",
+      "status": "passed",
+      "jobs": ["source quality baseline", "RustSec dependencies"]
+    },
+    "fuzz": {
+      "run": "48456947226",
+      "url": "https://github.com/s3loy/cli-release-kit/actions/runs/48456947226",
+      "status": "passed",
+      "targets": ["release_config", "json_records", "archive_zip", "archive_tar_gz", "safe_join"]
+    },
+    "release": {
+      "run": "48456964037",
+      "url": "https://github.com/s3loy/cli-release-kit/actions/runs/48456964037",
+      "status": "passed",
+      "jobs": ["package (macos)", "package (linux)", "package (windows)", "checksum manifest"]
+    }
+  },
+  "release_artifacts": {
+    "downloaded_and_verified": true,
+    "artifacts": [
+      {
+        "name": "relship-0.1.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "1c4c6e45068d41aa273c286655802c7099b671932bebf468fc0b68c373ddfd9c"
+      },
+      {
+        "name": "relship-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "c153e1bc6f7764f26641aac123f797e0b635d8c12bfca82563cecbe7fc1c3d8a"
+      },
+      {
+        "name": "relship-0.1.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "190c283b5849a00b822fd0e5e4e39f099bce2362f7b6d645e45ce79e5e28b9ba"
+      }
+    ],
+    "macos_binary_smoke": {
+      "relship": "relship 0.1.0",
+      "relship-lab": "relship-lab 0.1.0"
+    },
+    "combined_manifest_verified": true,
+    "archive_members_verified": true
+  },
+  "security": {
+    "cargo_audit_product": "passed",
+    "cargo_audit_fuzz": "passed",
+    "open_dependabot_alerts": 0,
+    "immutable_action_references": 23
+  },
+  "quality": {
+    "rust_tests_listed": 603,
+    "source_lines": 57176,
+    "unsafe_or_panic_baseline_occurrences": 86,
+    "largest_qualified_module_lines": 492,
+    "largest_delivery_module_lines": 541,
+    "fuzz_targets": 5
+  },
+  "scores": {
+    "product_maturity": 9.0,
+    "engineering_implementation": 9.0,
+    "scope": "declared 0.1 pre-release support boundary"
+  },
+  "limitations": [
+    "No tag, GitHub Release, crate, or other public distribution has been published",
+    "Windows remains a native test subset rather than a qualified stable runtime",
+    "Linux ARM64 real-consumer records predate the integrated source and are historical",
+    "Experimental schemas, workers, package formats, and delivery paths remain outside the support promise"
+  ]
+}

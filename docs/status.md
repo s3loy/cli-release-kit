@@ -21,8 +21,10 @@ pre-release and has no published `relship` distribution.
 The supported entry point is `relship`; experimental commands are exposed by
 the separate `relship-lab` binary. Both binaries are built from the same engine,
 and source installation installs both. Only `relship` is part of the 0.1
-support promise. The current score and remaining gaps are tracked in
-[maturity](maturity.md); installation and lifecycle details are in
+support promise. The current evidence-backed score is 9/10 for both product
+maturity and engineering quality within this declared scope. The evidence is in
+[integration-results.json](integration-results.json), the rubric is in
+[maturity](maturity.md) and [quality](quality.md), and lifecycle details are in
 [support](support.md).
 
 ## Support layers
@@ -69,9 +71,8 @@ builds successfully.
 ### Experimental
 
 The code contains the following paths, but they are outside the 0.1 support
-promise until the roadmap gates are met. They are the intended contents of the
-experimental `relship-lab` entry, subject to final integration evidence. The
-guide index is [experimental](experimental.md).
+promise until the roadmap gates are met. They are exposed by the experimental
+`relship-lab` entry. The guide index is [experimental](experimental.md).
 
 | Surface | Current evidence and boundary |
 | --- | --- |

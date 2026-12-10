@@ -38,5 +38,11 @@ and artifacts exist.
 
 - Updated `zip` to 9.0.5 to address the open Dependabot advisories for unsafe
   extraction, parser differentials, and decompression denial of service.
+- Updated `serde_json` to 1.0.157, `zstd` to 0.14.5, `rustix` to 1.1.6, and
+  `ed25519-dalek`/`curve25519-dalek` to patched releases. RustSec audits for the
+  product and fuzz lockfiles now pass with zero open Dependabot alerts.
+- Added deterministic fuzz targets for configuration, JSON, TOML, TAR.GZ, ZIP,
+  and safe-path boundaries, plus CI-enforced unsafe/panic and module-size
+  baselines.
 
 [Unreleased]: https://github.com/s3loy/cli-release-kit/commits/main

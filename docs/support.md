@@ -29,11 +29,11 @@ passing record for one combination does not qualify another.
 
 | Host and consumer target | 0.1 status | Current evidence | Boundary |
 | --- | --- | --- | --- |
-| macOS ARM64 (`aarch64-apple-darwin`) | Qualified local path | Schema-1 fixture acceptance in [engine-results.json](engine-results.json) | Fixture evidence; arbitrary Cargo dependency graphs are not qualified. |
-| Linux ARM64 (`aarch64-unknown-linux-gnu`) | Qualified local path | `git-cliff 2.14.2` and `xh 0.26.2` consumer acceptance in [engine-consumer-results.json](engine-consumer-results.json) | Two recorded Rust consumers and their declared hosts only. |
-| Linux x86_64 | Not qualified for the stable path | Workflow and compatibility experiments exist, but no current stable-path consumer acceptance is recorded | Do not infer support from CI job names. |
+| macOS ARM64 (`aarch64-apple-darwin`) | Qualified current path | [integration-results.json](integration-results.json) records source installation, stable fixture verification, and a current-source `git-cliff 2.14.2` consumer run | Arbitrary dependency graphs and other macOS architectures are not implied. |
+| Linux x86_64 | Qualified current fixture path | Hosted [repository checks](https://github.com/s3loy/cli-release-kit/actions/runs/48456947137) pass the stable fresh-clone and workspace fixture E2E | Fixture qualification does not establish every real Linux consumer or package manager. |
+| Linux ARM64 (`aarch64-unknown-linux-gnu`) | Historical only | Earlier `git-cliff 2.14.2` and `xh 0.26.2` records remain in [engine-consumer-results.json](engine-consumer-results.json) | The integrated source has not re-run these consumers, so this is not a current stable claim. |
 | macOS x86_64 | Not qualified | No stable-path acceptance record | Source builds do not create support. |
-| Windows x86_64 | Not qualified | A Windows native subset exists in CI | Build, planning, and runtime qualification are incomplete. |
+| Windows x86_64 | Not qualified for stable runtime | Hosted CI covers a native Windows subset and release packaging | Build and planning evidence does not establish stable runtime behavior. |
 | Other hosts, targets, or cross-compilation | Not supported for 0.1 | No matching evidence | Use an experimental guide only after accepting its contract. |
 
 For a qualified host, the stable consumer shape is a committed Rust Cargo
