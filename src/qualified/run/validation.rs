@@ -82,12 +82,13 @@ pub(super) fn validate_package(
         source::snapshot_with_policy(&checkout, &p.config.source.submodules)? == p.source,
         "validation checkout differs from source identity"
     );
-    let check_inputs = acquire_tools(
-        &product.inputs,
-        &out.join(format!("check-inputs/{}", build.product)),
-    )?;
+    let check_inputs;
     let environment_id = if let Some(runtime) = p.runtimes.get(&v.environment) {
         let (host, observed) = image(&runtime.image, &invocation)?;
+        check_inputs = acquire_tools(
+            &product.inputs,
+            &out.join(format!("check-inputs/{}", build.product)),
+        )?;
         observed_environment = EnvironmentObservation::Container {
             host: host.clone(),
             image: observed.clone(),
@@ -333,6 +334,10 @@ pub(super) fn validate_package(
             v.environment == build.profile.id,
             "unknown native validation environment"
         );
+        check_inputs = acquire_tools(
+            &product.inputs,
+            &out.join(format!("check-inputs/{}", build.product)),
+        )?;
         let extracted = workspace.join("extracted");
         private(&extracted)?;
         extract_archive(

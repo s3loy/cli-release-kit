@@ -71,10 +71,23 @@ pub(super) fn image(
         "inspect",
         &BTreeMap::new(),
     )?;
-    Ok((
-        host,
-        ContainerImageObservation::from_docker_inspect(&value, pin)?,
-    ))
+    let observed = ContainerImageObservation::from_docker_inspect(&value, pin)?;
+    c.run(
+        &[
+            "docker".into(),
+            "run".into(),
+            "--rm".into(),
+            "--network".into(),
+            "none".into(),
+            "--entrypoint".into(),
+            "/bin/true".into(),
+            pin.reference.clone(),
+        ],
+        "runtime-preflight",
+        &BTreeMap::new(),
+    )
+    .context("container runtime preflight failed before tool acquisition")?;
+    Ok((host, observed))
 }
 
 pub(super) fn portable_path(path: &Path) -> String {

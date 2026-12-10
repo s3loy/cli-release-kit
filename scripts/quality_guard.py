@@ -20,11 +20,11 @@ FILE_LINE_LIMIT = 1_200
 # shrink them at any time; growth or a newly oversized file requires deliberate
 # review and a baseline update.
 LARGE_FILE_BASELINE: dict[str, int] = {
-    'src/compatibility/acquire.rs': 1834,
+    'src/compatibility/acquire.rs': 1671,
     'src/cmake.rs': 1689,
     'src/ci/render.rs': 1308,
     'src/interactive_catalog.rs': 1342,
-    'src/interactive_qualified.rs': 1503,
+    'src/interactive_qualified.rs': 1507,
     'src/v2/builder.rs': 1794,
     'src/v5/run.rs': 1687,
     'src/cohort/run.rs': 1257,
@@ -32,7 +32,7 @@ LARGE_FILE_BASELINE: dict[str, int] = {
     'src/github/api.rs': 1518,
     'src/delivery/run.rs': 1524,
     'src/main.rs': 2115,
-    'src/interactive.rs': 1379,
+    'src/interactive.rs': 1380,
 }
 
 # Keys are (repository-relative path, category, normalized source line). Values
@@ -62,7 +62,7 @@ ALLOWLIST: dict[tuple[str, str, str], tuple[int, str]] = {
     ('src/compatibility/acquire.rs', 'panic-like', "let basename = child.rsplit('/').next().unwrap();"): (1, 'Reviewed prior call-site invariant; pinned because malformed input must not reach this unwrap.'),
     ('src/compatibility/acquire.rs', 'panic-like', "let top = name.split('/').next().unwrap();"): (1, 'Reviewed prior call-site invariant; pinned because malformed input must not reach this unwrap.'),
     ('src/compatibility/acquire.rs', 'panic-like', 'tops.first().unwrap().to_string()'): (1, 'Reviewed prior call-site invariant; pinned because malformed input must not reach this unwrap.'),
-    ('src/compatibility/acquire.rs', 'unsafe', 'metadata.uid() == unsafe { libc::geteuid() } && metadata.mode() & 0o022 == 0,'): (1, 'Reviewed OS/FFI boundary; call-site pointer, layout and lifetime invariants remain mandatory.'),
+    ('src/compatibility/acquire/cache.rs', 'unsafe', 'metadata.uid() == unsafe { libc::geteuid() } && metadata.mode() & 0o022 == 0,'): (1, 'Reviewed OS/FFI boundary; call-site pointer, layout and lifetime invariants remain mandatory.'),
     ('src/compatibility/environment.rs', 'panic-like', 'let tools = matches.into_iter().next().unwrap().tools;'): (1, 'Reviewed prior call-site invariant; pinned because malformed input must not reach this unwrap.'),
     ('src/delivery/config.rs', 'panic-like', "legacy::relative(path.strip_prefix('/').unwrap())?;"): (1, 'Reviewed prior call-site invariant; pinned because malformed input must not reach this unwrap.'),
     ('src/delivery/inspect/metadata.rs', 'panic-like', 'let target = &mut result.get_mut(key).unwrap()[0];'): (1, 'Reviewed prior call-site invariant; pinned because malformed input must not reach this unwrap.'),

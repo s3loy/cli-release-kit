@@ -58,11 +58,12 @@ pub(super) fn stage(
     private(&payload)?;
     let mut tools = env_tools(&b.profile).to_vec();
     tools.extend(product.inputs.clone());
-    let inputs = acquire_tools(&tools, &out.join("inputs").join(&b.id))?;
+    let inputs;
     let environment;
     let container = match &b.profile.environment {
         Environment::LinuxContainer { image: pin, .. } => {
             let (h, o) = image(pin, inv)?;
+            inputs = acquire_tools(&tools, &out.join("inputs").join(&b.id))?;
             environment = EnvironmentObservation::Container {
                 host: h.clone(),
                 image: o.clone(),
@@ -70,6 +71,7 @@ pub(super) fn stage(
             Some((pin.clone(), h, o))
         }
         Environment::NativeSdk { sdk, .. } => {
+            inputs = acquire_tools(&tools, &out.join("inputs").join(&b.id))?;
             environment = EnvironmentObservation::NativeSdk {
                 sdk: native_sdk(sdk, &b.profile, inv)?,
             };
