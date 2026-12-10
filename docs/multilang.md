@@ -1,9 +1,9 @@
 # Rust and Go consumer contract (schema 2)
 
 > **Experimental `relship-lab` surface.** This guide is outside the 0.1
-> support promise. The intended entry is `relship-lab`; references to
-> `relship` remain implementation names until final integration evidence
-> proves the split. See [experimental](experimental.md).
+> support promise. Use `relship-lab` for the commands below; the stable
+> `relship` binary rejects experimental commands with a migration hint. See
+> [experimental](experimental.md).
 
 Schema 2 gives Rust and Go CLI products the same source identity, task plan,
 artifact checks and attempt inspection. This guide describes its original serial
@@ -15,7 +15,8 @@ remains false.
 
 Schema 1 Rust configurations and saved plans retain their existing reader and
 execution path. The Python entry point remains available. Use `relship` for the
-Rust engine.
+supported schema-1 Rust path and `relship-lab` for the experimental schema-2
+surface described here.
 
 [Schema 5 / protocol 6](linux-compatibility-design.md) adds controlled Rust/Go
 environments and CMake C, with independent Linux x86_64/ARM64 glibc-2.17 build
@@ -32,10 +33,10 @@ by your products. Start from the consumer's Git root:
 
 ```sh
 # Go: choose the application version explicitly.
-relship init --builder go --app-version 1.2.3
+relship-lab init --builder go --app-version 1.2.3
 
 # Rust: opt in to schema 2, optionally selecting a workspace subdirectory.
-relship init --builder rust --directory rust-cli
+relship-lab init --builder rust --directory rust-cli
 ```
 
 Run one initialization command. It refuses to overwrite `release.toml`.
@@ -55,14 +56,14 @@ Commit the reviewed configuration and all required source, manifest, dependency
 and hook files. Ignore `target/` before using it for plans or attempts. Then run:
 
 ```sh
-relship doctor
-relship plan --output target/release-kit/plan.json
-relship rehearse \
+relship-lab doctor
+relship-lab plan --output target/release-kit/plan.json
+relship-lab rehearse \
   --plan target/release-kit/plan.json \
   --output target/release-kit/attempt-1
-relship status --output target/release-kit/attempt-1
-relship status --output target/release-kit/attempt-1 --json
-relship verify --output target/release-kit/attempt-1
+relship-lab status --output target/release-kit/attempt-1
+relship-lab status --output target/release-kit/attempt-1 --json
+relship-lab verify --output target/release-kit/attempt-1
 ```
 
 Use a new plan filename and attempt directory for each run. The attempt parent
@@ -81,7 +82,7 @@ initializer. Go still requires `--app-version`. A CMake project supplies both th
 application version and executable mapping:
 
 ```sh
-relship init --schema 5 --builder cmake --app-version 1.2.3 \
+relship-lab init --schema 5 --builder cmake --app-version 1.2.3 \
   --cmake-target bird=bird_cli
 ```
 
@@ -91,7 +92,7 @@ SDK inputs for local planning or CI. This configuration also supports pinned
 recursive submodules and per-product version output matching. See the
 [environment guide](environments.md) for setup and preparation commands.
 
-To review an existing schema-4 project, use `relship migrate --schema 5`. Add
+To review an existing schema-4 project, use `relship-lab migrate --schema 5`. Add
 `--apply` after reviewing the displayed conversion. The
 backup and old plans retain their original contracts. The
 [controlled-environment guide](linux-compatibility-design.md) defines the current

@@ -30,6 +30,22 @@ and artifacts exist.
 
 - Cargo package metadata now identifies the canonical GitHub repository and
   project homepage.
+- Experimental guides and next-step prompts now consistently use
+  `relship-lab`; the default `relship` help describes its Rust-only stable scope.
+- `doctor` exits non-zero when planning is blocked, and human output now reports
+  targets, required blockers, attempts, archives, and recovery actions.
+- Recorded the bounded glibc 2.17 x86_64 feasibility run and clarified that the
+  Linux x86_64 stable path is fixture-qualified, not a real-consumer claim.
+
+### Fixed
+
+- Multi-Product Rust hints select a fresh attempt directory instead of suggesting
+  an existing `attempt-1`.
+- CMake-only Linux users can generate a reviewed environment lock with
+  `relship-lab environment import --cmake-only`.
+- Tool cache directories are created with private permissions regardless of the
+  caller's umask, and Docker runtime preflight now runs before bulky tool input
+  acquisition.
 - README and support documentation now lead with the narrow schema-1 source
   installation path and keep experimental capabilities out of the stable
   quickstart.

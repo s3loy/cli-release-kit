@@ -60,8 +60,10 @@ relship status --output target/release-kit/attempt-1
 relship verify --output target/release-kit/attempt-1
 ```
 
-`doctor` must report that the checkout is ready to plan before you continue. A
-passing attempt exposes `verified/` containing the archive and `SHA256SUMS`.
+`doctor` must report that the checkout is ready to plan before you continue.
+Planning blockers now make `doctor` exit non-zero, so scripts must inspect the
+exit status as well as the report. A passing attempt exposes `verified/`
+containing the archive and `SHA256SUMS`.
 `--skip-runtime` produces `build-only/`; `verify` rejects that result by design.
 Use a new attempt directory for every run.
 
@@ -73,6 +75,17 @@ Verify the saved archive before handing it to another tool:
 
 Use `shasum -a 256 -c SHA256SUMS` on macOS. The exact schema-1 fields and source
 rules are in the [engine contract](docs/engine.md#implemented-schema-1).
+
+For a workspace with multiple products, each product normally produces its own
+archive. Its binaries are stored at the archive root, and each product's checks
+run separately against that product's extracted directory through
+`KIT_ARCHIVE_DIR`. This differs from installing every workspace binary into one
+shared package.
+
+`--project` selects the source checkout but does not change the process working
+directory. Relative `--plan`, `--output`, and policy paths are resolved from the
+directory where you invoke `relship`. Run commands from the project root or pass
+absolute paths when invoking it elsewhere.
 
 ## Support boundary
 

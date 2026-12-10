@@ -1,9 +1,9 @@
 # Controlled environments and Linux compatibility
 
 > **Experimental `relship-lab` surface.** This guide is outside the 0.1
-> support promise. The intended entry is `relship-lab`; references to
-> `relship` remain implementation names until final integration evidence
-> proves the split. See [experimental](experimental.md).
+> support promise. Use `relship-lab` for the commands below; the stable
+> `relship` binary rejects experimental commands with a migration hint. See
+> [experimental](experimental.md).
 
 Schema 5 / execution protocol 6 adds a CMake C adapter, pinned Linux x86_64 and
 ARM64 build profiles, native macOS and Windows SDK expectations, Windows static
@@ -42,8 +42,8 @@ Older configurations and saved records keep their original dispatch. To review
 an upgrade from catalog schema 4, run:
 
 ```sh
-relship migrate --schema 5
-relship migrate --schema 5 --apply
+relship-lab migrate --schema 5
+relship-lab migrate --schema 5 --apply
 ```
 
 The first command only displays the conversion. Applying it preserves the exact
@@ -87,10 +87,10 @@ running CMake for discovery. Supply the application version and each delivered
 binary's executable target explicitly:
 
 ```sh
-relship init --builder cmake --schema 5 \
+relship-lab init --builder cmake --schema 5 \
   --directory . --app-version 1.2.3 \
   --cmake-target bird=bird_cli --configure-preset release
-relship settings
+relship-lab settings
 ```
 
 Repeat `--cmake-target BINARY=TARGET` for multiple commands. Omit
@@ -265,7 +265,7 @@ for projects without a lock, in `release-ci.toml.environments`. Capture the
 expectation on the native worker with `ci inspect-sdk`.
 
 ```sh
-relship ci inspect-sdk --id reviewed-sdk --version SDK_VERSION \
+relship-lab ci inspect-sdk --id reviewed-sdk --version SDK_VERSION \
   --root /absolute/sdk-root --root /absolute/compiler-root \
   --tool /absolute/compiler-root/bin/clang
 ```
@@ -320,7 +320,7 @@ file-level investigation. A mismatch reports the changed root
 paths and retains `native-sdk.json` in the failed invocation for diagnosis;
 that observation does not qualify the SDK or authorize new pins.
 
-Import the SDK JSON into an environment lock with `relship environment import
+Import the SDK JSON into an environment lock with `relship-lab environment import
 --sdk sdk.json`, adding an exact compiler version for Rust or Go. For legacy
 selection, store the object in an environment keyed by an exact target or native
 host, for example `environments.macos-aarch64.environment.sdk`. Its enclosing profile
@@ -405,7 +405,7 @@ The advanced source-free inspector curates explicit SDK redistributable
 directories and license files:
 
 ```sh
-relship ci inspect-windows-runtime --sdk reviewed-sdk.json --arch x86_64 \
+relship-lab ci inspect-windows-runtime --sdk reviewed-sdk.json --arch x86_64 \
   --directory 'C:/reviewed-msvc/redist/x64' \
   --license 'C:/reviewed-msvc/licenses/redist.txt' --mode dynamic
 ```
@@ -474,14 +474,14 @@ changes require a new plan. All required validations must pass; protocol 6
 rejects `--skip-runtime` and legacy emulator/rootfs overrides.
 
 ```sh
-relship doctor
-relship plan --protocol 6 --output target/release-kit/qualified-plan.json
-relship rehearse --plan target/release-kit/qualified-plan.json \
+relship-lab doctor
+relship-lab plan --protocol 6 --output target/release-kit/qualified-plan.json
+relship-lab rehearse --plan target/release-kit/qualified-plan.json \
   --output target/release-kit/qualified-attempt
-relship status --output target/release-kit/qualified-attempt --json
-relship verify --output target/release-kit/qualified-attempt
-relship resume --output target/release-kit/qualified-attempt
-relship export --attempt target/release-kit/qualified-attempt \
+relship-lab status --output target/release-kit/qualified-attempt --json
+relship-lab verify --output target/release-kit/qualified-attempt
+relship-lab resume --output target/release-kit/qualified-attempt
+relship-lab export --attempt target/release-kit/qualified-attempt \
   --output target/release-kit/qualified-result
 ```
 
@@ -498,7 +498,7 @@ behavior. An unsigned attempt has no authenticated producer identity and keeps
 ## Generated CI and independent sealing
 
 Set `execution-protocol = 6` in `release-ci.toml`, supply reviewed engine HTTPS
-URLs/SHA256 pins for every selected host, and regenerate with `relship ci
+URLs/SHA256 pins for every selected host, and regenerate with `relship-lab ci
 generate`. If the product selects an environment lock, set the same lock
 reference in CI. The [CI guide](ci.md#protocol-6-controlled-environments-and-sealing)
 describes the required profiles and commands. The workflow dispatch is bound to
@@ -556,7 +556,7 @@ ZIP each passed a version check and three product checks, including the tracked
 preset's effect and a source-owned script using expanded source/archive
 environment values. Completed resume preserved the receipt and validation
 inventory without executing new build/check commands. The exported transport
-then passed the relship CLI verifier with cleared environment and empty PATH
+then passed the relship-lab CLI verifier with cleared environment and empty PATH
 after the original source and attempt were moved and their recorded build paths
 became unavailable. The separate official CMake bundle signature/cache check
 also passed.
@@ -584,7 +584,7 @@ The [hosted Linux comparison](linux-compatibility-results.json) retains the olde
 same-compiler Ubuntu experiment. Its observed GLIBC_2.34/2.39 requirements and
 older-userspace failures belong to those source-built x86_64 artifacts. The
 [baseline experiment plan](linux-baseline-experiments.md) and its controls remain
-separate from relship integration acceptance. Neither establishes ARM64 runtime,
+separate from relship-lab integration acceptance. Neither establishes ARM64 runtime,
 native macOS/Windows SDK acceptance, or the independent generated sealing flow.
 
 The implementation reuses Cargo/Go, CMake File API/presets, existing OCI images,

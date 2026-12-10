@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "date": "2026-11-17",
+  "status": "passed",
+  "scope": "Native x86_64 manual glibc 2.17 baseline feasibility experiment for Rust, pure Go and CMake-built C; not product integration or package publication",
+  "repository": "s3loy/cli-release-kit-acceptance",
+  "branch": "acceptance/linux-baseline-20261117",
+  "commit": "b8d0e18b3c78cd541babaf9a8b75cdbb9ac0e6d5",
+  "run_id": 43955451714,
+  "run_url": "https://github.com/s3loy/cli-release-kit-acceptance/actions/runs/43955451714",
+  "workflow": {
+    "status": "completed",
+    "conclusion": "success",
+    "jobs_passed": 8,
+    "required_roles_passed": 6,
+    "elapsed_seconds": 495
+  },
+  "engine_source_id": "776378e8a5d4d2dd0bef41985f753415de6d2a8b637044f00ddc52f5608b30ff",
+  "baseline": "glibc 2.17",
+  "runtime_userspaces": [
+    "glibc 2.17",
+    "glibc 2.31",
+    "glibc 2.39"
+  ],
+  "subjects": [
+    {
+      "role": "rust-engine",
+      "highest_glibc_import": "2.16",
+      "binary_sha256": "6b33e3c2ebaed8890b8f284a4d280f13d5c50237516716cf4941168f72b092f6",
+      "runtime_assertions": [
+        3,
+        3,
+        3
+      ],
+      "package": {
+        "path": "relship-0.1.0-linux-x86_64-r-old.tar.gz",
+        "sha256": "16851cf2fa1561025b7c065d9032a7f4f10cbd696ff17d0363a1e9720e08dd48",
+        "bytes": 5404617
+      }
+    },
+    {
+      "role": "rust-default",
+      "highest_glibc_import": "2.16",
+      "binary_sha256": "2899eb4988c82fb7432f17d16e92d2571617ca1e9e0e7f0a5418b21960d8086b",
+      "runtime_assertions": [
+        10,
+        10,
+        10
+      ],
+      "package": {
+        "path": "ripgrep-15.2.0-linux-x86_64-default.tar.gz",
+        "sha256": "cb4c2dee19f412e4175f5a68ede59132c6d574cbd5001a660f1a700591b11766",
+        "bytes": 7882387
+      }
+    },
+    {
+      "role": "rust-pcre2",
+      "highest_glibc_import": "2.16",
+      "binary_sha256": "fcdda045e4b3da85a0172d02114701d9f18ebfe3495d920f38d2f2a4b0ad415e",
+      "runtime_assertions": [
+        12,
+        12,
+        12
+      ],
+      "package": {
+        "path": "ripgrep-15.2.0-linux-x86_64-pcre2.tar.gz",
+        "sha256": "819a40dc6c8601f0d3df559b4c89e5ade3d4919668b10ec7603c6b2fa7d18b6a",
+        "bytes": 9173314
+      }
+    },
+    {
+      "role": "go",
+      "highest_glibc_import": null,
+      "binary_sha256": "3842d259e77fcf8f5cbc47551446b19c967ed8d9baf77379726230cf8eaa1f63",
+      "runtime_assertions": [
+        4,
+        4,
+        4
+      ],
+      "package": {
+        "path": "goawk-v1.30.1-linux-x86_64.tar.gz",
+        "sha256": "a8947ceaad4a3abb6f4801bdcf33950793c052373a3e81659c0a614a82f155a7",
+        "bytes": null
+      }
+    },
+    {
+      "role": "c",
+      "highest_glibc_import": "2.17",
+      "binary_sha256": "649fc23b30508194ad39202a671a59725f95b9c00800c35dc01260e8b4c6f5cb",
+      "runtime_assertions": [
+        12,
+        12,
+        12
+      ],
+      "package": {
+        "path": "curl-8.23.0-linux-x86_64-glibc2.17-manual.tar.gz",
+        "sha256": "8410288bb4d78c5674a0ffc643135563fc1545f951af5036b5c148450276a888",
+        "bytes": 2967213
+      }
+    }
+  ],
+  "product_code_changed": false,
+  "c_product_integration": false,
+  "minimum_cpu_kernel_qualified": false,
+  "native_package_installation_qualified": false,
+  "local_linux_emulation_used": false,
+  "release_publication": false,
+  "limits": [
+    "Manual acceptance-repository experiment, not a relship product-integration record",
+    "Shared-kernel container userspaces; no independent kernel or hardware qualification",
+    "C is a manual CMake-built curl experiment; C product integration remains false",
+    "No native package-manager installation qualification",
+    "No release or package publication",
+    "The local ignored evidence directory is historical raw evidence, not a durable product artifact"
+  ],
+  "retained_raw_evidence": "target/linux-baseline-experiments-20261117/ci-review/execution/native-x86_64-results.json"
+}

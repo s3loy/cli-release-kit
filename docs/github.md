@@ -1,9 +1,9 @@
 # GitHub draft uploads and recovery
 
 > **Experimental `relship-lab` surface.** This guide is outside the 0.1
-> support promise. The intended entry is `relship-lab`; references to
-> `relship` remain implementation names until final integration evidence
-> proves the split. See [experimental](experimental.md).
+> support promise. Use `relship-lab` for the commands below; the stable
+> `relship` binary rejects experimental commands with a migration hint. See
+> [experimental](experimental.md).
 
 The GitHub adapter consumes a complete, policy-authorized
 [worker collection](workers.md#merge-the-complete-set). It uploads its selected
@@ -55,9 +55,9 @@ not change the globally active `gh` account. Missing accounts and identity
 mismatches fail without falling back to environment tokens or another login.
 
 ```sh
-relship github auth accounts --json
-relship github --account alice auth status --json
-relship github --account alice auth status --repo my-org/my-cli
+relship-lab github auth accounts --json
+relship-lab github --account alice auth status --json
+relship-lab github --account alice auth status --repo my-org/my-cli
 ```
 
 These auth commands need no source checkout or compiler. Account listing exposes
@@ -104,7 +104,7 @@ Apps, grant organization permissions or bypass repository rules. See
 From the consumer Git root:
 
 ```sh
-relship github plan \
+relship-lab github plan \
   --collection target/release-kit/collection \
   --policy release-trust.toml \
   --repo OWNER/REPO \
@@ -138,7 +138,7 @@ fail planning rather than being silently renamed.
 ## Upload the draft
 
 ```sh
-relship github stage \
+relship-lab github stage \
   --plan target/release-kit/github-plan.json \
   --collection target/release-kit/collection \
   --policy release-trust.toml \
@@ -170,15 +170,15 @@ handling instead of causing an unbounded wait.
 ## Recover and inspect
 
 ```sh
-relship github resume \
+relship-lab github resume \
   --collection target/release-kit/collection \
   --policy release-trust.toml \
   --output target/release-kit/github-attempt
-relship github verify \
+relship-lab github verify \
   --collection target/release-kit/collection \
   --policy release-trust.toml \
   --output target/release-kit/github-attempt
-relship github status \
+relship-lab github status \
   --output target/release-kit/github-attempt --json
 ```
 
@@ -196,7 +196,7 @@ send another create request. After checking GitHub and resolving that uncertaint
 an operator can explicitly retry:
 
 ```sh
-relship github resume \
+relship-lab github resume \
   --collection target/release-kit/collection \
   --policy release-trust.toml \
   --output target/release-kit/github-attempt \

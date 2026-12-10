@@ -1,9 +1,9 @@
 # Multiple delivery formats (schema 3 / protocol 4)
 
 > **Experimental `relship-lab` surface.** This guide is outside the 0.1
-> support promise. The intended entry is `relship-lab`; references to
-> `relship` remain implementation names until final integration evidence
-> proves the split. See [experimental](experimental.md).
+> support promise. Use `relship-lab` for the commands below; the stable
+> `relship` binary rejects experimental commands with a migration hint. See
+> [experimental](experimental.md).
 
 This guide retains the schema-3 / protocol-4 contract. For canonical target IDs,
 ARMv6/v7 and x86-32 compiler profiles, and explicit native or controlled-emulator
@@ -15,7 +15,7 @@ target pair produces one checked payload. Each selected format then packages
 that payload and receives its own checkpoint. A packaging failure can be retried
 without compiling the completed payload again.
 
-The consumer contract remains `release.toml`. Run `relship settings` to review an
+The consumer contract remains `release.toml`. Run `relship-lab settings` to review an
 explicit upgrade from schema 1 or 2, then choose package formats in the same
 terminal. Schema 2 upgrades preserve its Rust/Go build fields. Schema 1 contracts
 with global prepare hooks or generated directories need a manual hook migration;
@@ -123,23 +123,23 @@ then select it again to collect metadata, or declare that metadata in TOML.
 
 ## Review and execute
 
-Initialize a new project with `relship init --schema 3 --builder rust`, or use
+Initialize a new project with `relship-lab init --schema 3 --builder rust`, or use
 `--builder go --app-version 1.2.3`. Terminal initialization also creates schema 3.
 Explicit older initialization commands keep their existing behavior. Review and
 commit configuration and inputs before planning; use ignored `target/` paths or
 an output directory outside the source checkout.
 
 ```sh
-relship plan --output target/release-kit/plan-v4.json
-relship assign \
+relship-lab plan --output target/release-kit/plan-v4.json
+relship-lab assign \
   --plan target/release-kit/plan-v4.json \
   --output target/release-kit/assignment.json
-relship worker \
+relship-lab worker \
   --plan target/release-kit/plan-v4.json \
   --assignment target/release-kit/assignment.json \
   --output target/release-kit/attempt
-relship status --output target/release-kit/attempt --json
-relship verify --output target/release-kit/attempt
+relship-lab status --output target/release-kit/attempt --json
+relship-lab verify --output target/release-kit/attempt
 ```
 
 Schema 3 defaults to protocol 4; `--protocol 4` is also explicit. It rejects
@@ -196,7 +196,7 @@ committed source and Git, but does not rerun hooks, compilers or package tools.
 ## Recover a failed package
 
 ```sh
-relship resume --output target/release-kit/attempt
+relship-lab resume --output target/release-kit/attempt
 ```
 
 Recovery verifies completed payload and package bytes, modes, record identities

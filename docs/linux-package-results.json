@@ -693,5 +693,9 @@
   ],
   "all_own_containers_terminal": true,
   "new_remote_writes": false,
-  "publication_ready": false
+  "publication_ready": false,
+  "historical": true,
+  "current_source": false,
+  "source_traceability": "source-id-only",
+  "evidence_portability": "Raw evidence remains under the ignored local target/ directory; this tracked summary records source identity and result hashes only."
 }

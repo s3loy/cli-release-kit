@@ -1,17 +1,17 @@
 # Interactive terminal
 
 > **Experimental `relship-lab` surface.** This guide is outside the 0.1
-> support promise. The intended entry is `relship-lab`; references to
-> `relship` remain implementation names until final integration evidence
-> proves the split. See [experimental](experimental.md).
+> support promise. Use `relship-lab` for the commands below; the stable
+> `relship` binary rejects experimental commands with a migration hint. See
+> [experimental](experimental.md).
 
-Run `relship` in a terminal to open the integrated menu. `relship menu` opens
-the same menu explicitly; `relship settings` opens project settings first.
+Run `relship-lab` in a terminal to open the integrated menu. `relship-lab menu`
+opens the same menu explicitly; `relship-lab settings` opens project settings first.
 Use `--project PATH` to work with another project.
 
 ```sh
-relship
-relship --project /path/to/project settings
+relship-lab
+relship-lab --project /path/to/project settings
 ```
 
 Use the arrow keys and Enter to choose an action. Space toggles selections in
@@ -107,7 +107,7 @@ must first be materialized as regular files. The menu does not install these
 tools or qualify an untested target environment.
 
 Existing Rust/Go initialization paths retain their schema defaults. For a new
-schema-4 project through the CLI, use `relship init --schema 4` with
+schema-4 project through the CLI, use `relship-lab init --schema 4` with
 the appropriate builder and Go application version when needed.
 
 ## CMake and compatibility settings (schema 5)
@@ -142,7 +142,7 @@ observed concurrent changes.
 native targets, formats, glibc-2.17 policy, and SDK requirements. Use **Build
 environments and exact toolchains** to import or inspect the lock, select compiler
 versions, or choose a local profile for a target. The local override applies to
-terminal plans and `relship plan`. The generated CI workflow uses the default
+terminal plans and `relship-lab plan`. The generated CI workflow uses the default
 profile. **Run project doctor** displays local readiness and compiler probes,
 including checks for source closure and whether SDK paths and cached archives
 are present.

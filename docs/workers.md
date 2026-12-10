@@ -1,9 +1,9 @@
 # Worker results, recovery and trusted preparation
 
 > **Experimental `relship-lab` surface.** This guide is outside the 0.1
-> support promise. The intended entry is `relship-lab`; references to
-> `relship` remain implementation names until final integration evidence
-> proves the split. See [experimental](experimental.md).
+> support promise. Use `relship-lab` for the commands below; the stable
+> `relship` binary rejects experimental commands with a migration hint. See
+> [experimental](experimental.md).
 
 Execution protocol 3 uses the existing schema 2 `release.toml`. It adds worker
 assignments, completed-unit checkpoints, candidate imports and policy-authorized
@@ -26,8 +26,8 @@ Initialize and review a schema 2 consumer as described in the
 Generate a protocol 3 plan from the Git root:
 
 ```sh
-relship plan --protocol 3 --output target/release-kit/plan-v3.json
-relship assign \
+relship-lab plan --protocol 3 --output target/release-kit/plan-v3.json
+relship-lab assign \
   --plan target/release-kit/plan-v3.json \
   --unit go-cli-macos-aarch64 \
   --output target/release-kit/go-assignment.json
@@ -54,12 +54,12 @@ that producer; they do not gain permission to execute its plan.
 ## Run and inspect
 
 ```sh
-relship worker \
+relship-lab worker \
   --plan target/release-kit/plan-v3.json \
   --assignment target/release-kit/go-assignment.json \
   --output target/release-kit/go-attempt
-relship status --output target/release-kit/go-attempt
-relship status --output target/release-kit/go-attempt --json
+relship-lab status --output target/release-kit/go-attempt
+relship-lab status --output target/release-kit/go-attempt --json
 ```
 
 Use a fresh attempt path whose parent exists. Outputs can be outside the source
@@ -73,7 +73,7 @@ A successful worker automatically exports `ATTEMPT/result`. An explicit export
 to another fresh directory is also available:
 
 ```sh
-relship export \
+relship-lab export \
   --attempt target/release-kit/go-attempt \
   --output target/release-kit/go-result
 ```
@@ -92,7 +92,7 @@ The checkpoint includes archive bytes, member digests, task outcomes and tool
 identities. Signed attempts also sign each checkpoint before committing it.
 
 ```sh
-relship resume --output target/release-kit/go-attempt
+relship-lab resume --output target/release-kit/go-attempt
 ```
 
 Resume acquires the attempt's advisory writer lock, revalidates the source,
@@ -112,7 +112,7 @@ rule also covers failures before the first hook runs. Review possible side
 effects, then explicitly permit that unit's retry:
 
 ```sh
-relship resume \
+relship-lab resume \
   --output target/release-kit/go-attempt \
   --allow-retry go-cli-macos-aarch64
 ```
@@ -137,7 +137,7 @@ checkpoints.
 ## Receive external candidates
 
 ```sh
-relship import \
+relship-lab import \
   --plan target/release-kit/plan-v3.json \
   --bundle downloaded-go-result \
   --output target/release-kit/go-candidate
@@ -156,7 +156,7 @@ file in a protected workflow or operator environment. Register only its public
 key in the project's trust policy.
 
 ```sh
-relship keygen \
+relship-lab keygen \
   --private-key ../release-keys/project.key.json \
   --public-key ../release-keys/project.pub.json
 ```
@@ -169,7 +169,7 @@ access. Protect the corresponding ACLs on Windows. The public file is JSON with
 A project-controlled job rebuilds reviewed source from the approved plan:
 
 ```sh
-relship rebuild \
+relship-lab rebuild \
   --plan target/release-kit/plan-v3.json \
   --candidate target/release-kit/go-candidate \
   --key ../release-keys/project.key.json \
@@ -216,13 +216,13 @@ not a trust file taken from a candidate bundle. Removing a key or changing its
 scope affects later verification with that policy.
 
 ```sh
-relship merge \
+relship-lab merge \
   --plan target/release-kit/plan-v3.json \
   --result target/release-kit/trusted-go-attempt/result \
   --result trusted-rust-result \
   --policy release-trust.toml \
   --output target/release-kit/collection
-relship verify \
+relship-lab verify \
   --output target/release-kit/collection \
   --policy release-trust.toml
 ```

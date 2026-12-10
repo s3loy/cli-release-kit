@@ -1,9 +1,9 @@
 # Target catalog and runtime evidence
 
 > **Experimental `relship-lab` surface.** This guide is outside the 0.1
-> support promise. The intended entry is `relship-lab`; references to
-> `relship` remain implementation names until final integration evidence
-> proves the split. See [experimental](experimental.md).
+> support promise. Use `relship-lab` for the commands below; the stable
+> `relship` binary rejects experimental commands with a migration hint. See
+> [experimental](experimental.md).
 
 Schema 4 selects targets by canonical catalog ID. Each ID describes a builder,
 compiler target, CPU/FPU baseline, libc and C ABI. Protocol 5 binds that descriptor
@@ -24,9 +24,9 @@ unqualified. Its source identity identifies the historical producer.
 These commands work without a consumer configuration:
 
 ```sh
-relship targets
-relship targets --builder rust --json
-relship targets --builder go --json
+relship-lab targets
+relship-lab targets --builder rust --json
+relship-lab targets --builder go --json
 ```
 
 Each JSON row has a `target` descriptor and seven `formats` entries. Every format
@@ -142,9 +142,9 @@ an OpenWrt firmware, device or architecture feed.
 New explicit initialization is available for either builder:
 
 ```sh
-relship init --schema 4 --builder rust
+relship-lab init --schema 4 --builder rust
 # For a Go project instead:
-relship init --schema 4 --builder go --app-version 1.2.3
+relship-lab init --schema 4 --builder go --app-version 1.2.3
 ```
 
 Terminal initialization continues to create schema 3. Upgrade it explicitly
@@ -209,7 +209,7 @@ Inspect an already installed QEMU executable and, for GNU Rust, a materialized
 rootfs before editing the contract:
 
 ```sh
-relship runtime inspect \
+relship-lab runtime inspect \
   --emulator /opt/relship/qemu-arm \
   --rootfs /opt/relship/rootfs/armv7-gnueabihf \
   --json
@@ -247,20 +247,20 @@ from. Pure Go emulation omits both `--rootfs` and `rootfs-sha256`.
 Create the plan and assignment, then provide local tool paths at execution:
 
 ```sh
-relship plan --output target/release-kit/plan-v5.json
-relship assign \
+relship-lab plan --output target/release-kit/plan-v5.json
+relship-lab assign \
   --plan target/release-kit/plan-v5.json \
   --unit bird@linux-armv7-gnueabihf \
   --output target/release-kit/assignment-v5.json
-relship worker \
+relship-lab worker \
   --plan target/release-kit/plan-v5.json \
   --assignment target/release-kit/assignment-v5.json \
   --emulator qemu-arm=/opt/relship/qemu-arm \
   --rootfs linux-armv7-gnueabihf=/opt/relship/rootfs/armv7-gnueabihf \
   --nfpm /opt/relship/nfpm \
   --output target/release-kit/attempt-v5
-relship status --output target/release-kit/attempt-v5 --json
-relship verify --output target/release-kit/attempt-v5
+relship-lab status --output target/release-kit/attempt-v5 --json
+relship-lab verify --output target/release-kit/attempt-v5
 ```
 
 Schema 4 defaults to protocol 5 and rejects earlier execution protocols.
@@ -321,8 +321,8 @@ collection verifier before the existing draft and recovery operations.
 Review a schema 1, 2 or 3 conversion without writing files, then save it explicitly:
 
 ```sh
-relship migrate --schema 4
-relship migrate --schema 4 --apply
+relship-lab migrate --schema 4
+relship-lab migrate --schema 4 --apply
 ```
 
 Settings offers the same reviewed upgrade. Migration preserves product scopes,

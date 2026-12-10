@@ -19,33 +19,44 @@ use them.
 
 ## Create and review a lock
 
-Open `relship settings`, then **Build environments and exact toolchains**. Import
+Open `relship-lab settings`, then **Build environments and exact toolchains**. Import
 an existing reviewed CI configuration, a profile JSON, or a native SDK JSON from
-`relship ci inspect-sdk`. The menu also edits exact compiler selections. It shows
+`relship-lab ci inspect-sdk`. The menu also edits exact compiler selections. It shows
 the complete proposed documents before saving and preserves unrelated product
 comments. When inspecting an SDK, supply the actual roots and tools, then
 review the returned identities.
 
 The noninteractive commands preview changes by default. Use `--apply` after
-review, then inspect the saved lock.
+review, then inspect the saved lock. CMake-only projects targeting a curated
+Linux architecture can generate a reviewed lock directly:
 
 ```sh
-relship environment import --from-ci release-ci.toml
-relship environment import --from-ci release-ci.toml --apply
-relship environment inspect
+relship-lab environment import --cmake-only
+relship-lab environment import --cmake-only --apply
+relship-lab environment inspect
+```
+
+`--cmake-only` creates the pinned glibc-2.17 container profile and its frozen
+CMake/Python/Perl support closure for the single configured Linux target. Native
+macOS or Windows CMake builds still require a reviewed SDK profile.
+
+```sh
+relship-lab environment import --from-ci release-ci.toml
+relship-lab environment import --from-ci release-ci.toml --apply
+relship-lab environment inspect
 ```
 
 Importing the project's existing `release-ci.toml` copies its exact versions
 and profiles into the lock. Applying that migration sets `environment-lock` in
 both documents and removes the duplicate environment and compiler fields from
 CI. For a local-only project, import a reviewed profile with
-`relship environment import --profile profile.json`, or build a native profile
+`relship-lab environment import --profile profile.json`, or build a native profile
 from the reviewed SDK inspection output. These commands preview and save a
 lock for a single-target macOS Rust project with a reviewed Rust 1.96.0 SDK.
 
 ```sh
-relship environment import --sdk sdk.json --rust-version 1.96.0
-relship environment import --sdk sdk.json --rust-version 1.96.0 --apply
+relship-lab environment import --sdk sdk.json --rust-version 1.96.0
+relship-lab environment import --sdk sdk.json --rust-version 1.96.0 --apply
 ```
 
 Use the actual selected version for your SDK. Add `--go-version` for a Go
@@ -85,12 +96,12 @@ local selection for the matching targets. Use **Choose a local profile for a
 target** in settings to select a reviewed profile or restore the default.
 
 ```sh
-relship doctor
-relship plan --output target/relship/local-plan.json
+relship-lab doctor
+relship-lab plan --output target/relship/local-plan.json
 ```
 
 Local selection is the default. Generated CI with a lock runs
-`relship plan --protocol 6 --environment ci` with its own output path. A saved
+`relship-lab plan --protocol 6 --environment ci` with its own output path. A saved
 locked plan carries its `environment_context` so execution and offline
 verification use the profiles it selected. Qualified CI requires the CI context
 when the plan embeds a lock. A local attempt executes only on its matching
@@ -105,7 +116,7 @@ CMake-only projects can omit both tables. Every compiler version in these
 tables is a stable `major.minor.patch` value. Add `rust-host` to pin a native
 compiler triple. In `planning-tools`, omit it to use the current native host.
 
-Before invoking metadata tools, relship checks the planning and selected build
+Before invoking metadata tools, relship-lab checks the planning and selected build
 versions against project declarations. A `rust-toolchain` or
 `rust-toolchain.toml` channel must be an exact stable Rust release and match the
 lock. Cargo `rust-version` (including workspace inheritance) and the Go
@@ -124,7 +135,7 @@ Use explicit preparation to acquire declared downloads for locally selected
 profiles.
 
 ```sh
-relship environment prepare --tools
+relship-lab environment prepare --tools
 ```
 
 Preparation writes per-profile tool inputs under
@@ -159,7 +170,7 @@ Use the preparation command to fetch missing public, credential-free HTTPS
 modules at the commits recorded by their parents.
 
 ```sh
-relship environment prepare --submodules
+relship-lab environment prepare --submodules
 ```
 
 Preparation validates each mapping before descending and uses detached
@@ -187,7 +198,7 @@ Settings provides **Configure executable version matching**. Runtime checks and
 installation scripts use the same rule model. New validation records preserve
 binary version outputs for offline verification.
 
-`relship doctor` reports the state of the local checkout, submodules, compiler
+`relship-lab doctor` reports the state of the local checkout, submodules, compiler
 requirements, SDK paths and cached downloads. Its exit status follows
 `ready_to_plan`. A dirty source tree or an incompatible planning compiler blocks
 planning. Missing SDK paths and cached archives can appear as `needs-prepare`

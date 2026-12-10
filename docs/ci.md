@@ -1,9 +1,9 @@
 # Reviewed consumer CI
 
 > **Experimental `relship-lab` surface.** This guide is outside the 0.1
-> support promise. The intended entry is `relship-lab`; references to
-> `relship` remain implementation names until final integration evidence
-> proves the split. See [experimental](experimental.md).
+> support promise. Use `relship-lab` for the commands below; the stable
+> `relship` binary rejects experimental commands with a migration hint. See
+> [experimental](experimental.md).
 
 The CI adapter generates reviewed GitHub Actions workflows from
 `release-ci.toml`. Schema 2, 3, and 4 Rust/Go consumers retain execution protocols
@@ -17,19 +17,19 @@ The [controlled-environment contract](linux-compatibility-design.md) describes
 profile resolution, dependencies, CMake mapping, runtime checks, and acceptance
 limits. The [baseline experiments](linux-baseline-experiments.md) retain separate
 feasibility evidence. Consumers provide reviewed HTTPS engine installation
-sources; generation does not publish relship or provision secrets/environments.
+sources; generation does not publish the engine or provision secrets/environments.
 
 ## Prepare an installation profile
 
 Use the same engine build for generation and execution. Inspect its identity:
 
 ```sh
-relship build-info --json
+relship-lab build-info --json
 ```
 
 Create `release-ci.toml` in the consumer Git root. Replace the URL, SHA256 and
 source identity below with reviewed values. The download URL is an example,
-not a published relship distribution. Compute the expected SHA256 from the
+not a published relship-lab distribution. Compute the expected SHA256 from the
 approved download bytes; downloading a checksum from the same mutable URL
 does not establish a trusted pin.
 
@@ -195,7 +195,7 @@ If the product selects an environment lock, set the same `environment-lock`
 path at the top level of `release-ci.toml`. Commit the lock with the source.
 The lock's `targets` table selects CI profiles and `planning-tools` defines
 the coordinator's exact metadata compilers. Generation reads the lock and emits
-`relship plan --protocol 6 --environment ci` with the workflow output path.
+`relship-lab plan --protocol 6 --environment ci` with the workflow output path.
 Candidate and rebuild jobs require a CI-context plan when it contains a lock.
 Use `local-targets` to select separately reviewed local profiles without changing
 the worker mappings. See the [environment guide](environments.md).
@@ -221,7 +221,7 @@ needs a reviewed SDK profile. Without a lock, put it in `environments` keyed by
 target or host and use the legacy Rust 1.96.0 or Go 1.27.4 build pins. With a
 lock, use its named profiles and per-profile build versions. Duplicated CI
 fields must agree with the lock. The generated plan job installs the exact
-planning versions. Before resolving products, relship verifies Cargo and rustc
+planning versions. Before resolving products, relship-lab verifies Cargo and rustc
 from the selected native rustup toolchain. It runs the selected Go executable
 with `GOTOOLCHAIN=local` and a verified `GOROOT`. Missing or mismatched tools
 block planning. CMake-only projects can omit the Rust and Go metadata tools.
@@ -320,16 +320,16 @@ configuration; `ci seal` uses fresh result/output paths and downloads its own
 results by authenticated API identity:
 
 ```sh
-relship ci qualified-run --config release-ci.toml --plan plan.json \
+relship-lab ci qualified-run --config release-ci.toml --plan plan.json \
   --profile linux-x64 --expected-source SOURCE_SHA \
   --role candidate --output candidate-attempt
 # The workflow runs --role rebuild separately on a fresh native job.
 
-relship ci seal --config reviewed-release-ci.toml --plan plan.json \
+relship-lab ci seal --config reviewed-release-ci.toml --plan plan.json \
   --expected-source SOURCE_SHA --run-id RUN_ID --run-attempt RUN_ATTEMPT \
   --results fresh-results --key /private/sealing-key --output sealed
 
-relship ci verify-seal --output sealed --public-key PUBLIC_KEY
+relship-lab ci verify-seal --output sealed --public-key PUBLIC_KEY
 ```
 
 `ci seal` requires `GITHUB_REPOSITORY` and authenticated GitHub API access from
@@ -427,8 +427,8 @@ without changing the baseline or substituting an unreviewed toolchain.
 ## Generate and review
 
 ```sh
-relship ci generate
-relship ci check
+relship-lab ci generate
+relship-lab ci check
 ```
 
 CI paths are relative to `--project`, which defaults to the current Git root.
@@ -493,14 +493,14 @@ snapshot. It excludes source checkouts, signing keys and token values.
 The local transport commands are:
 
 ```sh
-relship ci pack-state \
+relship-lab ci pack-state \
   --config release-ci.toml \
   --collection target/release-kit/collection \
   --attempt target/release-kit/github-attempt \
   --run-id 123 --run-attempt 1 \
   --output target/release-kit/state.tar
 
-relship ci restore-state \
+relship-lab ci restore-state \
   --config release-ci.toml \
   --archive target/release-kit/state.tar \
   --run-id 123 --run-attempt 1 \
@@ -531,7 +531,7 @@ recovery from arbitrary runner loss.
 ## Acceptance boundaries
 
 The [hosted Linux comparison](linux-compatibility-results.json) builds the same
-source with Rust 1.96.0 on Ubuntu 22.04 and 24.04. Each runner uses relship to
+source with Rust 1.96.0 on Ubuntu 22.04 and 24.04. Each runner uses relship-lab to
 produce tar.gz and ZIP, then runs the extracted bytes in pinned userspaces.
 The highest required numeric GLIBC symbol version is GLIBC_2.34 in the
 Ubuntu 22.04 build, which passes the selected CLI checks on Ubuntu 22.04 and
@@ -597,7 +597,7 @@ workflow ran. Each job has a separate acceptance boundary:
 - `rust-engine` uses Rust 1.96.0 for formatting, clippy, the complete locked test
   suite, and `tests/release_ci_e2e.rs`. That test copies the real
   `fixtures/sparrow` contract, commits it to a disposable repository, clones that
-  repository, and drives `relship plan`, `rehearse`, and `verify` through the
+  repository, and drives `relship-lab plan`, `rehearse`, and `verify` through the
   actual binary entry point.
 - `windows-native-subset` runs only the explicitly named native Windows unit,
   planning and multilang initialization tests. It is not a full Windows package

@@ -53,16 +53,19 @@ entire plan and artifact set.
 
 The acceptance evidence for this path is:
 
-- [engine-results.json](engine-results.json): macOS ARM64 fixture for the first
-  local plan/build/archive/offline-verify increment.
-- [engine-consumer-results.json](engine-consumer-results.json): GNU Linux ARM64
-  runtime acceptance for `git-cliff 2.14.2` and `xh 0.26.2`, including clean
-  checkout planning, behavior checks, offline verification, and tampered/extra
-  archive rejection.
+- [integration-results.json](integration-results.json): committed-baseline
+  source installation, the current-source macOS ARM64 `git-cliff 2.14.2` run,
+  the hosted Linux x86_64 fresh-clone/workspace fixture E2E, release artifacts,
+  and the associated hosted CI/security/fuzz records.
+- [engine-results.json](engine-results.json): historical initial macOS ARM64
+  fixture for the first local plan/build/archive/offline-verify increment.
+- [engine-consumer-results.json](engine-consumer-results.json): historical GNU
+  Linux ARM64 runtime acceptance for `git-cliff 2.14.2` and `xh 0.26.2`.
 
-Those records qualify the fixtures, consumers, hosts, and source identities
-listed in the files. They do not establish Windows, macOS x86_64, Linux
-x86_64, arbitrary large workspaces, or every Cargo dependency shape.
+Linux x86_64 is fixture-qualified only: it has not been re-run against a current
+real consumer and does not establish package-manager or arbitrary-workspace
+coverage. Linux ARM64 consumer records are historical. These records also do
+not establish Windows, macOS x86_64, or every Cargo dependency shape.
 
 The concise host support matrix is in [support](support.md#support-matrix).
 Other host and target combinations remain unqualified even when the source
@@ -77,7 +80,7 @@ promise until the roadmap gates are met. They are exposed by the experimental
 | Surface | Current evidence and boundary |
 | --- | --- |
 | Schema 2 Rust/pure-Go archives; protocol 3 workers | [multilang-results.json](multilang-results.json) records GoAWK `v1.30.1` on macOS ARM64 with offline verification. GoAWK has no external module dependencies; dependency-heavy Go is not qualified. |
-| Schema 3 native package formats | [delivery-results.json](delivery-results.json) records local package construction and recovery, including opt-in nFPM tests. [linux-package-results.json](linux-package-results.json) records local Linux ARM64 install/upgrade/remove lifecycles in private package databases. Distribution repositories, dependency resolution, services, and package-signature trust are not covered. |
+| Schema 3 native package formats | [delivery-results.json](delivery-results.json) records local package construction and recovery, including opt-in nFPM tests. [linux-package-results.json](linux-package-results.json) is historical Linux ARM64 evidence for private package database install/upgrade/remove lifecycles; it is not bound to the current source. Distribution repositories, dependency resolution, services, and package-signature trust are not covered. |
 | Schema 4 catalog and controlled runtime | [catalog-results.json](catalog-results.json) records historical controlled ARM32/x86-32 execution, packaging, resume, and collection checks. These records do not qualify current native profiles or a hosted run. |
 | Schema 5 CMake C and protocol 6 | [multilang-results.json](multilang-results.json) records a local macOS ARM64 `bird` fixture: final tar.gz/ZIP checks, completed resume, relocated source-free verification, and a rejected unbound dependency. This is a generated fixture, not a real upstream CMake consumer or a six-platform qualification. |
 | CI generation and sealing | [ci-results.json](ci-results.json) records local workflow generation, bootstrap tests, and adapter checks. No hosted workflow dispatch or six-platform runtime matrix is recorded there. |

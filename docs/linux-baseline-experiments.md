@@ -1,9 +1,14 @@
 # Linux baseline experiment plan
 
-Proposed experiments, prepared 2026-11-17. This document plans isolated research
+Prepared 2026-11-17 and updated 2026-12-11. This document plans isolated research
 and later product acceptance for the [compatibility design](linux-compatibility-design.md).
-No case below has been executed under this plan. Existing results are cited as
-prior evidence, with their original scope.
+The native x86_64 feasibility case was later executed in the separate
+[acceptance repository](https://github.com/s3loy/cli-release-kit-acceptance/actions/runs/43955451714):
+acceptance commit `b8d0e18`, all six required roles passed, and the recorded
+userspaces were glibc 2.17, 2.31 and 2.39. See the compact
+[result record](linux-baseline-results.json). This is manual feasibility evidence,
+not current relship product integration: C product integration and native package
+installation remain false.
 
 The default product direction is broad older-system compatibility, resolved per
 language, architecture and dependency set. The first question is whether a
@@ -235,7 +240,7 @@ and dependency combination. It is not a universal Linux compatibility claim.
 | musl | Reviewed static native-dependency recipe | Rust/C functional behavior including TLS/DNS requirements; actual linking checked |
 | Native package installation | Relevant payload qualified and distribution dependency mapping agreed | deb/rpm install, behavior and removal; specified old-package upgrade where claimed |
 | Other selected native formats | Applicable runtime and package-manager environments pinned | APK, pacman and ipk each receive their own installation acceptance |
-| Product integration | Compatibility contracts and CMake implementation explicitly authorized | Actual relship init/settings, plan, worker build, packaging, checks, recovery and offline verification |
+| Product integration | Compatibility contracts and CMake implementation explicitly authorized | Actual relship-lab init/settings, plan, worker build, packaging, checks, recovery and offline verification |
 | Hosted trusted delivery | Reviewed workflow branch, engine bootstrap and protected environments available | Rust/Go/C required results, fresh rebuild, policy merge, draft upload and remote-byte verification |
 | Minimum CPU/kernel | Explicit hardware/kernel claim and suitable machine or full VM available | Qualified CPU and syscall behavior with that environment recorded |
 
