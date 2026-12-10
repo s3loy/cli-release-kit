@@ -12,6 +12,9 @@ and artifacts exist.
 
 ### Added
 
+- Current-source Linux package acceptance now generates deb, RPM, APK, pacman
+  and ipk on aarch64 and x86_64 and records real package-manager lifecycle runs
+  across the two hosts.
 - A manual and `v*` tag-triggered workflow now builds native Linux, macOS, and
   Windows release archives in GitHub Actions.
 - Release archives include the canonical `relship` binary, license, README,

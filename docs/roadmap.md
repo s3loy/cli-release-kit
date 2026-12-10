@@ -55,6 +55,12 @@ claimed distribution and architecture, including the package dependency,
 service, configuration, script, and signature boundaries the product intends to
 support. Building a valid deb/rpm/APK/pacman/ipk file is not enough.
 
+Current-source [package acceptance](linux-package-current-results.json) now
+generates all five formats on Linux aarch64 and x86_64 and exercises real
+lifecycles across the two hosts. It does not repeat every format on every host,
+and still omits repository metadata, dependency/service/script coverage, package
+signing, physical x86 hardware, and publication.
+
 ### Schema 4 and catalog runtime profiles
 
 Promotion requires current-source native runs for the advertised targets. The

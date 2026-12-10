@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-12-10T22:42:13.468696+00:00",
+  "status": "pass",
+  "scope": "Current-source Linux package generation and real package-manager lifecycle acceptance for the committed relship-acceptance-cli Go fixture",
+  "source": {
+    "commit": "10b00b36d898a798343a0549a9f8e271f6b859c0",
+    "tree": "a99b02438f29d38b0f47ce0c69ed7b5a249093ef",
+    "engine_source_id": "071808d6563aa4bbd52df519a57c4e4fe1c4f6cceaaaeea3c1b99b36297132c1",
+    "git_archive_sha256": "b95d1230038e23805e2dd0108546165e432c43793974741b230a380c4ae958aa",
+    "git_bundle_sha256": "ee75dadeb26b2cef4f1c2cb3225b6f0e8990ae4919305605baadcb5392d12efb"
+  },
+  "consumer_fixture": {
+    "bundle": "consumer/relship-package-acceptance.bundle",
+    "bundle_sha256": "c58a86990784d79a51b59182ae09d28ca05717c1124e12e4e6ee67c72760232d",
+    "config_schema": 4,
+    "formats": [
+      "deb",
+      "rpm",
+      "apk",
+      "pacman",
+      "ipk"
+    ],
+    "name": "relship-acceptance-cli",
+    "product_versions": [
+      "1.2.3",
+      "1.2.4"
+    ],
+    "targets": [
+      "linux-aarch64",
+      "linux-x86_64"
+    ],
+    "versions": {
+      "1.2.3": {
+        "commit": "6e0b8cbb29e8bf4737b0a0e2e41c4beec3244588",
+        "tree": "29da48bd0ec5c3a312c911da7293673a4863e089"
+      },
+      "1.2.4": {
+        "commit": "91e43fe741f3115f0e2a885d88bc0ee8b6da5def",
+        "tree": "a63ea37880cba9f7ac0cc7068890173b2d5f2503"
+      }
+    }
+  },
+  "environment": {
+    "utm_version": "5.0.9",
+    "hosts": [
+      {
+        "name": "alpine-arm64",
+        "os": "Alpine Linux 3.25",
+        "arch": "aarch64",
+        "lifecycle_managers": [
+          "apk",
+          "dpkg",
+          "pacman",
+          "opkg"
+        ]
+      },
+      {
+        "name": "alma-x64",
+        "os": "AlmaLinux 10.3",
+        "arch": "x86_64",
+        "lifecycle_managers": [
+          "dnf",
+          "rpm"
+        ]
+      }
+    ],
+    "freebsd": "stopped and not used",
+    "final_vm_state": "all stopped"
+  },
+  "formats": [
+    {
+      "format": "deb",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alpine",
+      "lifecycle_manager": "dpkg",
+      "lifecycle_status": "pass",
+      "target_arch": "aarch64"
+    },
+    {
+      "format": "deb",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alma",
+      "lifecycle_manager": null,
+      "lifecycle_status": "not_run",
+      "target_arch": "x86_64"
+    },
+    {
+      "format": "rpm",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alpine",
+      "lifecycle_manager": null,
+      "lifecycle_status": "not_run",
+      "target_arch": "aarch64"
+    },
+    {
+      "format": "rpm",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alma",
+      "lifecycle_manager": "dnf+rpm",
+      "lifecycle_status": "pass",
+      "target_arch": "x86_64"
+    },
+    {
+      "format": "apk",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alpine",
+      "lifecycle_manager": "apk",
+      "lifecycle_status": "pass",
+      "target_arch": "aarch64"
+    },
+    {
+      "format": "apk",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alma",
+      "lifecycle_manager": null,
+      "lifecycle_status": "not_run",
+      "target_arch": "x86_64"
+    },
+    {
+      "format": "pacman",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alpine",
+      "lifecycle_manager": "pacman",
+      "lifecycle_status": "pass",
+      "target_arch": "aarch64"
+    },
+    {
+      "format": "pacman",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alma",
+      "lifecycle_manager": null,
+      "lifecycle_status": "not_run",
+      "target_arch": "x86_64"
+    },
+    {
+      "format": "ipk",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alpine",
+      "lifecycle_manager": "opkg",
+      "lifecycle_status": "pass",
+      "target_arch": "aarch64"
+    },
+    {
+      "format": "ipk",
+      "generate_1_2_3": "pass",
+      "generate_1_2_4": "pass",
+      "host": "alma",
+      "lifecycle_manager": null,
+      "lifecycle_status": "not_run",
+      "target_arch": "x86_64"
+    }
+  ],
+  "matrix": {
+    "alpine-arm64": {
+      "current_engine_build": "pass",
+      "generate_1_2_3": "pass: deb,rpm,apk,pacman,ipk",
+      "generate_1_2_4": "pass: deb,rpm,apk,pacman,ipk",
+      "lifecycle": "pass: apk,dpkg,pacman,opkg; rpm lifecycle deliberately not repeated"
+    },
+    "alma-x64": {
+      "current_engine_build": "pass",
+      "generate_1_2_3": "pass: deb,rpm,apk,pacman,ipk",
+      "generate_1_2_4": "pass: deb,rpm,apk,pacman,ipk",
+      "lifecycle": "pass: dnf+rpm for RPM; other lifecycles deliberately not repeated"
+    }
+  },
+  "validation": {
+    "status": "pass",
+    "checks": 159,
+    "artifact_checks": 20,
+    "errors": []
+  },
+  "claims_supported": [
+    "The exact local source commit 10b00b3 builds relship and relship-lab and reports engine source ID 071808d6... on Alpine aarch64 and AlmaLinux x86_64.",
+    "The current engine generated deb, rpm, apk, pacman and ipk packages for relship-acceptance-cli 1.2.3 and 1.2.4 on both targets.",
+    "Real package-manager install, execute/check, query, upgrade 1.2.3 -> 1.2.4, query and remove passed for apk, deb, pacman and ipk on Alpine aarch64.",
+    "Real dnf/rpm install, execute/check, query, rpm -V, upgrade 1.2.3 -> 1.2.4, rpm -V and remove passed for the x86_64 RPM on AlmaLinux.",
+    "All post-removal checks passed and all 20 package artifact bytes match their complete package records."
+  ],
+  "boundaries": [
+    "This is package acceptance for the committed relship-acceptance-cli fixture, not for the relship engine executable as a distributable package.",
+    "The stable relship CLI was built and its version/help entry point was checked; packaging uses the documented experimental relship-lab interface.",
+    "deb, apk, pacman and ipk lifecycles were exercised on Alpine 3.25 aarch64; RPM lifecycle was exercised on AlmaLinux 10.3 x86_64 with dnf/rpm.",
+    "All five formats were generated on both targets, but non-RPM lifecycle execution was not repeated on AlmaLinux, and RPM lifecycle was not repeated on Alpine.",
+    "opkg used a private root; it does not establish OpenWrt system integration.",
+    "Packages were unsigned and local trust checks were bypassed explicitly (apk --allow-untrusted, pacman SigLevel=Never, dnf --nogpgcheck). No repository metadata, signing, install scripts, services, publication, or production-readiness claim is included.",
+    "No containers or container images were used; no macOS Docker or OrbStack runtime was used.",
+    "AlmaLinux x86_64 ran under UTM QEMU TCG on Apple Silicon; this is not a physical x86_64 qualification.",
+    "The engine was built in Cargo's dev profile from a clean bundle clone; this record does not qualify an optimized engine release build.",
+    "FreeBSD remained stopped.",
+    "The upstream GitHub SSH check failed; the result is bound to local commit 10b00b3, not to a freshly confirmed remote main."
+  ],
+  "evidence": {
+    "root": "target/final-linux-package-acceptance-20261210T214908Z",
+    "result_sha256": "c129f54576b8b1613a245fa99550cccf1f8e12b5123ccdf4652a94fe70befdca",
+    "validation_sha256": "05361f1e8b8fcb8923e7e933ad0bf69e0291b2f889a0d15322bacef5f18c7c47",
+    "package_artifacts_sha256": "c410c8fa35f1c66c608ddc22708fdffc707449c2a486dc57b68c2ecbd5e30c46",
+    "manifest_sha256": "edb5e5f47201fb739f205d7039858c58561f689a1651081385771263c85c62c9",
+    "portability": "Raw command logs and package bytes remain under the ignored local target/ directory; this tracked summary records the exact source identity, validation counts, artifact-manifest hashes and explicit limits."
+  },
+  "first_acceptance_blocker": null,
+  "upstream_check": {
+    "boundary": "Remote main could not be checked because GitHub SSH closed the connection; no fetch or mutation was attempted.",
+    "exit": 128,
+    "log": "2026-12-10T22:33:25Z\nConnection closed by 198.18.0.32 port 22\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+    "status": "failed"
+  }
+}
