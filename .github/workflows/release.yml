@@ -189,7 +189,7 @@ jobs:
             }
           }
       - name: Upload native release artifact
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.metadata.outputs.artifact }}
           path: target/dist/${{ steps.metadata.outputs.artifact }}.*
@@ -227,7 +227,7 @@ jobs:
             printf 'checksum_manifest=SHA256SUMS\n'
           } > RELEASE-INFO.txt
       - name: Upload checksum manifest
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: relship-release-manifest
           path: |
