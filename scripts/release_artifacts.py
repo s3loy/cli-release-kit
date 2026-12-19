@@ -11,8 +11,13 @@ import tempfile
 import tomllib
 import zipfile
 
-from .linux_release.inputs import GUIDES, ROOT, engine_source_id, run_text, sha256
+from .linux_release.inputs import GUIDES, ROOT, engine_source_id, sha256
 from .linux_release.run import PROGRAMS
+from .run_fixture_tests import fixture_environment
+
+
+def run_text(*args):
+    return subprocess.check_output(args, cwd=ROOT, env=fixture_environment(), text=True).strip()
 
 
 def build_info():
@@ -84,7 +89,7 @@ def smoke_test(extracted, programs, info):
         if identity[key] != info[key]:
             raise ValueError(f"installed engine {key} differs from the checkout")
     if info["runner_os"] != "Windows":
-        env = dict(os.environ, KIT_PROJECT_DIR=str(ROOT), KIT_ARCHIVE_DIR=str(extracted),
+        env = dict(fixture_environment(), KIT_PROJECT_DIR=str(ROOT), KIT_ARCHIVE_DIR=str(extracted),
                    KIT_TARGET=info["target"], KIT_VERSION=info["version"])
         subprocess.run([sys.executable, "-B", ROOT / "scripts/smoke_release.py"],
                        cwd=extracted, env=env, check=True, timeout=300)

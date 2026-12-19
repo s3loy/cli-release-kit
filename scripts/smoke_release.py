@@ -6,17 +6,33 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
+
+if __package__:
+    from .run_fixture_tests import fixture_environment
+else:
+    # The self-release hook runs this script from a clean source checkout.
+    sys.dont_write_bytecode = True
+    from run_fixture_tests import fixture_environment
 
 
 def check(consumer, archive, target):
+    env = fixture_environment()
+
     def run(*args):
-        return subprocess.check_output(args, cwd=consumer, text=True)
+        return subprocess.check_output(args, cwd=consumer, env=env, text=True)
 
     # Only the disposable consumer receives a fixture commit.
     config = consumer / "release.toml"
     config.write_text(config.read_text().replace("x86_64-unknown-linux-gnu", target))
     run("git", "init", "-q")
+    paths = run("git", "rev-parse", "--path-format=absolute", "--show-toplevel",
+                "--absolute-git-dir", "--git-common-dir", "--git-path", "index")
+    root = consumer.resolve()
+    git = root / ".git"
+    if [Path(p).resolve() for p in paths.splitlines()] != [root, git, git, git / "index"]:
+        raise ValueError("refusing to stage files outside the disposable consumer repository")
     run("git", "add", "--all")
     run("git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
         "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "fixture")
