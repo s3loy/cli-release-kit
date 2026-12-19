@@ -146,6 +146,10 @@ limited host variables. Credential names and `KIT_` overrides are rejected.
 
 Run the extracted primary executable via `KIT_BINARY`. Read helpers and
 assets from `KIT_ARCHIVE_DIR`, which holds only this product's files.
+Each version command and each product check starts with a fresh extraction
+of the validated archive. For a stateful sequence such as creating a config
+and then reading it back, run both steps in one check. The project directory
+and files outside the extraction remain shared.
 Invoking a command by name risks testing an older version on your PATH.
 
 ## Acceptance

@@ -143,10 +143,20 @@ fn execute(
             let members = archive::validate(&archive_path, &content)?;
             let sha256 = file_digest(&archive_path)?;
             if !skip {
-                let extracted = output
-                    .join("work")
-                    .join(format!("run-{target_index}-{product_index}"));
-                archive::extract(&archive::inspect(&archive_path)?, &extracted)?;
+                // validate compared every decoded member and mode to content.
+                // Reuse those immutable bytes, never a previous command's files.
+                // Keep the command path stable for saved plans and old receipts.
+                let run_dir = format!("work/run-{target_index}-{product_index}");
+                let mut used = false;
+                let mut fresh_archive = || -> Result<_> {
+                    let dir = safe_join(output, &run_dir)?;
+                    if used && dir.try_exists()? {
+                        fs::remove_dir_all(&dir)?;
+                    }
+                    archive::extract(&content, &dir)?;
+                    used = true;
+                    Ok(dir)
+                };
                 for (binary_index, binary) in crate::config::effective_version_binaries(
                     &product.binaries,
                     product.version_binaries.as_deref(),
@@ -154,6 +164,7 @@ fn execute(
                 .iter()
                 .enumerate()
                 {
+                    let extracted = fresh_archive()?;
                     let binary = binary_name(binary, target);
                     let mut argv = vec![
                         safe_join(&extracted, &binary)?
@@ -172,21 +183,19 @@ fn execute(
                     );
                     completed.push(id);
                 }
-                context.extend([
-                    ("KIT_PRODUCT".into(), product.package.clone()),
-                    ("KIT_VERSION".into(), product.version.clone()),
-                    (
-                        "KIT_BINARY".into(),
-                        safe_join(&extracted, &binary_name(&product.binaries[0], target))?
-                            .to_string_lossy()
-                            .into_owned(),
-                    ),
-                    (
-                        "KIT_ARCHIVE_DIR".into(),
-                        extracted.to_string_lossy().into_owned(),
-                    ),
-                ]);
                 for (index, hook) in product.checks.iter().enumerate() {
+                    let extracted = fresh_archive()?;
+                    let primary =
+                        safe_join(&extracted, &binary_name(&product.binaries[0], target))?;
+                    context.extend([
+                        ("KIT_PRODUCT".into(), product.package.clone()),
+                        ("KIT_VERSION".into(), product.version.clone()),
+                        ("KIT_BINARY".into(), primary.to_string_lossy().into_owned()),
+                        (
+                            "KIT_ARCHIVE_DIR".into(),
+                            extracted.to_string_lossy().into_owned(),
+                        ),
+                    ]);
                     let id = format!("check-{target_index}-{product_index}-{index}");
                     run_hook(&mut commands, hook, &id, &context)?;
                     completed.push(id);

@@ -3,6 +3,82 @@ use common::Fixture;
 use relship::{execute, model::Receipt, plan, source, verify};
 use std::fs;
 
+#[cfg(unix)]
+#[test]
+fn version_side_effects_cannot_supply_a_missing_archive_member() {
+    let f = Fixture::new();
+    fs::write(
+        f.root.join("src/main.rs"),
+        r#"fn main() {
+    let defaults = std::env::current_exe().unwrap().with_file_name("defaults.txt");
+    match std::env::args().nth(1).as_deref() {
+        Some("--version") => {
+            std::fs::write(defaults, "chirp").unwrap();
+            println!("sparrow 0.4.2");
+        }
+        Some("--json") if defaults.is_file() => println!("chirp"),
+        _ => std::process::exit(3),
+    }
+}"#,
+    )
+    .unwrap();
+    fs::write(f.root.join("check.sh"), "exec \"$KIT_BINARY\" --json\n").unwrap();
+    f.replace(
+        "assets = [",
+        "checks = [{ command = [\"sh\", \"check.sh\"] }]\nassets = [",
+    );
+    let saved = plan::create(&f.root).unwrap();
+    let output = f.output("missing-defaults");
+    let error = execute::run(&f.root, &saved, &output, false).unwrap_err();
+    assert!(error.to_string().contains("check-0-0-0"), "{error}");
+    let receipt: Receipt =
+        serde_json::from_slice(&fs::read(output.join("receipt.json")).unwrap()).unwrap();
+    assert_eq!(receipt.status, "failed");
+    assert_eq!(receipt.runtime_checks.unwrap(), ["version-0-0-0"]);
+    assert!(!output.join("verified").exists());
+    assert!(verify::verify(&f.root, &output).is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn each_binary_and_each_check_starts_from_pristine_archive_bytes() {
+    let f = Fixture::new();
+    let binary = r#"fn main() {
+    let dir = std::env::current_exe().unwrap().parent().unwrap().to_owned();
+    assert!(!dir.join("cache").exists());
+    assert_eq!(std::fs::read_to_string(dir.join("README.md")).unwrap(), "Sparrow fixture\n");
+    std::fs::write(dir.join("cache"), "created").unwrap();
+    std::fs::write(dir.join("README.md"), "edited").unwrap();
+    println!("sparrow 0.4.2");
+}"#;
+    fs::create_dir(f.root.join("src/bin")).unwrap();
+    for path in ["src/main.rs", "src/bin/helper.rs"] {
+        fs::write(f.root.join(path), binary).unwrap();
+    }
+    fs::write(
+        f.root.join("check.sh"),
+        "set -eu\ntest ! -e \"$KIT_ARCHIVE_DIR/cache\"\n\"$KIT_BINARY\" --version\n",
+    )
+    .unwrap();
+    f.replace(
+        "binaries = [\"sparrow\"]",
+        "binaries = [\"sparrow\", \"helper\"]\nchecks = [{ command = [\"sh\", \"check.sh\"] }, { command = [\"sh\", \"check.sh\"] }]",
+    );
+    let saved = plan::create(&f.root).unwrap();
+    let output = f.output("pristine");
+    execute::run(&f.root, &saved, &output, false).unwrap();
+    let receipt = verify::verify(&f.root, &output).unwrap();
+    assert_eq!(
+        receipt.runtime_checks.unwrap(),
+        [
+            "version-0-0-0",
+            "version-0-0-1",
+            "check-0-0-0",
+            "check-0-0-1"
+        ]
+    );
+}
+
 #[test]
 fn build_only_cannot_be_promoted_by_verify() {
     let f = Fixture::new();
