@@ -25,7 +25,7 @@ repos:
     hooks:
       - id: legacy-python-tests
         name: Legacy Python CLI tests
-        entry: python -m unittest discover -s tests -v
+        entry: python -B scripts/run_fixture_tests.py python -B -m unittest discover -s tests -v
         language: python
         additional_dependencies: [libarchive-c==5.3, PyYAML==6.0.3]
         pass_filenames: false
@@ -50,7 +50,7 @@ repos:
         files: '(^src/|^tests/.*\.rs$|^build\.rs$|^Cargo\.(toml|lock)$)'
       - id: engine-tests
         name: Independent Rust engine acceptance
-        entry: cargo test --locked
-        language: system
+        entry: python -B scripts/run_fixture_tests.py cargo test --locked
+        language: python
         pass_filenames: false
         files: '(^src/|^tests/.*\.rs$|^build\.rs$|^Cargo\.(toml|lock)$)'
