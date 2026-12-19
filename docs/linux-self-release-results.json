@@ -1,0 +1,970 @@
+{
+  "schema": 1,
+  "scope": "Local relship Linux self-distribution and downstream observations",
+  "status": "passed",
+  "publication_ready": false,
+  "source": {
+    "commit": null,
+    "base_commit": "636b696989c69b30b168ab56e56b156abd46cf65",
+    "working_tree": true,
+    "source_snapshot_sha256": "b2a01a5a90d6a6313a55700e657876c98bf9e7d87aa98b9cb2ab8bd99526e040",
+    "epoch": 1796942660,
+    "engine_source_id": "59b821b5bb2feaa746caec65906908ca37c775f1c8e6dd67d6d57addcbe3e2d2",
+    "cargo_lock_sha256": "e9761575a3fd53822413d91ca99aff5af66d5181a797cc534982bfeb84fe4e3e",
+    "version": "0.1.0",
+    "toolchain": "1.96.0",
+    "driver_sha256": {
+      "scripts/linux_release/__main__.py": "e1614c8516310a71df689aa6d5ee4f3edc29bc4d33e28ce5d267c2ea098fd907",
+      "scripts/linux_release/inputs.py": "1066016a1f24d58b8874c2d0c5664a75079d726ac1a8451f0cbfd765faa15da9",
+      "scripts/linux_release/run.py": "83a85acaa935c5fef6c32d7247c356f18d347af117a5a9dbda087ed3e0f714e2",
+      "scripts/linux_release/build.sh": "76b0e8657055a76a48d42a43077f05369a748b973cd8b06ab9203cba90143a18",
+      "scripts/linux_release/check.sh": "86e2e8080d7417bca35254b93f410fd5e83bbcf1e44d73cd337a233f1200277e",
+      "scripts/linux_release/ARTIFACT-USAGE.md": "8664b7e63d177479ee1687513f98e66487ca09a1aff162bb5206f7abf66a5106",
+      "examples/linux_release.rs": "c11d9354e743ccded007409bf070808afa6d00d532f1534a5e9a6d6072acd182"
+    }
+  },
+  "host": "Darwin/arm64",
+  "docker_server": "linux/aarch64",
+  "nfpm": {
+    "archive": "nfpm_2.49.0_Darwin_arm64.tar.gz",
+    "archive_sha256": "27728af45782962ab59a8ff13ae041c7d955fe51dd94ab7883d9c5966a233f5d",
+    "sha256": "874f353c7dd384d51e2e016c72ee16e6d237fc73f7bf6fe695d92d986c42034a"
+  },
+  "candidate_revision": 2,
+  "upgrade_from_revision": 1,
+  "minimum_tested_glibc": "2.17",
+  "distributions": {
+    "aarch64": {
+      "target": "aarch64-unknown-linux-gnu",
+      "emulated": false,
+      "images": {
+        "build217": "quay.io/pypa/manylinux2014_aarch64@sha256:c2995cae5e2d433fbe757d1466486727b3edd68ba644cd60df253365f35fda9e",
+        "runtime217": "registry-1.docker.io/library/centos@sha256:73f11afcbb50d8bc70eab9f0850b3fa30e61a419bc48cf426e63527d14a8373b",
+        "runtime231": "registry-1.docker.io/library/ubuntu@sha256:722ea796ac2d57eeb3627c58a582fc1acc58be51faf815e1bce1682ae5c092f7",
+        "runtime239": "registry-1.docker.io/library/ubuntu@sha256:c92376659a7f14cc1f51615d73c9f4b7d8e18d59f370e02b4ed683ab4485c66c"
+      },
+      "rust_archives": {
+        "cargo-1.96.0-aarch64-unknown-linux-gnu.tar.xz": "09ea03e74aa94e07db7bc00bd2ec1ad86d90a7348c89fde3909a8922543b949f",
+        "rust-std-1.96.0-aarch64-unknown-linux-gnu.tar.xz": "538e85452709687797d990579a491ff9b02f8bffba4a5d54cfa945e28868053e",
+        "rustc-1.96.0-aarch64-unknown-linux-gnu.tar.xz": "76b1a6e8dd1636e364d4bbba685485ff44eee5ff6434add089bab4c703c7e19d"
+      },
+      "programs": {
+        "relship": {
+          "sha256": "402874ba77184a8fc20a43b00a16d64148d1771f7949e2ddef7c26639788c4af",
+          "maximum_required_glibc_symbol": "2.17",
+          "interpreter": "/lib/ld-linux-aarch64.so.1",
+          "needed": [
+            "libgcc_s.so.1",
+            "libpthread.so.0",
+            "libm.so.6",
+            "libdl.so.2",
+            "libc.so.6"
+          ]
+        },
+        "relship-lab": {
+          "sha256": "3c6d14c7da491fe11171b8045361c673adc751995b5408fd903ad7d24039210e",
+          "maximum_required_glibc_symbol": "2.17",
+          "interpreter": "/lib/ld-linux-aarch64.so.1",
+          "needed": [
+            "libgcc_s.so.1",
+            "libpthread.so.0",
+            "libm.so.6",
+            "libdl.so.2",
+            "libc.so.6"
+          ]
+        }
+      },
+      "candidate_packages": {
+        "relship-0.1.0-2.aarch64.rpm": {
+          "sha256": "426c2fb5b3c1c5fbd2421755a1f8116ce1a54b6d1d91362edea23a3a43299682",
+          "size": 9331019
+        },
+        "relship-0.1.0-aarch64-unknown-linux-gnu.tar.gz": {
+          "sha256": "6f5f2ceee8623c6e22caa0c44f626a88105b8e4ca043ca61939d569f8ec43be2",
+          "size": 8879095
+        },
+        "relship_0.1.0-2_arm64.deb": {
+          "sha256": "6816c5e9d425c7067413a34e0e2065d6645c110dafaab32e78bfb9d0a5ad1120",
+          "size": 9146422
+        }
+      },
+      "accepted_result_sha256": "dab28fc1d1171633bb84f9af813f4978333ec147db06a71004bab4ca0bdf967d",
+      "package_report_sha256": "1d327aa95aef3271d460de825d3e487b17488fc302ee9020b04d5c90b8fd5fa4",
+      "html_sha256": "4f7f3316c94e3c12da8ac225ea5ab92fd3ab4a93a8493b5a7cca9d1425b70ff1",
+      "checks": [
+        {
+          "format": "archive",
+          "glibc": "2.17",
+          "install_upgrade_remove": false,
+          "log_sha256": "ee4f74e0d254bf7319dcce1008e66112eeff5d0799a47c6d138f94187fbf3fe7"
+        },
+        {
+          "format": "archive",
+          "glibc": "2.31",
+          "install_upgrade_remove": false,
+          "log_sha256": "002d556f1142ac56375b52ce356ee421c4679f79119f83403ab82f6f015753d9"
+        },
+        {
+          "format": "archive",
+          "glibc": "2.39",
+          "install_upgrade_remove": false,
+          "log_sha256": "002d556f1142ac56375b52ce356ee421c4679f79119f83403ab82f6f015753d9"
+        },
+        {
+          "format": "rpm",
+          "glibc": "2.17",
+          "install_upgrade_remove": true,
+          "log_sha256": "90cb05a124432ba0a7acd6028ca9b1feea0da67ad1212808c35ebef1a81d859c"
+        },
+        {
+          "format": "deb",
+          "glibc": "2.31",
+          "install_upgrade_remove": true,
+          "log_sha256": "3c4f1e137c44834beb120e681456c6ab1bb1e05855620ff289dab18e3f0968e1"
+        },
+        {
+          "format": "deb",
+          "glibc": "2.39",
+          "install_upgrade_remove": true,
+          "log_sha256": "28073be35b8a3016192238d01fd7f041f627fe91d233908dd6894e29c4cb7b99"
+        }
+      ],
+      "separate_upgrade": {
+        "previous_engine_source_id": "071808d6563aa4bbd52df519a57c4e4fe1c4f6cceaaaeea3c1b99b36297132c1",
+        "both_programs_replaced": true,
+        "package_manager_checks": 3,
+        "result_sha256": "f367ac33a91640924d7fa931a27acf15a2e69bb4439e13881f4796a53ff370f4"
+      },
+      "higher_glibc_control": {
+        "required": "GLIBC_2.34",
+        "control_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+        "package_creation": "rejected",
+        "glibc_2_17_start": "rejected"
+      },
+      "other_test_log_sha256": {
+        "bootstrap_over_local_tls": "ebd8ba991d60dbc93eb63a96f701ea809dfa923b569e0e466afc2ee52df5c647",
+        "stable_fresh_clone": "acc97d5bc8064f3bdb5d9b36d4b07eeb2434323c245cd37d1c5c404388a266f6",
+        "runtime217": "e403edcc07b56554fecebbabcd2e98ac8f5882498b2e7d05c8e74453e4b61176",
+        "runtime231": "11c82e9087e4d7f310255b5de9d76dec919a1e4c817a1ad85e156a8290b7ed19",
+        "runtime239": "11c82e9087e4d7f310255b5de9d76dec919a1e4c817a1ad85e156a8290b7ed19",
+        "build217": "da822a5c26783fd22b15304bf4b38eb92284df55efc7d217b3ee720eab3a0950"
+      },
+      "repeat_build_comparison": {
+        "previous_build_sha256": {
+          "relship-0.1.0-2.aarch64.rpm": "426c2fb5b3c1c5fbd2421755a1f8116ce1a54b6d1d91362edea23a3a43299682",
+          "relship-0.1.0-aarch64-unknown-linux-gnu.tar.gz": "6f5f2ceee8623c6e22caa0c44f626a88105b8e4ca043ca61939d569f8ec43be2",
+          "relship_0.1.0-2_arm64.deb": "6816c5e9d425c7067413a34e0e2065d6645c110dafaab32e78bfb9d0a5ad1120"
+        },
+        "matching_artifacts": [
+          "relship-0.1.0-2.aarch64.rpm",
+          "relship-0.1.0-aarch64-unknown-linux-gnu.tar.gz",
+          "relship_0.1.0-2_arm64.deb"
+        ],
+        "matching_programs": [
+          "relship",
+          "relship-lab"
+        ]
+      },
+      "consumers": [
+        {
+          "product": "git-cliff",
+          "upstream_commit": "5d996de8220d26c0cb8ff329d31791570cab262f",
+          "upstream_tree": "dd37dca43c9d6699b9c9c9125e69d22e372a1cf2",
+          "consumer_tree": "397f2833470ba64095d801ed818d9ed33ea12bfa",
+          "plan_id": "12d851d47527b2fe9af95b1e408091bb9b65cc8aa521058a8ceac00c5ad07c26",
+          "engine_sha256": "402874ba77184a8fc20a43b00a16d64148d1771f7949e2ddef7c26639788c4af",
+          "worker_image_id": "sha256:605bfa7480b49fb608fb94320509da7bf8f848738432828be57e8343ab7871ae",
+          "archive": {
+            "filename": "git-cliff-2.14.2-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "8dc2a992f05372835616b89e5f322f32e1d151d715856fbc718ff3f106481a4f",
+            "bytes": 7290844,
+            "members": 13
+          },
+          "offline_git_only": true,
+          "tampered_archive": "rejected",
+          "extra_file": "rejected",
+          "checks": {
+            "workspace_changelog": true,
+            "all_shipped_generators": true,
+            "completion_count": 5,
+            "version": "2.14.2"
+          },
+          "receipt_sha256": "7f9032c00cd0e325de996ebf672f33460d11ea53b21bbaba046d03f7e45bf8fc",
+          "inventory_sha256": "c63657ef8a4f37a24fff9c92e3fe0d133513d532fe481927eefefceeb168a232",
+          "log_sha256": "a9a5525515fe3ad5c3af9b305dd407d96e891ace21d30e34ed6b75513c0f1527",
+          "separate_upstream_inspection": {
+            "scope": "Separate read-only inspection of a public release asset. No remote files extracted to disk or executed. The CLI itself only queried metadata.",
+            "url": "https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.14.2-aarch64-unknown-linux-gnu.tar.gz",
+            "checked_at": "2026-12-12T02:17:14+00:00",
+            "remote_sha256": "69e208f6e4baef3a0f9b759d5f44223aa9336b86c691072a3d0c98d35a816e69",
+            "remote_bytes": 7181645,
+            "remote_top_level_directory": "git-cliff-2.14.2/",
+            "remote_members": 13,
+            "local_sha256": "8dc2a992f05372835616b89e5f322f32e1d151d715856fbc718ff3f106481a4f",
+            "local_members": 13,
+            "local_only": [],
+            "remote_only": [],
+            "different_bytes": [
+              "git-cliff",
+              "git-cliff-completions",
+              "git-cliff-mangen"
+            ],
+            "different_modes": [],
+            "identical_bytes": [
+              "CHANGELOG.md",
+              "LICENSE-APACHE",
+              "LICENSE-MIT",
+              "README.md",
+              "completions/_git-cliff",
+              "completions/_git-cliff.ps1",
+              "completions/git-cliff.bash",
+              "completions/git-cliff.elv",
+              "completions/git-cliff.fish",
+              "man/git-cliff.1"
+            ]
+          },
+          "comparison": {
+            "github": {
+              "repository": "orhun/git-cliff",
+              "tag": "v2.14.2",
+              "observed_at": "2026-12-12T02:12:40Z",
+              "http_status": 200,
+              "response_sha256": "6d4f3b5034794b0ba0be1b96613043043e9754baa19c9835359651e9dd743cbc",
+              "asset_page_sha256": [
+                "f4aa784f8e2aa40d7576d2dfec0c2cac202d1102abb4616c64295f4e9c873b39"
+              ],
+              "status": "published",
+              "matching_files": 0,
+              "confirmed_published": 0,
+              "other_assets": 30
+            },
+            "repology": {
+              "project": "git-cliff",
+              "observed_at": "2026-12-12T02:12:42Z",
+              "http_status": 200,
+              "response_sha256": "0e9a02a0d866e57ac1f9e1af160d42d10c57d9ed5f01cbe690aec8569b60d788",
+              "project_status": "observed",
+              "repositories": 41,
+              "package_records": 86,
+              "requested_upstream": "2.14.2",
+              "exact_version_repositories": 18,
+              "exact_version_records": 26
+            },
+            "local_assets": [
+              {
+                "name": "git-cliff-2.14.2-aarch64-unknown-linux-gnu.tar.gz",
+                "status": "size_mismatch",
+                "remote_state": "uploaded",
+                "remote_size": 7181645,
+                "remote_sha256": "69e208f6e4baef3a0f9b759d5f44223aa9336b86c691072a3d0c98d35a816e69",
+                "published": false
+              }
+            ],
+            "report_sha256": "8e4f5128298c59c71459a407bf48fcc1a8e22742e454f8c9a5202c1931f0546a"
+          }
+        },
+        {
+          "product": "xh",
+          "upstream_commit": "3255393e10e5d2ed4c49eb036c0c7679d4653796",
+          "upstream_tree": "d0c44d41559d40feb171511484c95d7fb7960850",
+          "consumer_tree": "c98e2421edd25497c53511412dc7b8bf07d083df",
+          "plan_id": "e7c811b0a974a5816e630846ff16f33edb1ac3943d41abbe7b9cd176c3c1fedb",
+          "engine_sha256": "402874ba77184a8fc20a43b00a16d64148d1771f7949e2ddef7c26639788c4af",
+          "worker_image_id": "sha256:605bfa7480b49fb608fb94320509da7bf8f848738432828be57e8343ab7871ae",
+          "archive": {
+            "filename": "xh-0.26.2-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "5300b9df9ed9c28a72220d931a2a6660af276e6a8798414b3e94011b1caddba6",
+            "bytes": 3896598,
+            "members": 11
+          },
+          "offline_git_only": true,
+          "tampered_archive": "rejected",
+          "extra_file": "rejected",
+          "checks": {
+            "http_json_post": true,
+            "https_trusted_local_ca": true,
+            "https_untrusted_ca_rejected": true,
+            "os_openssl": [
+              "libcrypto.so.3",
+              "libssl.so.3"
+            ],
+            "version": "xh 0.26.2\n+native-tls -rustls"
+          },
+          "receipt_sha256": "745a3bb460676b897ca2f98f2af6633fb7d76a87ca5c9bc21026e1fae2d0e5a2",
+          "inventory_sha256": "d2b7529fbdab09ffd2a8eac59bd3f43fce9a2968843d8777ed856c7a084686cb",
+          "log_sha256": "e1eb78814f59d117355c1fdcfb56a40c4fa55b95e668b66835a737db01f79654",
+          "separate_upstream_inspection": {
+            "scope": "Separate read-only inspection of a public release asset. No remote files extracted to disk or executed. The CLI itself only queried metadata.",
+            "url": "https://github.com/ducaale/xh/releases/download/v0.26.2/xh-v0.26.2-aarch64-unknown-linux-musl.tar.gz",
+            "checked_at": "2026-12-12T02:17:17+00:00",
+            "remote_sha256": "3a44900a8ac53f614aa0cd1d2e54ecf4e93584384c1ad091aa18d7992686d7eb",
+            "remote_bytes": 4220425,
+            "remote_top_level_directory": "xh-v0.26.2-aarch64-unknown-linux-musl/",
+            "remote_members": 11,
+            "local_sha256": "5300b9df9ed9c28a72220d931a2a6660af276e6a8798414b3e94011b1caddba6",
+            "local_members": 11,
+            "local_only": [
+              "CHANGELOG.md",
+              "xh.1"
+            ],
+            "remote_only": [
+              "doc/CHANGELOG.md",
+              "doc/xh.1"
+            ],
+            "different_bytes": [
+              "xh"
+            ],
+            "different_modes": [],
+            "identical_bytes": [
+              "LICENSE",
+              "README.md",
+              "completions/_xh",
+              "completions/_xh.ps1",
+              "completions/xh.bash",
+              "completions/xh.elv",
+              "completions/xh.fish",
+              "completions/xh.nu"
+            ],
+            "same_content_under_doc": [
+              "CHANGELOG.md",
+              "xh.1"
+            ]
+          },
+          "comparison": {
+            "github": {
+              "repository": "ducaale/xh",
+              "tag": "v0.26.2",
+              "observed_at": "2026-12-12T02:16:59Z",
+              "http_status": 200,
+              "response_sha256": "cd532b09d494391fc21bf014b45c16c758c60a1185ea26926b9e861525fb5d1c",
+              "asset_page_sha256": [
+                "612501b431761dab89ca15f7a3d0b40b7cbab18fc89931cee06aff2c386b8a5b"
+              ],
+              "status": "published",
+              "matching_files": 0,
+              "confirmed_published": 0,
+              "other_assets": 6
+            },
+            "repology": {
+              "project": "xh",
+              "observed_at": "2026-12-12T02:17:00Z",
+              "http_status": 200,
+              "response_sha256": "d2d2103d0649309ba2158937a744dc789d54736de77b04b189bdccf2968a767e",
+              "project_status": "observed",
+              "repositories": 58,
+              "package_records": 126,
+              "requested_upstream": "0.26.2",
+              "exact_version_repositories": 8,
+              "exact_version_records": 8
+            },
+            "local_assets": [
+              {
+                "name": "xh-0.26.2-aarch64-unknown-linux-gnu.tar.gz",
+                "status": "missing",
+                "remote_state": null,
+                "remote_size": null,
+                "remote_sha256": null,
+                "published": false
+              }
+            ],
+            "report_sha256": "0aee330aa51d0c6e528c4ceae29962c51f6736381caccb9e1914b1e2e6c273a3"
+          }
+        }
+      ]
+    },
+    "x86_64": {
+      "target": "x86_64-unknown-linux-gnu",
+      "emulated": true,
+      "images": {
+        "build217": "quay.io/pypa/manylinux2014_x86_64@sha256:e6a785657009c612fe2a85fa933051d03a50ba62b1c5e47d62abcab546a2e423",
+        "runtime217": "registry-1.docker.io/library/centos@sha256:dead07b4d8ed7e29e98de0f4504d87e8880d4347859d839686a31da35a3b532f",
+        "runtime231": "registry-1.docker.io/library/ubuntu@sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
+        "runtime239": "registry-1.docker.io/library/ubuntu@sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec"
+      },
+      "rust_archives": {
+        "cargo-1.96.0-x86_64-unknown-linux-gnu.tar.xz": "dee75c3c8f9f600ad75bc0c93249e767d3047845a4dd668327ce43ab039ba266",
+        "rust-std-1.96.0-x86_64-unknown-linux-gnu.tar.xz": "c09c7c646248f14f473f5f7a029af15ee57c3a9f9bc93dfa72d9621938586b82",
+        "rustc-1.96.0-x86_64-unknown-linux-gnu.tar.xz": "7d7fa1d0cfb0fab71a956bb78f41107202c17f30ab56c45288e869a37fd9633d"
+      },
+      "programs": {
+        "relship": {
+          "sha256": "52ed68c76ef513ada71ee0e9347f5a6c63b6c1d29ba877578280e0102cefb977",
+          "maximum_required_glibc_symbol": "2.16",
+          "interpreter": "/lib64/ld-linux-x86-64.so.2",
+          "needed": [
+            "libgcc_s.so.1",
+            "librt.so.1",
+            "libpthread.so.0",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ]
+        },
+        "relship-lab": {
+          "sha256": "6148db9efbe0f5340ff9c43e9d21292952bd71d304bca8e4ad12c1e7ebd1a689",
+          "maximum_required_glibc_symbol": "2.16",
+          "interpreter": "/lib64/ld-linux-x86-64.so.2",
+          "needed": [
+            "libgcc_s.so.1",
+            "librt.so.1",
+            "libpthread.so.0",
+            "libdl.so.2",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ]
+        }
+      },
+      "candidate_packages": {
+        "relship-0.1.0-2.x86_64.rpm": {
+          "sha256": "86fcc54d14cc513d4713737412ebadc1264ab582ff2dd2e70a88bb3e45049070",
+          "size": 10030222
+        },
+        "relship-0.1.0-x86_64-unknown-linux-gnu.tar.gz": {
+          "sha256": "99753d6b1391e1c3ab1f02a845534f7c3479ffd46945dbde672b4b274bfff98e",
+          "size": 9643882
+        },
+        "relship_0.1.0-2_amd64.deb": {
+          "sha256": "31f22b5ae40d7112ffa22472d18d2e532b6ed2e30a205886a8a01449a8fd0504",
+          "size": 9761728
+        }
+      },
+      "accepted_result_sha256": "d824252766262e4b00cb10b210ca78fa2fbbde8a5535adbe2fd0020dabee72b5",
+      "package_report_sha256": "60eedc6fce3bbaed39563dd7e3064f3da009598bbd4f94b3f8d8d1620fbb6cd6",
+      "html_sha256": "0dc65c24b2beaa0cd4260209ea2342df9ea145e173bc463cb5f40773e9358b6c",
+      "checks": [
+        {
+          "format": "archive",
+          "glibc": "2.17",
+          "install_upgrade_remove": false,
+          "log_sha256": "4b177628e917c305e661b0c6fd50533762e002fef2cb73d05cef50ac614ef449"
+        },
+        {
+          "format": "archive",
+          "glibc": "2.31",
+          "install_upgrade_remove": false,
+          "log_sha256": "1ae9ee3c2afd500397461cacc4c08b7a3915dae1da383e7235fdc1640829ca08"
+        },
+        {
+          "format": "archive",
+          "glibc": "2.39",
+          "install_upgrade_remove": false,
+          "log_sha256": "1ae9ee3c2afd500397461cacc4c08b7a3915dae1da383e7235fdc1640829ca08"
+        },
+        {
+          "format": "rpm",
+          "glibc": "2.17",
+          "install_upgrade_remove": true,
+          "log_sha256": "acea3d2d7f9c8230c1ad2c56a9f33107dacbffaf2237b8ce123d9b3cfa9707df"
+        },
+        {
+          "format": "deb",
+          "glibc": "2.31",
+          "install_upgrade_remove": true,
+          "log_sha256": "5ffaa53c18a699f1d1a1070bcfdaae06b66277fca5c6bab68b4f1681887447d5"
+        },
+        {
+          "format": "deb",
+          "glibc": "2.39",
+          "install_upgrade_remove": true,
+          "log_sha256": "92073ec09da91776cbd5cc3d9d0cc7a4e7af76c97dfe3f25acddb4182c2180a6"
+        }
+      ],
+      "separate_upgrade": {
+        "previous_engine_source_id": "071808d6563aa4bbd52df519a57c4e4fe1c4f6cceaaaeea3c1b99b36297132c1",
+        "both_programs_replaced": true,
+        "package_manager_checks": 3,
+        "result_sha256": "d1fa924f18568ed0c57d5b8c949f78c45962bc4b22c5341218ecbbfbebedb2e7"
+      },
+      "higher_glibc_control": {
+        "required": "GLIBC_2.34",
+        "control_sha256": "8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28",
+        "package_creation": "rejected",
+        "glibc_2_17_start": "rejected"
+      },
+      "other_test_log_sha256": {
+        "bootstrap_over_local_tls": "d8048903fc061bb565b5d214999450457fb5a4bec09d47a758465bb290d850d0",
+        "stable_fresh_clone": "05de50cba7cb819e33cb4418c7610617ec7231dc7cedfa3db87d0ceec1062586",
+        "runtime217": "30a24e28a290939c3f23ff17de0a1c1043b728dc309ac1871b645944b76bb323",
+        "runtime231": "cf2c146a7240ffa68b500d4a6f84a30dec4eff54b70a7cc3b0b79f8218a7e8d6",
+        "runtime239": "cf2c146a7240ffa68b500d4a6f84a30dec4eff54b70a7cc3b0b79f8218a7e8d6",
+        "build217": "942754457dbe23a46180ed2c6d4166d53d3e1fa9516f27fa3bd79356f9244598"
+      },
+      "repeat_build_comparison": {
+        "previous_build_sha256": {
+          "relship-0.1.0-2.x86_64.rpm": "86fcc54d14cc513d4713737412ebadc1264ab582ff2dd2e70a88bb3e45049070",
+          "relship-0.1.0-x86_64-unknown-linux-gnu.tar.gz": "99753d6b1391e1c3ab1f02a845534f7c3479ffd46945dbde672b4b274bfff98e",
+          "relship_0.1.0-2_amd64.deb": "31f22b5ae40d7112ffa22472d18d2e532b6ed2e30a205886a8a01449a8fd0504"
+        },
+        "matching_artifacts": [
+          "relship-0.1.0-2.x86_64.rpm",
+          "relship-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
+          "relship_0.1.0-2_amd64.deb"
+        ],
+        "matching_programs": [
+          "relship",
+          "relship-lab"
+        ]
+      },
+      "consumers": [
+        {
+          "product": "git-cliff",
+          "upstream_commit": "5d996de8220d26c0cb8ff329d31791570cab262f",
+          "upstream_tree": "dd37dca43c9d6699b9c9c9125e69d22e372a1cf2",
+          "consumer_tree": "62a946cf81d4f9bb7541963f042c3230838cd615",
+          "plan_id": "1c6e5495ba541f2a7bac36bcdb86fb18701d8d809ba26e85914b894c79e8a1a7",
+          "engine_sha256": "52ed68c76ef513ada71ee0e9347f5a6c63b6c1d29ba877578280e0102cefb977",
+          "worker_image_id": "sha256:8f64ad180b647342d17532af4be92458ac9445958be4654348fcc6e44e61fe66",
+          "archive": {
+            "filename": "git-cliff-2.14.2-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "a978f65766037b1dcc363cad672a01a8bfd685885bbf03950cdcf06a2d08b1b2",
+            "bytes": 7774621,
+            "members": 13
+          },
+          "offline_git_only": true,
+          "tampered_archive": "rejected",
+          "extra_file": "rejected",
+          "checks": {
+            "workspace_changelog": true,
+            "all_shipped_generators": true,
+            "completion_count": 5,
+            "version": "2.14.2"
+          },
+          "receipt_sha256": "79fc7db49fc79b85b34921d7d09c7fb44b1c69fb8188b306b563493ec5313432",
+          "inventory_sha256": "cee109e34d9317f4abb3001455b9db18ccf720969ecc2793491a98654d3ab082",
+          "log_sha256": "9b37d35de699584b2e05b2d6d526424a16749cec4a56e943601f7d30026dff50",
+          "separate_upstream_inspection": {
+            "scope": "Separate read-only inspection of a public release asset. No remote files extracted to disk or executed. The CLI itself only queried metadata.",
+            "url": "https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.14.2-x86_64-unknown-linux-gnu.tar.gz",
+            "remote_sha256": "24f397c733add5390fdceee3a2088588ab0d5f944ce00d34cb7029b888cf2db4",
+            "remote_bytes": 7782813,
+            "remote_top_level_directory": "git-cliff-2.14.2/",
+            "remote_members": 13,
+            "upstream_inspected_at": "2026-12-12T01:38:32+00:00",
+            "checked_at": "2026-12-12T02:29:29+00:00",
+            "local_sha256": "a978f65766037b1dcc363cad672a01a8bfd685885bbf03950cdcf06a2d08b1b2",
+            "local_members": 13,
+            "local_only": [],
+            "remote_only": [],
+            "different_bytes": [
+              "git-cliff",
+              "git-cliff-completions",
+              "git-cliff-mangen"
+            ],
+            "different_modes": [],
+            "identical_bytes": [
+              "CHANGELOG.md",
+              "LICENSE-APACHE",
+              "LICENSE-MIT",
+              "README.md",
+              "completions/_git-cliff",
+              "completions/_git-cliff.ps1",
+              "completions/git-cliff.bash",
+              "completions/git-cliff.elv",
+              "completions/git-cliff.fish",
+              "man/git-cliff.1"
+            ]
+          },
+          "comparison": {
+            "github": {
+              "repository": "orhun/git-cliff",
+              "tag": "v2.14.2",
+              "observed_at": "2026-12-12T02:52:01Z",
+              "http_status": 200,
+              "response_sha256": "9df5432bdb392034946158f9239c0074cdd9793363d1067748683dacc8958028",
+              "asset_page_sha256": [
+                "1e8fd4871a994f30da13aad23ce88aabd512f0f5133163a7a7de02000ecdce0c"
+              ],
+              "status": "published",
+              "matching_files": 0,
+              "confirmed_published": 0,
+              "other_assets": 30
+            },
+            "repology": {
+              "project": "git-cliff",
+              "observed_at": "2026-12-12T02:52:03Z",
+              "http_status": 200,
+              "response_sha256": "0e9a02a0d866e57ac1f9e1af160d42d10c57d9ed5f01cbe690aec8569b60d788",
+              "project_status": "observed",
+              "repositories": 41,
+              "package_records": 86,
+              "requested_upstream": "2.14.2",
+              "exact_version_repositories": 18,
+              "exact_version_records": 26
+            },
+            "local_assets": [
+              {
+                "name": "git-cliff-2.14.2-x86_64-unknown-linux-gnu.tar.gz",
+                "status": "size_mismatch",
+                "remote_state": "uploaded",
+                "remote_size": 7782813,
+                "remote_sha256": "24f397c733add5390fdceee3a2088588ab0d5f944ce00d34cb7029b888cf2db4",
+                "published": false
+              }
+            ],
+            "report_sha256": "3b1efe00293d3eceea340c903dec11011ff890cce7dfa7b713e2e001caa57483"
+          }
+        },
+        {
+          "product": "xh",
+          "upstream_commit": "3255393e10e5d2ed4c49eb036c0c7679d4653796",
+          "upstream_tree": "d0c44d41559d40feb171511484c95d7fb7960850",
+          "consumer_tree": "a6aeb14f0350d59ebe916ba6ed34be6b724015f8",
+          "plan_id": "5aa648c6ddc7a617300af296577e835313c24efac984f3c4e6bcfb915b504b88",
+          "engine_sha256": "52ed68c76ef513ada71ee0e9347f5a6c63b6c1d29ba877578280e0102cefb977",
+          "worker_image_id": "sha256:8f64ad180b647342d17532af4be92458ac9445958be4654348fcc6e44e61fe66",
+          "archive": {
+            "filename": "xh-0.26.2-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "73675bb67f3f9584cbdcc58972f8553243e2d17b8d6349e1131941673d757a43",
+            "bytes": 3892853,
+            "members": 11
+          },
+          "offline_git_only": true,
+          "tampered_archive": "rejected",
+          "extra_file": "rejected",
+          "checks": {
+            "http_json_post": true,
+            "https_trusted_local_ca": true,
+            "https_untrusted_ca_rejected": true,
+            "os_openssl": [
+              "libcrypto.so.3",
+              "libssl.so.3"
+            ],
+            "version": "xh 0.26.2\n+native-tls -rustls"
+          },
+          "receipt_sha256": "33f944b8dd3ed89c8df24500ea95d6556f01f046858bc132b37f6b1a57c54b65",
+          "inventory_sha256": "4f81bef2bace8f400d89938208ace1c91ebdc1f3c49dd09faca6a27618935df6",
+          "log_sha256": "579e46a813739b18a8037dd78bb3d1f0de402dba2d32fad03efd24fc7b07f5d4",
+          "separate_upstream_inspection": {
+            "scope": "Separate read-only inspection of a public release asset. No remote files extracted to disk or executed. The CLI itself only queried metadata.",
+            "url": "https://github.com/ducaale/xh/releases/download/v0.26.2/xh-v0.26.2-x86_64-unknown-linux-musl.tar.gz",
+            "remote_sha256": "8c53b6a23435754f9e2ea8ab8c0d0296a1921404b88132cf9b364ff6e8c22a6e",
+            "remote_bytes": 4609532,
+            "remote_top_level_directory": "xh-v0.26.2-x86_64-unknown-linux-musl/",
+            "remote_members": 11,
+            "upstream_inspected_at": "2026-12-12T01:38:39+00:00",
+            "checked_at": "2026-12-12T02:29:29+00:00",
+            "local_sha256": "73675bb67f3f9584cbdcc58972f8553243e2d17b8d6349e1131941673d757a43",
+            "local_members": 11,
+            "local_only": [
+              "CHANGELOG.md",
+              "xh.1"
+            ],
+            "remote_only": [
+              "doc/CHANGELOG.md",
+              "doc/xh.1"
+            ],
+            "different_bytes": [
+              "xh"
+            ],
+            "different_modes": [],
+            "identical_bytes": [
+              "LICENSE",
+              "README.md",
+              "completions/_xh",
+              "completions/_xh.ps1",
+              "completions/xh.bash",
+              "completions/xh.elv",
+              "completions/xh.fish",
+              "completions/xh.nu"
+            ],
+            "same_content_under_doc": [
+              "CHANGELOG.md",
+              "xh.1"
+            ]
+          },
+          "comparison": {
+            "github": {
+              "repository": "ducaale/xh",
+              "tag": "v0.26.2",
+              "observed_at": "2026-12-12T02:52:08Z",
+              "http_status": 200,
+              "response_sha256": "67327de3b6942cdd6a8940077459d2aefcb6e2fde06f15b9dfa413b6272b4734",
+              "asset_page_sha256": [
+                "0d38fd0933c4dd19a12cd60a9dc0d8d6a7d9679b012f95e4c33c4ff0afda69e3"
+              ],
+              "status": "published",
+              "matching_files": 0,
+              "confirmed_published": 0,
+              "other_assets": 6
+            },
+            "repology": {
+              "project": "xh",
+              "observed_at": "2026-12-12T02:52:10Z",
+              "http_status": 200,
+              "response_sha256": "d2d2103d0649309ba2158937a744dc789d54736de77b04b189bdccf2968a767e",
+              "project_status": "observed",
+              "repositories": 58,
+              "package_records": 126,
+              "requested_upstream": "0.26.2",
+              "exact_version_repositories": 8,
+              "exact_version_records": 8
+            },
+            "local_assets": [
+              {
+                "name": "xh-0.26.2-x86_64-unknown-linux-gnu.tar.gz",
+                "status": "missing",
+                "remote_state": null,
+                "remote_size": null,
+                "remote_sha256": null,
+                "published": false
+              }
+            ],
+            "report_sha256": "6991c83cac923f622bea74e7970efe1b2601145d6773176afa0e24ffce314325"
+          }
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "github": {
+      "repository": "s3loy/cli-release-kit",
+      "tag": "v0.1.0",
+      "observed_at": "2026-12-12T02:00:23Z",
+      "http_status": 404,
+      "response_sha256": "010563d2cfb8f1e87f700936ce59ee3a33364da46e3db41b0049227918ece74d",
+      "asset_page_sha256": [],
+      "status": "not_found",
+      "matching_files": 0,
+      "confirmed_published": 0,
+      "other_assets": 0
+    },
+    "repology": {
+      "project": "relship",
+      "observed_at": "2026-12-12T02:00:24Z",
+      "http_status": 200,
+      "response_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "project_status": "empty",
+      "repositories": 0,
+      "package_records": 0,
+      "requested_upstream": "0.1.0",
+      "exact_version_repositories": 0,
+      "exact_version_records": 0
+    }
+  },
+  "inventory_sha256": "88ab08279b1e0d8c25f6ca2b2d8844a19eaa50bca8b8e4ec6c083996d2e536f4",
+  "negative_checks": [
+    {
+      "check": "deb",
+      "reader": "Rust",
+      "status": "rejected"
+    },
+    {
+      "check": "deb",
+      "reader": "Python",
+      "status": "rejected"
+    },
+    {
+      "check": "rpm",
+      "reader": "Rust",
+      "status": "rejected"
+    },
+    {
+      "check": "rpm",
+      "reader": "Python",
+      "status": "rejected"
+    },
+    {
+      "check": "image",
+      "reader": "Rust",
+      "status": "rejected"
+    },
+    {
+      "check": "image",
+      "reader": "Python",
+      "status": "rejected"
+    },
+    {
+      "check": "previous",
+      "reader": "Rust",
+      "status": "rejected"
+    },
+    {
+      "check": "previous",
+      "reader": "Python",
+      "status": "rejected"
+    },
+    {
+      "check": "both-previous-and-current",
+      "reader": "Rust",
+      "status": "rejected"
+    },
+    {
+      "check": "both-previous-and-current",
+      "reader": "Python",
+      "status": "rejected"
+    }
+  ],
+  "manual_quickstart": {
+    "status": "passed",
+    "host": "aarch64-apple-darwin",
+    "runs": [
+      {
+        "shell": "sh",
+        "name": "sparrow-0.4.2-aarch64-apple-darwin.tar.gz",
+        "sha256": "89af5fb008fbb0765e762427761dce451a730508948a1a6860c4d73cb30db8d3",
+        "members": [
+          "LICENSE",
+          "README.md",
+          "completions/sparrow.bash",
+          "man/sparrow.1",
+          "sparrow"
+        ]
+      },
+      {
+        "shell": "zsh",
+        "name": "sparrow-0.4.2-aarch64-apple-darwin.tar.gz",
+        "sha256": "89af5fb008fbb0765e762427761dce451a730508948a1a6860c4d73cb30db8d3",
+        "members": [
+          "LICENSE",
+          "README.md",
+          "completions/sparrow.bash",
+          "man/sparrow.1",
+          "sparrow"
+        ]
+      }
+    ],
+    "quoted_next": true,
+    "dirty_doctor": "rejected",
+    "second_init": "rejected",
+    "interactive_terminal": {
+      "default_human_output": true,
+      "matches_shell_archive_sha256": true,
+      "output": "sparrow-0.4.2-aarch64-apple-darwin.tar.gz"
+    },
+    "installation": {
+      "ci_contracts": [
+        1
+      ],
+      "engine_source_id": "59b821b5bb2feaa746caec65906908ca37c775f1c8e6dd67d6d57addcbe3e2d2",
+      "package": "relship",
+      "schema": 1,
+      "target": "aarch64-apple-darwin",
+      "version": "0.1.0"
+    }
+  },
+  "repeat_build_method": "Recompiled from the same snapshot in fresh build directories with the same pinned tools, caches and Docker images on the same machine.",
+  "limitations": [
+    "Uncommitted working tree. The base commit supplies the source epoch only.",
+    "Unsigned local artifacts. No repository upload, release, signature or hosted qualification.",
+    "The runtime checks use pinned Linux container userspaces sharing a kernel. x86_64 is emulated on ARM64.",
+    "Both package revisions use application version 0.1.0. A separate check upgrades from a distinct local build. No application version migration was tested.",
+    "Matching a downstream version cannot establish that it used a particular package or source tree. A GitHub observation covers the selected tag at the indicated time."
+  ],
+  "reference_lookup": {
+    "repology": {
+      "project": "navi",
+      "source": {
+        "mode": "live",
+        "observed_at_unix": 1797040437,
+        "api_url": "https://repology.org/api/v1/project/navi",
+        "versions_url": "https://repology.org/project/navi/versions",
+        "http_status": 200,
+        "response_sha256": "a806f22a3e3e3c621f1cc2e37f0f4f459af14517b84175f108473dffa1a7c26b"
+      },
+      "repositories": 47,
+      "package_records": 80,
+      "status_counts": {
+        "newest": 45,
+        "outdated": 31,
+        "rolling": 4
+      },
+      "requested_upstream": "2.24.0",
+      "exact_version_repositories": 29,
+      "exact_version_records": 45
+    }
+  },
+  "installed_inventory_replay": {
+    "scope": "Compared offline output of the installed relship-lab in all six deb and rpm environments with the macOS command from the same source. Network disabled.",
+    "matching_environments": 6,
+    "combined_local_html_sha256": "38710d1104cc1924930f9dc1ca5cd49c0362f7b655f941d4808c63e453a88bc8",
+    "offline_navi_json_sha256": "b84cd8e2590ae1e2a37062db8f3671582bbf56f91528ee7438286b3f8b53ed8d"
+  },
+  "validation": {
+    "macos_arm64": {
+      "cargo_test": {
+        "passed": 634,
+        "failed": 0,
+        "ignored": 7,
+        "log_sha256": "791163a5f2cd9aa48c57a926b5f27bacc95c813d1b7970b42db6d155f7deb6e8"
+      },
+      "extra_native_checks": {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0,
+        "log_sha256": "bba4ea4cd5a69aa962e724fcb33526796661d7ea94fb6d9f580110a8369af79b"
+      },
+      "packaging_example": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0,
+        "log_sha256": "cd735e66c6077ea86db12aac2fb3beec2714ef630d94d612aafc68450a640204"
+      },
+      "note": "Six optional tests ran separately with the pinned tools. The process interruption helper runs only from its parent test."
+    },
+    "linux_arm64": {
+      "cargo_test": {
+        "passed": 633,
+        "failed": 0,
+        "ignored": 5,
+        "log_sha256": "91ae6a5cacf714b5b5f3ffcceb97ed44269d050462fcb3197e36452e32707bae"
+      },
+      "emulated": false
+    },
+    "linux_x86_64": {
+      "focused_serial_suite": {
+        "passed": 213,
+        "failed": 0,
+        "ignored": 0,
+        "log_sha256": "ab1a36a00da62981042f30e722375b3554312076a1ff3d61f08f1801ae09e02d"
+      },
+      "emulated": true,
+      "scope": "Library, CLI, first run, engine, init selection, distribution and packaging example. An earlier parallel run hit EINTR while the mock GitHub server read a request in pagination_never_exceeds_one_hundred_pages. The serial run used the same sources.",
+      "additional_serial_suite": {
+        "passed": 85,
+        "failed": 0,
+        "ignored": 2,
+        "log_sha256": "6b456b371256ffd3d7eb8b22a6446e99824df6a6ae1341dbc4c3e728ca4df823",
+        "targets": [
+          "config_transactions",
+          "consumer_workspace_e2e",
+          "engine_failures",
+          "github_auth",
+          "inspected_bytes",
+          "interactive",
+          "native_packages",
+          "record_validation",
+          "settings",
+          "source_links",
+          "version_selection"
+        ],
+        "note": "The two optional nFPM tests require an independently installed backend. They ran on the macOS host."
+      }
+    },
+    "release_comparison_control": {
+      "scope": "Separate check of the GitHub comparison function with a known public release asset. The archive was obtained independently.",
+      "repository": "PowerShell/PowerShell",
+      "tag": "v7.7.1",
+      "filename": "powershell-7.7.1-linux-arm64.tar.gz",
+      "sha256": "e406d329edfec0a7c14b97acfce69c58365a4c709c8b682f1b4f71c0988d8ea1",
+      "live_confirmed": 1,
+      "offline_confirmed": 0,
+      "changed_digest_confirmed": 0,
+      "log_sha256": "fae6d2fba1217e4192e14bb871ce6aabb34a9a70e0c515b291986633e26a7806"
+    },
+    "limited_request": {
+      "scope": "Public xh release comparison under a real request limit",
+      "http_status": 403,
+      "observed_at_approximate": "2026-12-12T02:21:22Z",
+      "minimum_wait_seconds": 1815,
+      "not_before_approximate": "2026-12-12T02:51:37Z",
+      "failed_report_written": false,
+      "repology_only_fallback": {
+        "github_checked": false,
+        "repology_status": "observed",
+        "repository_count": 58,
+        "same_locally_verified_archive": true,
+        "sha256": "2850b73749fba80fc8c60f937e2b523132804d41b3c672033840a0b4d6789f66"
+      }
+    }
+  },
+  "recorded_at": "2026-12-12T02:52:12Z"
+}
