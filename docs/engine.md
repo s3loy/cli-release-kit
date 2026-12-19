@@ -127,8 +127,9 @@ prepare = [{ command = ["python3", "release/prepare-engine.py"] }]
 **Each target starts by deleting the directories listed in `generated`.**
 Reserve separate, non-overlapping directories below `target/` without
 tracked files or symlink components. A regular file in place of a declared
-directory blocks cleanup. Keep attempts and plans elsewhere, including
-paths that differ from a cleanup path only by case.
+directory blocks cleanup. Keep attempts and plans away from those paths,
+including spellings that differ only in case or Unicode normalization.
+Relship also checks existing directory aliases before cleanup.
 `prepare` must recreate each directory. List each file to ship in `assets`.
 Run one attempt at a time per checkout if they share generated files.
 

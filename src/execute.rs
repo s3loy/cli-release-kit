@@ -294,6 +294,7 @@ fn run_hook(
 }
 
 fn clear_generated(root: &Path, plan: &Plan) -> Result<()> {
+    crate::config::validate_cleanup(root, &plan.config, &plan.source.files)?;
     let mut paths = Vec::new();
     for generated in &plan.config.generated {
         ensure!(

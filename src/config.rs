@@ -1,10 +1,11 @@
 use crate::model::{Config, Hook, SCHEMA};
 use anyhow::{Context, Result, bail, ensure};
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
 };
+use unicode_normalization::UnicodeNormalization;
 
 pub const TARGETS: &[&str] = &[
     "x86_64-pc-windows-msvc",
@@ -154,17 +155,115 @@ pub fn effective_version_binaries<'a>(
     selected.unwrap_or(binaries)
 }
 
-/// Reserve cleanup paths even on case-sensitive hosts so a saved plan
-/// cannot delete tracked files or its own output on a case-insensitive host.
-pub fn overlaps_generated(root: &Path, output: &Path, generated: &[String]) -> bool {
-    let Ok(relative) = output.strip_prefix(root) else {
-        return false;
+// Compare path components under the same conservative rules on every host.
+// Decompose before changing case so composed and decomposed spellings agree.
+// Going through both cases also reserves aliases such as Greek final sigma.
+// Only the comparison key is normalized. Keep original paths for all I/O.
+fn cleanup_key(path: &str) -> PathBuf {
+    if path.is_ascii() {
+        return PathBuf::from(path.to_ascii_uppercase());
+    }
+    PathBuf::from(
+        path.nfd()
+            .flat_map(char::to_lowercase)
+            .flat_map(char::to_uppercase)
+            .nfd()
+            .collect::<String>(),
+    )
+}
+
+#[cfg(unix)]
+type DirectoryId = (u64, u64);
+#[cfg(not(unix))]
+type DirectoryId = PathBuf;
+
+// Also compare existing directories on the current filesystem, whose aliases
+// need not coincide with the portable comparison rules.
+fn directory_id(path: &Path) -> Result<Option<DirectoryId>> {
+    let metadata = match fs::symlink_metadata(path) {
+        Ok(m) if m.is_dir() => m,
+        Ok(_) => return Ok(None),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(e.into()),
     };
-    let path = PathBuf::from(relative.to_string_lossy().to_lowercase());
-    generated.iter().any(|dir| {
-        let dir = PathBuf::from(dir.to_lowercase());
-        path.starts_with(&dir) || dir.starts_with(&path)
-    })
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Ok(Some((metadata.dev(), metadata.ino())))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = metadata;
+        Ok(Some(path.canonicalize()?))
+    }
+}
+
+fn reserved_dirs(root: &Path, generated: &[String]) -> Result<BTreeSet<DirectoryId>> {
+    let mut reserved = BTreeSet::new();
+    for dir in generated {
+        if let Some(id) = directory_id(&safe_join(root, dir)?)? {
+            ensure!(reserved.insert(id), "overlapping generated directories");
+        }
+    }
+    Ok(reserved)
+}
+
+pub(crate) fn validate_cleanup(
+    root: &Path,
+    config: &Config,
+    files: &BTreeMap<String, String>,
+) -> Result<()> {
+    let reserved = reserved_dirs(root, &config.generated)?;
+    if reserved.is_empty() {
+        return Ok(());
+    }
+    // Check each distinct parent once, even for large tracked subtrees.
+    let mut checked = BTreeSet::new();
+    for path in config.generated.iter().chain(files.keys()) {
+        for parent in Path::new(path).ancestors().skip(1) {
+            if parent.as_os_str().is_empty() || !checked.insert(parent) {
+                break;
+            }
+            if let Some(id) = directory_id(&root.join(parent))? {
+                ensure!(
+                    !reserved.contains(&id),
+                    "generated directory overlaps a protected path: {path}"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Reserve cleanup paths even on hosts that distinguish case or Unicode forms.
+pub fn overlaps_generated(root: &Path, output: &Path, generated: &[String]) -> bool {
+    if generated.is_empty() {
+        return false;
+    }
+    if let Ok(relative) = output.strip_prefix(root) {
+        let path = cleanup_key(&relative.to_string_lossy());
+        if generated.iter().any(|dir| {
+            let dir = cleanup_key(dir);
+            path.starts_with(&dir) || dir.starts_with(&path)
+        }) {
+            return true;
+        }
+    }
+    // A different spelling of a parent can also place an apparently external
+    // output inside the checkout. Check actual directories in both cases.
+    // A lookup error cannot establish that an output is safe to use.
+    let Ok(reserved) = reserved_dirs(root, generated) else {
+        return true;
+    };
+    !reserved.is_empty()
+        && output
+            .ancestors()
+            .take_while(|p| *p != root)
+            .any(|parent| match directory_id(parent) {
+                Ok(Some(id)) => reserved.contains(&id),
+                Ok(None) => false,
+                Err(_) => true,
+            })
 }
 
 pub fn validate(config: &Config) -> Result<()> {
@@ -182,18 +281,24 @@ pub fn validate(config: &Config) -> Result<()> {
         );
     }
     unique(&config.generated, "generated directory")?;
+    let mut generated = BTreeSet::new();
     for path in &config.generated {
         relative(path)?;
         ensure!(
             path.starts_with("target/") && path.split('/').count() >= 2,
             "generated directories must be below target/"
         );
-        let lower = PathBuf::from(path.to_lowercase());
         ensure!(
-            !config
-                .generated
-                .iter()
-                .any(|other| path != other && lower.starts_with(other.to_lowercase())),
+            generated.insert(cleanup_key(path)),
+            "overlapping generated directories"
+        );
+    }
+    for path in &generated {
+        ensure!(
+            !path
+                .ancestors()
+                .skip(1)
+                .any(|parent| generated.contains(parent)),
             "overlapping generated directories"
         );
     }
@@ -299,10 +404,7 @@ pub fn generated(config: &Config, path: &str) -> bool {
         .any(|dir| path.starts_with(&format!("{dir}/")))
 }
 
-pub fn require_tracked(
-    config: &Config,
-    files: &std::collections::BTreeMap<String, String>,
-) -> Result<()> {
+pub fn require_tracked(config: &Config, files: &BTreeMap<String, String>) -> Result<()> {
     for path in ["release.toml", "Cargo.toml", "Cargo.lock"] {
         ensure!(files.contains_key(path), "required tracked input: {path}");
     }
@@ -322,14 +424,17 @@ pub fn require_tracked(
             }
         }
     }
-    for dir in &config.generated {
-        let lower = dir.to_lowercase();
-        ensure!(
-            !files
-                .keys()
-                .any(|path| Path::new(&path.to_lowercase()).starts_with(&lower)),
-            "generated directory contains tracked inputs: {dir}"
-        );
+    if !config.generated.is_empty() {
+        let dirs: BTreeMap<_, _> = config
+            .generated
+            .iter()
+            .map(|dir| (cleanup_key(dir), dir))
+            .collect();
+        for path in files.keys() {
+            if let Some(dir) = cleanup_key(path).ancestors().find_map(|p| dirs.get(p)) {
+                bail!("generated directory contains tracked inputs: {dir}");
+            }
+        }
     }
     Ok(())
 }
@@ -337,8 +442,9 @@ pub fn require_tracked(
 pub fn validate_hooks(
     root: &Path,
     config: &Config,
-    files: &std::collections::BTreeMap<String, String>,
+    files: &BTreeMap<String, String>,
 ) -> Result<()> {
+    validate_cleanup(root, config, files)?;
     for name in ["release.toml", "Cargo.toml", "Cargo.lock"] {
         let path = safe_join(root, name)?;
         ensure!(
