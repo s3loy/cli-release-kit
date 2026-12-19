@@ -49,145 +49,18 @@ jobs:
       - name: Install the pinned Rust toolchain
         shell: bash
         run: rustup toolchain install 1.96.0 --profile minimal
-      - name: Build the stable and lab binaries
-        shell: bash
-        run: cargo +1.96.0 build --locked --release --bin relship --bin relship-lab
-      - name: Smoke-test both product binaries
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Install the locked package into a fresh prefix
         shell: bash
         run: |
           set -euo pipefail
-          version="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml | head -n 1)"
-          for name in relship relship-lab; do
-            binary="target/release/$name"
-            if [[ "$RUNNER_OS" == "Windows" ]]; then
-              binary="${binary}.exe"
-            fi
-            test -f "$binary"
-            actual="$("$binary" --version)"
-            expected="$name $version"
-            if [[ "$actual" != "$expected" ]]; then
-              echo "expected '$expected', got '$actual'" >&2
-              exit 1
-            fi
-          done
-      - name: Determine artifact identity
+          test ! -e target/installation
+          cargo +1.96.0 install --locked --path . --root target/installation
+      - name: Package and test both extracted commands against the checkout
         id: metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml | head -n 1)"
-          target="$(rustc +1.96.0 -vV | sed -n 's/^host: //p')"
-          test -n "$version"
-          test -n "$target"
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
-          printf 'target=%s\n' "$target" >> "$GITHUB_OUTPUT"
-          printf 'artifact=relship-%s-%s\n' "$version" "$target" >> "$GITHUB_OUTPUT"
-      - name: Assemble release files
-        shell: bash
-        run: |
-          set -euo pipefail
-          artifact="${{ steps.metadata.outputs.artifact }}"
-          staging="target/dist/$artifact"
-          mkdir -p "$staging"
-          for name in relship relship-lab; do
-            binary="target/release/$name"
-            if [[ "$RUNNER_OS" == "Windows" ]]; then
-              binary="${binary}.exe"
-            fi
-            test -f "$binary"
-            cp "$binary" "$staging/"
-          done
-          cp LICENSE README.md CHANGELOG.md SECURITY.md "$staging/"
-          cp docs/artifact-usage.md "$staging/ARTIFACT-USAGE.md"
-          hash_file() {
-            if command -v sha256sum >/dev/null 2>&1; then
-              sha256sum "$1" | awk '{print $1}'
-            else
-              shasum -a 256 "$1" | awk '{print $1}'
-            fi
-          }
-          {
-            printf 'name=relship\n'
-            printf 'version=%s\n' "${{ steps.metadata.outputs.version }}"
-            printf 'target=%s\n' "${{ steps.metadata.outputs.target }}"
-            printf 'source_commit=%s\n' "$GITHUB_SHA"
-            printf 'source_ref=%s\n' "$GITHUB_REF"
-            printf 'workflow_run=%s/%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-            printf 'runner_os=%s\n' "$RUNNER_OS"
-            printf 'rustc=%s\n' "$(rustc +1.96.0 --version)"
-            stable_binary="target/release/relship"
-            lab_binary="target/release/relship-lab"
-            if [[ "$RUNNER_OS" == "Windows" ]]; then
-              stable_binary="${stable_binary}.exe"
-              lab_binary="${lab_binary}.exe"
-            fi
-            printf 'relship_sha256=%s\n' "$(hash_file "$stable_binary")"
-            printf 'relship_lab_sha256=%s\n' "$(hash_file "$lab_binary")"
-            printf 'cargo_lock_sha256=%s\n' "$(hash_file Cargo.lock)"
-          } > "$staging/BUILD-INFO.txt"
-      - name: Create tar archive and checksum
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd target/dist
-          artifact="${{ steps.metadata.outputs.artifact }}"
-          archive="$artifact.tar.gz"
-          tar -czf "$archive" "$artifact"
-          if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum "$archive" > "$archive.sha256"
-          else
-            shasum -a 256 "$archive" > "$archive.sha256"
-          fi
-          expected="$(awk '{print $1}' "$archive.sha256")"
-          if command -v sha256sum >/dev/null 2>&1; then
-            actual="$(sha256sum "$archive" | awk '{print $1}')"
-          else
-            actual="$(shasum -a 256 "$archive" | awk '{print $1}')"
-          fi
-          test "$expected" = "$actual"
-          mkdir -p "target/verify/$artifact"
-          tar -xzf "$archive" -C target/verify
-          for required in \
-            "$artifact/relship" \
-            "$artifact/relship-lab" \
-            "$artifact/README.md" \
-            "$artifact/CHANGELOG.md" \
-            "$artifact/SECURITY.md" \
-            "$artifact/LICENSE" \
-            "$artifact/BUILD-INFO.txt" \
-            "$artifact/ARTIFACT-USAGE.md"; do
-            test -f "target/verify/$required"
-          done
-          test -x "target/verify/$artifact/relship"
-          test -x "target/verify/$artifact/relship-lab"
-      - name: Create ZIP archive and checksum
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $artifact = '${{ steps.metadata.outputs.artifact }}'
-          $archive = "target/dist/$artifact.zip"
-          Compress-Archive -Path "target/dist/$artifact" -DestinationPath $archive -CompressionLevel Optimal
-          $hash = (Get-FileHash -Algorithm SHA256 -Path $archive).Hash.ToLower()
-          "$hash  $artifact.zip" | Set-Content -Encoding ascii -NoNewline "$archive.sha256"
-          $expected = (Get-Content "$archive.sha256" -Raw).Split()[0].ToLower()
-          if ($hash -ne $expected) { throw "archive checksum mismatch" }
-          $verify = "target/verify"
-          Expand-Archive -Path $archive -DestinationPath $verify
-          foreach ($required in @(
-            "$artifact/relship.exe",
-            "$artifact/relship-lab.exe",
-            "$artifact/README.md",
-            "$artifact/CHANGELOG.md",
-            "$artifact/SECURITY.md",
-            "$artifact/LICENSE",
-            "$artifact/BUILD-INFO.txt",
-            "$artifact/ARTIFACT-USAGE.md"
-          )) {
-            if (-not (Test-Path (Join-Path $verify $required))) {
-              throw "archive is missing $required"
-            }
-          }
+        run: python -B -m scripts.release_artifacts
       - name: Upload native release artifact
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
@@ -216,7 +89,11 @@ jobs:
           archives=(relship-*.tar.gz relship-*.zip)
           test "${#checksums[@]}" -eq 3
           test "${#archives[@]}" -eq 3
-          sha256sum --check --strict "${checksums[@]}"
+          for file in "${archives[@]}"; do
+            [[ "$file" =~ ^relship-[a-zA-Z0-9._+-]+$ ]] || exit 1
+            test -f "$file.sha256"
+            test "$(cat "$file.sha256")" = "$(sha256sum "$file")"
+          done
           sha256sum "${archives[@]}" | tee SHA256SUMS
           {
             printf 'name=relship\n'
@@ -226,6 +103,14 @@ jobs:
             printf 'archive_count=%s\n' "${#archives[@]}"
             printf 'checksum_manifest=SHA256SUMS\n'
           } > RELEASE-INFO.txt
+          {
+            printf '## Checked release archives\n\n'
+            printf 'These files passed the checksum check. This run does not publish them.\n\n'
+            printf '| Archive | Bytes | SHA-256 |\n| --- | ---: | --- |\n'
+            while read -r digest file; do
+              printf '| `%s` | %s | `%s` |\n' "$file" "$(wc -c < "$file")" "$digest"
+            done < SHA256SUMS
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload checksum manifest
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:

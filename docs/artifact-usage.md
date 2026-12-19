@@ -20,58 +20,87 @@ Each archive contains:
 
 `BUILD-INFO.txt` records the package name and version, Rust target, source
 commit and ref, workflow run identity, runner operating system, `rustc`
-version, both binary SHA-256 values, and `Cargo.lock` SHA-256.
+version, engine source ID, both binary SHA-256 values and `Cargo.lock` SHA-256.
 
 ## Verify a downloaded workflow artifact
 
-Download both the native archive and its `.sha256` file from the same workflow
-run. Do not mix files from different runs.
+Check the repository, commit and workflow run before using a download.
+Put one native archive and its matching `.sha256` sidecar in an empty
+directory. Run the commands from there. A checksum alone cannot identify
+the author. Compare with an independently trusted manifest when available.
 
-Linux:
+### Linux and macOS
 
-```sh
-sha256sum -c relship-<version>-<target>.tar.gz.sha256
-tar -xzf relship-<version>-<target>.tar.gz
-./relship-<version>-<target>/relship --version
-sed -n '1,120p' relship-<version>-<target>/BUILD-INFO.txt
-```
-
-macOS:
+Use this block in sh, bash or zsh. It checks the digest and filename before
+extracting the archive and displaying the build record.
 
 ```sh
-shasum -a 256 -c relship-<version>-<target>.tar.gz.sha256
-tar -xzf relship-<version>-<target>.tar.gz
-./relship-<version>-<target>/relship --version
-sed -n '1,120p' relship-<version>-<target>/BUILD-INFO.txt
+(
+  set -eu
+  set -- relship-*.tar.gz
+  if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+    echo "Expected one relship tar.gz archive" >&2
+    exit 1
+  fi
+  archive=$1
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual=$(sha256sum "$archive")
+  else
+    actual=$(shasum -a 256 "$archive")
+  fi
+  expected=$(cat "$archive.sha256")
+  if [ "$actual" != "$expected" ]; then
+    echo "Checksum or filename mismatch" >&2
+    exit 1
+  fi
+  mkdir verified
+  tar -xzf "$archive" -C verified
+  cat "verified/${archive%.tar.gz}/BUILD-INFO.txt"
+)
 ```
 
-Windows PowerShell:
+### Windows PowerShell
+
+The Windows workflow writes the lowercase SHA-256 value and the ZIP filename.
+Use [Get-FileHash](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash)
+to check the same pair before [extracting the ZIP](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.archive/expand-archive).
 
 ```powershell
-$archive = 'relship-<version>-<target>.zip'
-$expected = (Get-Content "$archive.sha256" -Raw).Split()[0].ToLower()
-$actual = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLower()
-if ($actual -ne $expected) { throw "checksum mismatch" }
-Expand-Archive $archive -DestinationPath .
-.\relship-<version>-<target>\relship.exe --version
-Get-Content .\relship-<version>-<target>\BUILD-INFO.txt
+& {
+    $ErrorActionPreference = 'Stop'
+    $archives = @(Get-ChildItem -File -Filter 'relship-*.zip')
+    if ($archives.Count -ne 1) { throw 'Expected one relship ZIP' }
+    $archive = $archives[0]
+    $expected = (Get-Content -LiteralPath ($archive.FullName + '.sha256') -Raw).TrimEnd()
+    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive.FullName).Hash.ToLowerInvariant()
+    if ("$hash  $($archive.Name)" -cne $expected) { throw 'Checksum or filename mismatch' }
+    $dest = New-Item -ItemType Directory -Path verified
+    Expand-Archive -LiteralPath $archive.FullName -DestinationPath $dest.FullName
+    $folder = Join-Path $dest.FullName $archive.BaseName
+    Get-Content -LiteralPath (Join-Path $folder 'BUILD-INFO.txt')
+}
 ```
 
-Check that the archive checksum, `BUILD-INFO.txt` target, `relship --version`
-output, workflow run, and source commit all belong together. A checksum match
-does not authenticate the author or replace review of the workflow provenance.
+Confirm the target, source commit, workflow run and binary hashes in
+`BUILD-INFO.txt`. Only after checking the download, change into the extracted
+folder under `verified` and run `./relship --version` or
+`.\relship.exe --version`. The version should match the build record.
 
 ## Verify a saved local attempt
 
-A completed `relship` attempt exposes a different evidence layout:
+From the [quickstart](../README.md#quickstart) checkout, use the same
+`$run` directory to recheck an attempt. To inspect a single tar.gz archive
+on Linux, run the following commands.
 
 ```sh
-(cd target/release-kit/attempt-1/verified && sha256sum -c SHA256SUMS)
-tar -tzf target/release-kit/attempt-1/verified/<archive>.tar.gz
+relship verify --output "$run/attempt-1" &&
+  (cd "$run/attempt-1/verified" && sha256sum -c SHA256SUMS && tar -tzf ./*.tar.gz)
 ```
 
-Use `shasum -a 256 -c SHA256SUMS` on macOS. `verify` intentionally rejects
-`build-only/` attempts and any changed or extra archive files.
+Use `shasum -a 256 -c SHA256SUMS` on macOS. For multiple archives replace
+`./*.tar.gz` with a single filename, or [open the inventory](distribution.md)
+to review all packages. Verification rejects `build-only/` attempts and
+any changed or extra archive files.
 
 ## Combined manifest
 

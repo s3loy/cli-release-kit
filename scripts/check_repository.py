@@ -38,6 +38,9 @@ PACKAGE_REQUIRED = {
 
 CHECKOUT_REQUIRED = PACKAGE_REQUIRED | {
     "rust-toolchain.toml",
+    "release.toml",
+    "scripts/smoke_release.py",
+    "scripts/release_artifacts.py",
     "scripts/check_repository.py",
     "scripts/run_fixture_tests.py",
     "scripts/linux_release/__main__.py",
@@ -56,6 +59,7 @@ CHECKOUT_REQUIRED = PACKAGE_REQUIRED | {
     "fixtures/sparrow/src/main.rs",
     "tests/engine.rs",
     "tests/cli_surface.rs",
+    "tests/test_artifact_guide.py",
     "tests/test_linux_release.py",
     "tests/test_linux_verification.py",
     "tests/test_repository.py",
