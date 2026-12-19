@@ -46,8 +46,9 @@ previews one package. Drop `--print` to write it.
 When present, Cargo’s `default-run` goes first. Otherwise the binary named
 after the package takes precedence. The template flags binaries with
 `required-features`. Enable the needed features or remove those binaries.
-Planning checks the package’s own features. Cargo resolves dependency
-feature requirements during the build.
+For binaries requiring local features, planning queries Cargo for each
+selected package and target with `cargo tree --locked --offline`. Cargo
+checks requirements such as `dependency/feature` during the build.
 Keep the primary executable first. Add files and checks,
 then commit the changes. Run `relship doctor` before planning. It exits
 nonzero for planning blockers. Use `relship doctor --json` to read

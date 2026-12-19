@@ -171,6 +171,160 @@ fn doctor_and_plan_catch_disabled_binary_features_before_rehearsal() {
 }
 
 #[test]
+fn local_binary_requirements_match_cargo_for_dependency_features() {
+    let f = workspace();
+    success(init(&f, &["--package", "writer"]));
+    let host = &config::load(&f.root).unwrap().targets[0];
+    let writer = f.root.join("tools/writer's cli/Cargo.toml");
+    let template = fs::read_to_string(&writer).unwrap();
+    let shared = f.root.join("tools/shared/Cargo.toml");
+    let library = fs::read_to_string(&shared).unwrap();
+    fs::write(shared, format!("{library}[features]\nstd = []\n")).unwrap();
+    // Another workspace member enables extra, including through a dev-only
+    // edge. Neither edge belongs to the selected binary's release build.
+    let tools = f.root.join("tools/writer-tools/Cargo.toml");
+    let other = fs::read_to_string(&tools).unwrap();
+    fs::write(
+        tools,
+        format!("{other}[dependencies]\nwriter = {{ path = \"../writer's cli\", features = ['extra'] }}\n"),
+    )
+    .unwrap();
+    fs::write(f.root.join("tools/writer-tools/src/lib.rs"), "").unwrap();
+    fs::write(f.root.join("tools/writer's cli/src/lib.rs"), "").unwrap();
+
+    // Rename the dependency to the same name as helper's required feature.
+    // Use a real single-package build as the independent control for each case.
+    for (optional, default, local, expected) in [
+        (false, "'extra/std'", "extra = []", false),
+        (false, "'extra/std', 'extra'", "extra = []", true),
+        (true, "'extra/std'", "", true),
+        (true, "'extra?/std'", "", false),
+        (true, "'dep:extra'", "extra = ['dep:extra']", false),
+        (
+            true,
+            "'dep:extra', 'extra?/std'",
+            "extra = ['dep:extra']",
+            false,
+        ),
+        (true, "'extra/std'", "extra = ['dep:extra']", true),
+    ] {
+        let definitions = format!(
+            "[dev-dependencies]\nwriter-tools = {{ path = '../writer-tools' }}\n\
+             [dependencies]\nextra = {{ package = 'shared', path = '../shared', optional = {optional} }}\n\
+             [features]\ndefault = [{default}]\n{local}"
+        );
+        fs::write(
+            &writer,
+            template.replace("[features]\nextra = []", &definitions),
+        )
+        .unwrap();
+        checked(
+            Command::new("cargo")
+                .args(["generate-lockfile", "--offline"])
+                .current_dir(&f.root),
+        );
+        f.commit();
+        let build = Command::new("cargo")
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "--release",
+                "--package",
+                "writer",
+                "--bin",
+                "helper",
+                "--target",
+                host,
+                "--target-dir",
+            ])
+            .arg(f.output("cargo-control"))
+            .current_dir(&f.root)
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8_lossy(&build.stderr);
+        assert_eq!(build.status.success(), expected, "{definitions}\n{stderr}");
+        if !expected {
+            assert!(
+                stderr.contains("requires the features") && stderr.contains("extra"),
+                "{stderr}"
+            );
+        }
+        for args in [["doctor", "--json"], ["plan", "--json"]] {
+            let result = Command::new(env!("CARGO_BIN_EXE_relship"))
+                .current_dir(&f.root)
+                .args(args)
+                .output()
+                .unwrap();
+            let error = String::from_utf8_lossy(&result.stderr);
+            assert_eq!(
+                result.status.success(),
+                build.status.success(),
+                "{args:?}\n{definitions}\n{error}"
+            );
+            if args[0] == "doctor" {
+                let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+                assert_eq!(report["ready_to_plan"], expected);
+            } else if !expected {
+                assert!(
+                    error.contains("helper") && error.contains("disabled feature extra"),
+                    "{error}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn feature_checks_resolve_each_target_without_writing_into_the_checkout() {
+    let f = workspace();
+    success(init(&f, &["--package", "writer"]));
+    let mut config = config::load(&f.root).unwrap();
+    let host = &config.targets[0];
+    let other = if host.contains("windows") {
+        "aarch64-apple-darwin"
+    } else {
+        "x86_64-pc-windows-msvc"
+    };
+    let manifest = f.root.join("tools/writer's cli/Cargo.toml");
+    let text = fs::read_to_string(&manifest).unwrap();
+    fs::write(
+        manifest,
+        text.replace(
+            "[features]\nextra = []",
+            &format!(
+                "[target.'{host}'.dependencies]\nextra = {{ package = 'shared', path = '../shared', optional = true }}\n\
+                 [features]\ndefault = ['extra/std']"
+            ),
+        ),
+    )
+    .unwrap();
+    let shared = f.root.join("tools/shared/Cargo.toml");
+    let library = fs::read_to_string(&shared).unwrap();
+    fs::write(shared, format!("{library}[features]\nstd = []\n")).unwrap();
+    checked(
+        Command::new("cargo")
+            .args(["generate-lockfile", "--offline"])
+            .current_dir(&f.root),
+    );
+    f.commit();
+    relship::plan::create(&f.root).unwrap();
+    config.targets.push(other.to_owned());
+    fs::write(
+        f.root.join("release.toml"),
+        toml::to_string(&config).unwrap(),
+    )
+    .unwrap();
+    f.commit();
+    let error = relship::plan::create(&f.root).unwrap_err().to_string();
+    assert!(
+        error.contains("disabled feature extra") && error.contains(other),
+        "{error}"
+    );
+    assert!(!f.root.join("target").exists());
+}
+
+#[test]
 fn repeated_package_selectors_preserve_workspace_order_and_skip_libraries() {
     let f = workspace();
     let all = success(init(&f, &["--print"]));

@@ -14,6 +14,12 @@ use std::{
 
 const ENGINE_SOURCE_ID: &str = env!("KIT_ENGINE_SOURCE_ID");
 
+fn cargo_query(root: &Path, argv: &[String]) -> Result<String> {
+    // A planning query must not create target/.rustc_info.json in a clean checkout.
+    let env = [("CARGO_CACHE_RUSTC_INFO".into(), "0".into())].into();
+    process::capture_spec(root, argv, &env, 1200)
+}
+
 fn metadata(root: &Path, extra: &[String]) -> Result<Value> {
     let mut argv = vec![
         "cargo".into(),
@@ -23,11 +29,7 @@ fn metadata(root: &Path, extra: &[String]) -> Result<Value> {
         "--locked".into(),
     ];
     argv.extend_from_slice(extra);
-    // Metadata can otherwise create target/.rustc_info.json in a previously
-    // clean checkout, even when the plan and artifacts are saved elsewhere.
-    let env = [("CARGO_CACHE_RUSTC_INFO".into(), "0".into())].into();
-    serde_json::from_str(&process::capture_spec(root, &argv, &env, 1200)?)
-        .context("invalid Cargo metadata")
+    serde_json::from_str(&cargo_query(root, &argv)?).context("invalid Cargo metadata")
 }
 
 fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str> {
@@ -270,6 +272,15 @@ pub fn id(plan: &Plan) -> Result<String> {
     Ok(source::digest(&serde_json::to_vec(&semantic)?))
 }
 
+fn append_features(argv: &mut Vec<String>, default_features: bool, features: &[String]) {
+    if !default_features {
+        argv.push("--no-default-features".into());
+    }
+    if !features.is_empty() {
+        argv.extend(["--features".into(), features.join(",")]);
+    }
+}
+
 pub fn build_argv(product: &PlannedProduct, target: &str, directory: &str) -> Vec<String> {
     let mut argv = vec![
         "cargo".into(),
@@ -286,12 +297,7 @@ pub fn build_argv(product: &PlannedProduct, target: &str, directory: &str) -> Ve
     for binary in &product.binaries {
         argv.extend(["--bin".into(), binary.clone()]);
     }
-    if !product.default_features {
-        argv.push("--no-default-features".into());
-    }
-    if !product.features.is_empty() {
-        argv.extend(["--features".into(), product.features.join(",")]);
-    }
+    append_features(&mut argv, product.default_features, &product.features);
     argv
 }
 
@@ -387,42 +393,56 @@ fn tasks(config: &Config, products: &[PlannedProduct]) -> Vec<Task> {
     tasks
 }
 
-fn check_binary_selection(package: &Value, selected: &Product) -> Result<()> {
-    // A workspace-wide Cargo resolve node can include features enabled by
-    // other members. Each product is built separately with --package.
-    let definitions = &package["features"];
-    let mut pending: Vec<_> = selected.features.iter().map(String::as_str).collect();
-    for feature in &pending {
-        ensure!(
-            definitions.get(*feature).is_some(),
-            "unknown feature {feature}"
-        );
-    }
-    if selected.default_features && definitions.get("default").is_some() {
-        pending.push("default");
-    }
-    let mut enabled = BTreeSet::new();
-    while let Some(feature) = pending.pop() {
-        if !enabled.insert(feature) {
-            continue;
-        }
-        for item in definitions[feature].as_array().into_iter().flatten() {
-            let value = item.as_str().context("invalid Cargo feature")?;
-            let name = value.split_once('/').map_or(value, |(dep, _)| dep);
-            if definitions.get(name).is_some() {
-                pending.push(name);
-            }
-        }
-    }
+fn check_binary_selection(
+    root: &Path,
+    package: &Value,
+    selected: &Product,
+    targets: &[String],
+) -> Result<()> {
+    let mut required = Vec::new();
     for binary in &selected.binaries {
         let target = binary_targets(package)?
             .find(|t| t["name"].as_str() == Some(binary))
             .with_context(|| format!("unknown binary {binary}"))?;
         // Cargo resolves dependency/feature requirements for the build target.
         for feature in required_features(target).filter(|name| !name.contains('/')) {
+            required.push((binary, feature));
+        }
+    }
+    if required.is_empty() {
+        return Ok(());
+    }
+
+    // Workspace metadata unifies features across members. Ask Cargo for just
+    // this product's root node, with the same target and features as the build.
+    for target in targets {
+        let mut argv = vec![
+            "cargo".into(),
+            "tree".into(),
+            "--locked".into(),
+            "--offline".into(),
+            "--package".into(),
+            text(package, "id")?.into(),
+            "--target".into(),
+            target.clone(),
+            "--edges=normal,build".into(),
+            "--depth=0".into(),
+            "--prefix=none".into(),
+            "--color=never".into(),
+            "--format=features={f}".into(),
+        ];
+        append_features(&mut argv, selected.default_features, &selected.features);
+        let output = cargo_query(root, &argv)?;
+        let features = output
+            .trim_end()
+            .strip_prefix("features=")
+            .filter(|s| !s.contains(['\r', '\n']))
+            .context("unexpected Cargo root feature list")?;
+        let enabled: BTreeSet<_> = features.split(',').collect();
+        for &(binary, feature) in &required {
             ensure!(
                 enabled.contains(feature),
-                "binary {binary} in {} requires disabled feature {feature}. Enable it in this product's features in release.toml or remove {binary} from binaries",
+                "binary {binary} in {} requires disabled feature {feature} for {target}. Enable it in this product's features in release.toml or remove {binary} from binaries",
                 selected.package
             );
         }
@@ -473,7 +493,12 @@ pub fn create(root: &Path) -> Result<Plan> {
             "configured manifest is not the selected Cargo workspace product: {}",
             selected.manifest
         );
-        check_binary_selection(package, selected)?;
+        for feature in &selected.features {
+            ensure!(
+                package["features"].get(feature).is_some(),
+                "unknown feature {feature}"
+            );
+        }
         if !selected.features.is_empty() || !selected.default_features {
             let mut extra = vec![];
             if !selected.default_features {
@@ -492,6 +517,7 @@ pub fn create(root: &Path) -> Result<Plan> {
             }
             check_metadata(root, &metadata(root, &extra)?, &identity.files)?;
         }
+        check_binary_selection(root, package, selected, &config.targets)?;
         products.push(PlannedProduct {
             package: selected.package.clone(),
             manifest: Path::new(text(package, "manifest_path")?)
