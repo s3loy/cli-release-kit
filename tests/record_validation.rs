@@ -216,6 +216,17 @@ fn every_status_preserves_valid_failure_interruption_resume_and_completion_snaps
 }
 
 #[test]
+fn ambiguous_json_diagnostics_escape_unsafe_keys() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("plan.json");
+    fs::write(&path, r#"{"\u001b[31m":1,"\u001b[31m":2}"#).unwrap();
+    let error = cohort::io::read_json::<Value>(&path).unwrap_err();
+    let message = format!("{error:#}");
+    assert!(message.contains("duplicate JSON key"));
+    assert!(!message.contains('\u{1b}'));
+}
+
+#[test]
 fn all_plan_readers_reject_duplicate_map_keys_and_keep_path_context() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("plan.json");

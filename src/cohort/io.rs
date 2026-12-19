@@ -88,7 +88,11 @@ impl<'de> Deserialize<'de> for Strict {
                 let mut out = serde_json::Map::new();
                 while let Some((k, Strict(v))) = a.next_entry::<String, Strict>()? {
                     if out.insert(k.clone(), v).is_some() {
-                        return Err(de::Error::custom(format!("duplicate JSON key: {k}")));
+                        // A key is untrusted input, including when the error is
+                        // printed directly to a terminal by a report reader.
+                        let label: String =
+                            k.chars().take(96).flat_map(char::escape_default).collect();
+                        return Err(de::Error::custom(format!("duplicate JSON key: {label}")));
                     }
                 }
                 Ok(Strict(Value::Object(out)))

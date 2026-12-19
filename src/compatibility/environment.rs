@@ -480,7 +480,7 @@ pub struct RuntimeProfile {
     pub image: ImagePin,
     pub qualification: String,
 }
-fn images(arch: Architecture) -> Result<Vec<ImagePin>> {
+pub(crate) fn images(arch: Architecture) -> Result<Vec<ImagePin>> {
     let json = match arch {
         Architecture::X86_64 => include_str!("x86_64-image-pins.json"),
         Architecture::Aarch64 => include_str!("arm64-image-pins.json"),

@@ -6,6 +6,7 @@ pub mod cohort;
 pub mod compatibility;
 pub mod config;
 pub mod delivery;
+pub mod distribution;
 pub mod execute;
 pub mod github;
 pub mod model;

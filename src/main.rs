@@ -38,7 +38,7 @@ Command groups:
   Shared commands: init, doctor, plan, rehearse, status, verify
   Inspect:         build-info, targets
   Configure:       menu, settings, environment, migrate, runtime
-  Delivery:        ci, github
+  Delivery:        ci, github, distribution
   Advanced:        assign, worker, resume, export, import, keygen, rebuild, merge
 
 Experimental commands do not inherit the 0.1 compatibility promise.
@@ -259,6 +259,9 @@ struct LabCli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Inspect actual packages, compare release assets and track repository versions.
+    #[command(subcommand)]
+    Distribution(relship::distribution::Command),
     /// Open the integrated terminal menu.
     Menu,
     /// Review and edit project settings in the terminal.
@@ -859,6 +862,7 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
     let source_free = matches!(
         &command,
         Command::Status { .. }
+            | Command::Distribution(_)
             | Command::Keygen { .. }
             | Command::BuildInfo { .. }
             | Command::Targets { .. }
@@ -931,6 +935,7 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
         Command::Menu | Command::Settings => {
             anyhow::bail!("interactive commands cannot be dispatched as build actions")
         }
+        Command::Distribution(command) => command.run(&root)?,
         Command::Ci { command } => run_ci(&root, command)?,
         Command::Environment { command } => environment_cli::run(&root, command)?,
         Command::BuildInfo {
