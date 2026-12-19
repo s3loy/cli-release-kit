@@ -409,8 +409,12 @@ fn refresh_bundle_manifest(directory: &Path) {
     write(directory.join("bundle.json"), &bundle);
 }
 
-fn wait_for_receipt(run: &Path, predicate: impl Fn(&RunReceipt) -> bool) -> RunReceipt {
-    let deadline = Instant::now() + Duration::from_secs(20);
+fn wait_for_receipt(
+    run: &Path,
+    timeout: Duration,
+    predicate: impl Fn(&RunReceipt) -> bool,
+) -> RunReceipt {
+    let deadline = Instant::now() + timeout;
     loop {
         if let Some(receipt) = fs::read(run.join("receipt.json"))
             .ok()
@@ -1015,9 +1019,12 @@ fn completed_checkpoints_reject_corruption_and_changed_tool_identity() {
 fn declared_safe_retry_uses_a_fresh_invocation_and_concurrent_resume_is_locked_out() {
     let mut f = Fixture::new(false);
     let allow_check = f.path("allow-check");
+    // Keep the first writer in its hook until the competing writer has
+    // actually tried the lock, even on a heavily loaded builder.
+    let hold = f.path("hold-first-writer");
     f.config.products[0].prepare.push(hook(format!(
-        "if test -f '{}'; then sleep 3; fi",
-        allow_check.display()
+        "while test -f '{}'; do sleep 0.1; done",
+        hold.display()
     )));
     f.config.products[0]
         .checks
@@ -1031,24 +1038,31 @@ fn declared_safe_retry_uses_a_fresh_invocation_and_concurrent_resume_is_locked_o
     rejected(&mut f.worker(&path, &assignment, &run));
     let first: RunReceipt = read(run.join("receipt.json"));
     fs::write(&allow_check, b"allowed").unwrap();
+    fs::write(&hold, b"waiting for second writer").unwrap();
     let child = f
         .resume(&run)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    wait_for_receipt(&run, |receipt| {
-        receipt.status == "running"
-            && receipt.invocations.len() == first.invocations.len() + 1
-            && receipt
-                .invocations
-                .last()
-                .unwrap()
-                .tasks
-                .iter()
-                .any(|task| task.state == TaskState::Running)
-    });
-    let second = rejected(&mut f.resume(&run));
+    wait_for_receipt(
+        &run,
+        Duration::from_secs(f.config.timeout_seconds),
+        |receipt| {
+            receipt.status == "running"
+                && receipt.invocations.len() == first.invocations.len() + 1
+                && receipt
+                    .invocations
+                    .last()
+                    .unwrap()
+                    .tasks
+                    .iter()
+                    .any(|task| task.state == TaskState::Running)
+        },
+    );
+    let second = f.resume(&run).output().unwrap();
+    fs::remove_file(hold).unwrap();
+    assert!(!second.status.success(), "{}", diagnostic(&second));
     assert!(
         diagnostic(&second).to_ascii_lowercase().contains("lock"),
         "{}",
