@@ -88,11 +88,11 @@ def smoke_test(extracted, programs, info):
     for key in ("version", "target", "engine_source_id"):
         if identity[key] != info[key]:
             raise ValueError(f"installed engine {key} differs from the checkout")
-    if info["runner_os"] != "Windows":
-        env = dict(fixture_environment(), KIT_PROJECT_DIR=str(ROOT), KIT_ARCHIVE_DIR=str(extracted),
-                   KIT_TARGET=info["target"], KIT_VERSION=info["version"])
-        subprocess.run([sys.executable, "-B", ROOT / "scripts/smoke_release.py"],
-                       cwd=extracted, env=env, check=True, timeout=300)
+    env = dict(fixture_environment(), KIT_PROJECT_DIR=str(ROOT), KIT_ARCHIVE_DIR=str(extracted),
+               KIT_TARGET=info["target"], KIT_VERSION=info["version"],
+               KIT_ENGINE_SOURCE_ID=info["engine_source_id"])
+    subprocess.run([sys.executable, "-B", ROOT / "scripts/smoke_release.py"],
+                   cwd=extracted, env=env, check=True, timeout=300)
 
 
 def package(installed, output, info):

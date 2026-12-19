@@ -61,6 +61,7 @@ CHECKOUT_REQUIRED = PACKAGE_REQUIRED | {
     "tests/engine.rs",
     "tests/cli_surface.rs",
     "tests/test_artifact_guide.py",
+    "tests/test_release_artifacts.py",
     "tests/test_linux_release.py",
     "tests/test_linux_verification.py",
     "tests/test_repository.py",

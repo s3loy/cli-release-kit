@@ -217,10 +217,12 @@ fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
     );
 
     fixture.commit("add release contract");
-    let ready_output = fixture.cli(&["doctor"]);
+    let ready_output = fixture.cli(&["doctor", "--json"]);
     assert_success("ready doctor", &ready_output);
     let ready = doctor_report(&ready_output);
     assert_eq!(ready["ready_to_plan"], true);
+    assert_eq!(ready["engine_source_id"], env!("KIT_ENGINE_SOURCE_ID"));
+    assert_eq!(ready["engine_target"], env!("KIT_ENGINE_TARGET"));
     assert_eq!(ready["checks"]["planning"]["status"], "ok");
     assert!(
         ready["next_step"]
@@ -253,7 +255,29 @@ fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
         "existing attempt should advance the hint: {}",
         stderr(&plan)
     );
-    assert!(fixture.root.join("target/release-kit/plan.json").is_file());
+    let saved: Value = serde_json::from_slice(
+        &fs::read(fixture.root.join("target/release-kit/plan.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(saved["engine_source_id"], ready["engine_source_id"]);
+
+    let cross_run = fixture.lab_cli(&[
+        "rehearse",
+        "--plan",
+        "target/release-kit/plan.json",
+        "--output",
+        "target/release-kit/attempt-2",
+    ]);
+    assert_success("lab execution of the stable plan", &cross_run);
+    let verified = fixture.cli(&[
+        "verify",
+        "--output",
+        "target/release-kit/attempt-2",
+        "--json",
+    ]);
+    assert_success("stable verification of the lab attempt", &verified);
+    let receipt: Value = serde_json::from_slice(&verified.stdout).unwrap();
+    assert_eq!(receipt["plan_id"], saved["id"]);
 }
 
 #[test]

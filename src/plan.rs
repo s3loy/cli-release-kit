@@ -1,5 +1,5 @@
 use crate::{
-    config,
+    config::{self, metadata_path},
     model::{Config, IMPLEMENTATION, Output, Plan, PlannedProduct, Product, SCHEMA, Task},
     process, source,
 };
@@ -59,7 +59,7 @@ fn required_features(target: &Value) -> impl Iterator<Item = &str> {
         .filter_map(Value::as_str)
 }
 
-fn check_metadata(
+pub(crate) fn check_metadata(
     root: &Path,
     data: &Value,
     files: &std::collections::BTreeMap<String, String>,
@@ -75,15 +75,7 @@ fn check_metadata(
         if !package["source"].is_null() {
             continue;
         }
-        let manifest = Path::new(text(package, "manifest_path")?);
-        let relative = manifest
-            .strip_prefix(root)
-            .context("local dependency leaves the tracked source tree")?;
-        let name = relative
-            .to_str()
-            .context("non-UTF8 manifest path")?
-            .replace('\\', "/");
-        config::safe_join(root, &name)?;
+        let name = metadata_path(root, Path::new(text(package, "manifest_path")?))?;
         ensure!(
             files.contains_key(&name),
             "local dependency manifest is not tracked: {name}"
@@ -92,14 +84,7 @@ fn check_metadata(
             .as_array()
             .context("Cargo targets missing")?
         {
-            let src = Path::new(text(target, "src_path")?)
-                .strip_prefix(root)
-                .context("Cargo target source leaves the tracked source tree")?;
-            let name = src
-                .to_str()
-                .context("non-UTF8 target path")?
-                .replace('\\', "/");
-            config::safe_join(root, &name)?;
+            let name = metadata_path(root, Path::new(text(target, "src_path")?))?;
             ensure!(
                 files.contains_key(&name),
                 "Cargo target source is not tracked: {name}"
@@ -189,11 +174,7 @@ pub fn initialization(root: &Path, packages: &[String]) -> Result<String> {
         binaries.sort_by_key(|bin| bin != primary);
         products.push(Product {
             package: name.into(),
-            manifest: Path::new(text(package, "manifest_path")?)
-                .strip_prefix(root)?
-                .to_str()
-                .context("non-UTF8 manifest")?
-                .replace('\\', "/"),
+            manifest: metadata_path(root, Path::new(text(package, "manifest_path")?))?,
             binaries,
             assets: vec![],
             features: vec![],
@@ -520,11 +501,7 @@ pub fn create(root: &Path) -> Result<Plan> {
         check_binary_selection(root, package, selected, &config.targets)?;
         products.push(PlannedProduct {
             package: selected.package.clone(),
-            manifest: Path::new(text(package, "manifest_path")?)
-                .strip_prefix(root)?
-                .to_str()
-                .context("non-UTF8 manifest")?
-                .replace('\\', "/"),
+            manifest: metadata_path(root, Path::new(text(package, "manifest_path")?))?,
             version: text(package, "version")?.into(),
             binaries: selected.binaries.clone(),
             assets: selected.assets.clone(),

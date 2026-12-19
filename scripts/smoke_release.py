@@ -25,7 +25,7 @@ def check(consumer, archive, target):
 
     # Only the disposable consumer receives a fixture commit.
     config = consumer / "release.toml"
-    config.write_text(config.read_text().replace("x86_64-unknown-linux-gnu", target))
+    config.write_bytes(config.read_bytes().replace(b"x86_64-unknown-linux-gnu", target.encode("ascii")))
     run("git", "init", "-q")
     paths = run("git", "rev-parse", "--path-format=absolute", "--show-toplevel",
                 "--absolute-git-dir", "--git-common-dir", "--git-path", "index")
@@ -33,20 +33,35 @@ def check(consumer, archive, target):
     git = root / ".git"
     if [Path(p).resolve() for p in paths.splitlines()] != [root, git, git, git / "index"]:
         raise ValueError("refusing to stage files outside the disposable consumer repository")
+    # Source snapshots compare the committed blob with the exact working bytes.
+    run("git", "config", "--local", "core.autocrlf", "false")
     run("git", "add", "--all")
     run("git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
         "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "fixture")
 
-    cli = archive / "relship"
-    lab = archive / "relship-lab"
+    windows = "-windows-" in target
+    cli = archive / ("relship.exe" if windows else "relship")
+    lab = archive / ("relship-lab.exe" if windows else "relship-lab")
     for binary in (cli, lab):
-        if run(binary, "--version").strip() != f"{binary.name} {os.environ['KIT_VERSION']}":
+        if run(binary, "--version").strip() != f"{binary.stem} {env['KIT_VERSION']}":
             raise ValueError(f"unexpected --version for {binary.name}")
 
     plan = consumer.parent / "plan.json"
-    attempt = consumer.parent / "attempt"
-    run(cli, "doctor")
+    identity = json.loads(run(lab, "build-info", "--json"))
+    expected = env.get("KIT_ENGINE_SOURCE_ID", identity["engine_source_id"])
+    if identity["target"] != target or identity["engine_source_id"] != expected:
+        raise ValueError("relship-lab target or engine_source_id differs from the release")
+    doctor = json.loads(run(cli, "doctor", "--json"))
+    if doctor.get("engine_target") != target or doctor.get("engine_source_id") != expected:
+        raise ValueError("relship target or engine_source_id differs from the release")
     run(cli, "plan", "--output", plan)
+    if json.loads(plan.read_bytes()).get("engine_source_id") != expected:
+        raise ValueError("saved plan engine_source_id differs from the release")
+    if windows:
+        print(f"Checked both extracted engines and the Sparrow plan for {target}")
+        return
+
+    attempt = consumer.parent / "attempt"
     run(cli, "rehearse", "--plan", plan, "--output", attempt)
     verified = json.loads(run(cli, "verify", "--json", "--output", attempt))
     if verified != json.loads(run(cli, "status", "--json", "--output", attempt)):

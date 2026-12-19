@@ -1,5 +1,8 @@
 use super::model::{BinaryOutput, Builder, CommandSpec, Product, Recipe, Resolution, Target};
-use crate::{config, process, source};
+use crate::{
+    config::{self, metadata_path as relative, path_identity},
+    process, source,
+};
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::Value;
 use std::{
@@ -16,45 +19,6 @@ fn directory(root: &Path, name: &str) -> Result<PathBuf> {
     };
     ensure!(path.is_dir(), "product directory does not exist: {name}");
     Ok(path)
-}
-
-fn path_identity(path: &Path) -> PathBuf {
-    #[cfg(not(windows))]
-    return path.to_path_buf();
-
-    #[cfg(windows)]
-    {
-        use std::path::Prefix;
-        let mut result = PathBuf::new();
-        for component in path.components() {
-            match component {
-                Component::Prefix(prefix) => match prefix.kind() {
-                    Prefix::VerbatimDisk(drive) => result.push(format!("{}:", drive as char)),
-                    Prefix::VerbatimUNC(server, share) => {
-                        result.push(Path::new(r"\\").join(server).join(share));
-                    }
-                    _ => result.push(component.as_os_str()),
-                },
-                _ => result.push(component.as_os_str()),
-            }
-        }
-        result
-    }
-}
-
-fn relative(root: &Path, path: &Path) -> Result<String> {
-    // Tool metadata uses ordinary Windows paths; source roots may be verbatim.
-    // Compare lexical identities without resolving aliases past safe_join.
-    let (root_path, input_path) = (path_identity(root), path_identity(path));
-    let (root, path) = (root_path.as_path(), input_path.as_path());
-    let name = path
-        .strip_prefix(root)
-        .context("builder input leaves the tracked Git source tree")?
-        .to_str()
-        .context("non-UTF8 builder input")?
-        .replace('\\', "/");
-    config::safe_join(root, &name)?;
-    Ok(name)
 }
 
 fn input(root: &Path, path: &Path, files: &BTreeMap<String, String>) -> Result<String> {
@@ -1432,6 +1396,7 @@ mod tests {
                 }]
             });
             cargo_metadata_inputs(&root, cwd, &cargo, &tracked).unwrap();
+            crate::plan::check_metadata(&root, &cargo, &tracked).unwrap();
         }
     }
 

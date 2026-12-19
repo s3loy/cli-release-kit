@@ -68,6 +68,45 @@ pub fn safe_join(root: &Path, value: &str) -> Result<PathBuf> {
     Ok(path)
 }
 
+pub(crate) fn path_identity(path: &Path) -> PathBuf {
+    #[cfg(not(windows))]
+    return path.to_path_buf();
+
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        let mut result = PathBuf::new();
+        for component in path.components() {
+            match component {
+                Component::Prefix(prefix) => match prefix.kind() {
+                    Prefix::VerbatimDisk(drive) => result.push(format!("{}:", drive as char)),
+                    Prefix::VerbatimUNC(server, share) => {
+                        result.push(Path::new(r"\\").join(server).join(share));
+                    }
+                    _ => result.push(component.as_os_str()),
+                },
+                _ => result.push(component.as_os_str()),
+            }
+        }
+        result
+    }
+}
+
+pub(crate) fn metadata_path(root: &Path, path: &Path) -> Result<String> {
+    // Tool metadata uses ordinary Windows paths; source roots may be verbatim.
+    // Compare lexical identities without resolving aliases past safe_join.
+    let (root_path, input_path) = (path_identity(root), path_identity(path));
+    let (root, path) = (root_path.as_path(), input_path.as_path());
+    let name = path
+        .strip_prefix(root)
+        .context("builder input leaves the tracked Git source tree")?
+        .to_str()
+        .context("non-UTF8 builder input")?
+        .replace('\\', "/");
+    safe_join(root, &name)?;
+    Ok(name)
+}
+
 /// Outputs inside the workspace must stay below target/ and may not
 /// traverse a symlink. Accept the platform separator only for local paths.
 pub fn validate_workspace_output(root: &Path, path: &Path) -> Result<()> {

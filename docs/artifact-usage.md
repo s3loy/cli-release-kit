@@ -22,6 +22,12 @@ Each archive contains:
 commit and ref, workflow run identity, runner operating system, `rustc`
 version, engine source ID, both binary SHA-256 values and `Cargo.lock` SHA-256.
 
+Before uploading, the workflow checks each extracted program's build target
+and engine source ID against the checkout. It compares `relship doctor --json`
+(`engine_target`, `engine_source_id`) with `relship-lab build-info --json`
+(`target`, `engine_source_id`) and checks the engine ID in a fresh Sparrow
+plan. Linux and macOS also build and verify the Sparrow archive.
+
 ## Verify a downloaded workflow artifact
 
 Check the repository, commit and workflow run before using a download.

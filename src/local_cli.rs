@@ -308,6 +308,7 @@ pub(super) fn doctor(root: &Path, json: bool) -> Result<()> {
     };
     let report = serde_json::json!({
         "implementation":model::IMPLEMENTATION,"schema":config.schema,"host":host,
+        "engine_source_id":env!("KIT_ENGINE_SOURCE_ID"),"engine_target":env!("KIT_ENGINE_TARGET"),
         "targets":config.targets, "cargo":cargo.trim(),"publication_ready":false,
         "ready_to_plan":ready,"checks":{"planning":planning},"next_step":next_step,
         "available":["local-plan","cargo-build","tar.gz","zip","sha256","offline-verify"],
