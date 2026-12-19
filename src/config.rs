@@ -67,6 +67,22 @@ pub fn safe_join(root: &Path, value: &str) -> Result<PathBuf> {
     Ok(path)
 }
 
+/// Outputs inside the workspace must stay below target/ and may not
+/// traverse a symlink. Accept the platform separator only for local paths.
+pub fn validate_workspace_output(root: &Path, path: &Path) -> Result<()> {
+    if let Ok(relative) = path.strip_prefix(root) {
+        let name = relative.to_str().context("non-UTF8 output path")?;
+        #[cfg(windows)]
+        let name = &name.replace('\\', "/");
+        ensure!(
+            name.starts_with("target/"),
+            "save outputs outside the source tree or below target/"
+        );
+        safe_join(root, name)?;
+    }
+    Ok(())
+}
+
 pub fn identifier(value: &str) -> Result<()> {
     ensure!(
         !value.is_empty()
@@ -138,6 +154,19 @@ pub fn effective_version_binaries<'a>(
     selected.unwrap_or(binaries)
 }
 
+/// Reserve cleanup paths even on case-sensitive hosts so a saved plan
+/// cannot delete tracked files or its own output on a case-insensitive host.
+pub fn overlaps_generated(root: &Path, output: &Path, generated: &[String]) -> bool {
+    let Ok(relative) = output.strip_prefix(root) else {
+        return false;
+    };
+    let path = PathBuf::from(relative.to_string_lossy().to_lowercase());
+    generated.iter().any(|dir| {
+        let dir = PathBuf::from(dir.to_lowercase());
+        path.starts_with(&dir) || dir.starts_with(&path)
+    })
+}
+
 pub fn validate(config: &Config) -> Result<()> {
     ensure!(config.schema == SCHEMA, "unsupported release.toml schema");
     ensure!(
@@ -159,11 +188,12 @@ pub fn validate(config: &Config) -> Result<()> {
             path.starts_with("target/") && path.split('/').count() >= 2,
             "generated directories must be below target/"
         );
+        let lower = PathBuf::from(path.to_lowercase());
         ensure!(
             !config
                 .generated
                 .iter()
-                .any(|other| path.starts_with(&format!("{other}/"))),
+                .any(|other| path != other && lower.starts_with(other.to_lowercase())),
             "overlapping generated directories"
         );
     }
@@ -293,10 +323,11 @@ pub fn require_tracked(
         }
     }
     for dir in &config.generated {
+        let lower = dir.to_lowercase();
         ensure!(
             !files
                 .keys()
-                .any(|path| path == dir || path.starts_with(&format!("{dir}/"))),
+                .any(|path| Path::new(&path.to_lowercase()).starts_with(&lower)),
             "generated directory contains tracked inputs: {dir}"
         );
     }

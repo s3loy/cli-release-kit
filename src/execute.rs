@@ -1,5 +1,6 @@
 use crate::{
     archive::{self, Content},
+    cohort::io::write_json_atomic,
     config::safe_join,
     model::{Artifact, Hook, IMPLEMENTATION, Plan, PlannedProduct, Receipt, SCHEMA},
     process::{self, Commands},
@@ -8,11 +9,11 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use std::collections::BTreeMap;
 use std::fs::{self, File};
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::Path;
 
 pub fn run(root: &Path, plan: &Plan, output: &Path, skip_runtime: bool) -> Result<Receipt> {
-    crate::plan::validate_saved(root, plan)?;
+    crate::plan::validate_execution(root, plan)?;
     let root = root.canonicalize()?;
     let parent = output
         .parent()
@@ -25,31 +26,18 @@ pub fn run(root: &Path, plan: &Plan, output: &Path, skip_runtime: bool) -> Resul
         .file_name()
         .context("output must name a fresh attempt directory")?;
     let output = parent.join(name);
-    if output.starts_with(&root) {
-        ensure!(
-            output.starts_with(root.join("target")) && output != root.join("target"),
-            "attempt directories inside the source tree must be beneath target/"
-        );
-        let relative = output
-            .strip_prefix(&root)?
-            .to_str()
-            .context("non-UTF8 output path")?;
-        safe_join(&root, relative)?;
-    }
+    crate::config::validate_workspace_output(&root, &output)?;
     ensure!(
         fs::symlink_metadata(&output).is_err(),
         "output already exists: {}",
         output.display()
     );
-    for generated in &plan.config.generated {
-        let path = safe_join(&root, generated)?;
-        ensure!(
-            !output.starts_with(&path) && !path.starts_with(&output),
-            "output overlaps generated directory"
-        );
-    }
+    ensure!(
+        !crate::config::overlaps_generated(&root, &output, &plan.config.generated),
+        "output overlaps generated directory"
+    );
     fs::create_dir(&output)?;
-    fs::write(output.join("plan.json"), serde_json::to_vec_pretty(plan)?)?;
+    write_json_atomic(&output.join("plan.json"), plan)?;
     let mut receipt = Receipt {
         schema: SCHEMA,
         implementation: IMPLEMENTATION.into(),
@@ -57,6 +45,7 @@ pub fn run(root: &Path, plan: &Plan, output: &Path, skip_runtime: bool) -> Resul
         status: "failed".into(),
         publication_ready: false,
         toolchain: BTreeMap::new(),
+        runtime_checks: Some(Vec::new()),
         artifacts: Vec::new(),
         error: None,
     };
@@ -78,12 +67,7 @@ pub fn run(root: &Path, plan: &Plan, output: &Path, skip_runtime: bool) -> Resul
 }
 
 fn save_receipt(output: &Path, receipt: &Receipt) -> Result<()> {
-    fs::write(
-        output.join("receipt.json.tmp"),
-        serde_json::to_vec_pretty(receipt)?,
-    )?;
-    fs::rename(output.join("receipt.json.tmp"), output.join("receipt.json"))?;
-    Ok(())
+    write_json_atomic(&output.join("receipt.json"), receipt)
 }
 
 fn execute(
@@ -95,11 +79,6 @@ fn execute(
 ) -> Result<()> {
     let mut commands = Commands::new(root, &output.join("logs"), plan.config.timeout_seconds)?;
     let rustc = commands.run(&["rustc".into(), "-vV".into()], "rustc", &BTreeMap::new())?;
-    let host = rustc
-        .lines()
-        .find_map(|line| line.strip_prefix("host: "))
-        .context("rustc did not identify its host")?
-        .to_owned();
     receipt.toolchain.insert("rustc".into(), rustc);
     receipt.toolchain.insert(
         "cargo".into(),
@@ -113,13 +92,9 @@ fn execute(
         "engine_sha256".into(),
         file_digest(&std::env::current_exe()?)?,
     );
-    if !skip {
-        ensure!(
-            plan.config.targets.iter().all(|target| target == &host),
-            "cross-target execution requires a matching host; use --skip-runtime for build-only evidence"
-        );
-    }
+    crate::verify::check_toolchain(plan, receipt, skip)?;
     let staging = output.join("staging");
+    let completed = receipt.runtime_checks.get_or_insert_default();
     fs::create_dir(&staging)?;
     fs::create_dir(output.join("work"))?;
     for (target_index, target) in plan.config.targets.iter().enumerate() {
@@ -131,12 +106,14 @@ fn execute(
             ),
             ("KIT_TARGET".into(), target.clone()),
         ]);
-        hooks(
-            &mut commands,
-            &plan.config.prepare,
-            &format!("prepare-{target_index}"),
-            &context,
-        )?;
+        for (index, hook) in plan.config.prepare.iter().enumerate() {
+            run_hook(
+                &mut commands,
+                hook,
+                &format!("prepare-{target_index}-{index}"),
+                &context,
+            )?;
+        }
         for generated in &plan.config.generated {
             let path = safe_join(root, generated)?;
             ensure!(
@@ -160,9 +137,11 @@ fn execute(
                 .iter()
                 .find(|o| o.product == product.package && &o.target == target)
                 .context("plan has no matching output")?;
-            let archive_path = safe_join(&staging, &planned.filename)?;
+            let archive_path = safe_join(output, &format!("staging/{}", planned.filename))?;
+            ensure!(!archive_path.try_exists()?, "staged archive already exists");
             archive::write(&archive_path, &content)?;
             let members = archive::validate(&archive_path, &content)?;
+            let sha256 = file_digest(&archive_path)?;
             if !skip {
                 let extracted = output
                     .join("work")
@@ -182,11 +161,8 @@ fn execute(
                             .into_owned(),
                     ];
                     argv.extend(product.version_args.clone());
-                    let stdout = commands.run(
-                        &argv,
-                        &format!("version-{target_index}-{product_index}-{binary_index}"),
-                        &BTreeMap::new(),
-                    )?;
+                    let id = format!("version-{target_index}-{product_index}-{binary_index}");
+                    let stdout = commands.run(&argv, &id, &BTreeMap::new())?;
                     ensure!(
                         stdout
                             .split_whitespace()
@@ -194,6 +170,7 @@ fn execute(
                         "binary version output has no complete version token {}",
                         product.version
                     );
+                    completed.push(id);
                 }
                 context.extend([
                     ("KIT_PRODUCT".into(), product.package.clone()),
@@ -209,25 +186,42 @@ fn execute(
                         extracted.to_string_lossy().into_owned(),
                     ),
                 ]);
-                hooks(
-                    &mut commands,
-                    &product.checks,
-                    &format!("check-{target_index}-{product_index}"),
-                    &context,
-                )?;
+                for (index, hook) in product.checks.iter().enumerate() {
+                    let id = format!("check-{target_index}-{product_index}-{index}");
+                    run_hook(&mut commands, hook, &id, &context)?;
+                    completed.push(id);
+                }
             }
             receipt.artifacts.push(Artifact {
                 filename: planned.filename.clone(),
-                sha256: file_digest(&archive_path)?,
+                sha256,
                 members,
             });
         }
     }
     crate::plan::validate_saved(root, plan)?;
-    // Recheck all saved bytes after trusted hooks have run, before exposing anything.
+    if !skip {
+        crate::verify::check_runtime(plan, receipt)?;
+    }
+    // Hooks can change the attempt as well as the checkout. Recheck the exact
+    // plan and archive bytes from before the runtime checks before exposing them.
+    ensure!(
+        crate::plan::load(&safe_join(output, "plan.json")?)? == *plan,
+        "attempt plan changed during rehearsal"
+    );
+    for selection in ["verified", "build-only"] {
+        ensure!(
+            !safe_join(output, selection)?.try_exists()?,
+            "attempt already contains a {selection} selection before sealing"
+        );
+    }
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(safe_join(output, "staging/SHA256SUMS")?)
+        .context("create fresh SHA256SUMS")?
+        .write_all(checksum_text(&receipt.artifacts).as_bytes())?;
     crate::verify::check_artifacts(root, plan, receipt, &staging)?;
-    let checksum = checksum_text(&receipt.artifacts);
-    fs::write(staging.join("SHA256SUMS"), checksum)?;
     receipt.status = if skip { "build-only" } else { "verified" }.into();
     fs::rename(&staging, output.join(&receipt.status))?;
     Ok(())
@@ -287,17 +281,15 @@ fn collect(
     Ok(content)
 }
 
-fn hooks(
+fn run_hook(
     commands: &mut Commands,
-    hooks: &[Hook],
+    hook: &Hook,
     label: &str,
     context: &BTreeMap<String, String>,
 ) -> Result<()> {
-    for (index, hook) in hooks.iter().enumerate() {
-        let mut extra = hook.env.clone();
-        extra.extend(context.clone());
-        commands.run(&hook.command, &format!("{label}-{index}"), &extra)?;
-    }
+    let mut extra = hook.env.clone();
+    extra.extend(context.clone());
+    commands.run(&hook.command, label, &extra)?;
     Ok(())
 }
 
@@ -323,14 +315,16 @@ fn clear_generated(root: &Path, plan: &Plan) -> Result<()> {
             tracked.is_empty(),
             "generated cleanup would remove tracked inputs: {generated}"
         );
-        paths.push(path);
+        if path.try_exists()? {
+            ensure!(
+                fs::symlink_metadata(&path)?.is_dir(),
+                "generated path exists and is not a directory: {generated}"
+            );
+            paths.push(path);
+        }
     }
     for path in paths {
-        if path.is_dir() {
-            fs::remove_dir_all(path)?;
-        } else if path.exists() {
-            fs::remove_file(path)?;
-        }
+        fs::remove_dir_all(path)?;
     }
     Ok(())
 }

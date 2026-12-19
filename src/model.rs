@@ -115,6 +115,9 @@ pub struct Plan {
     pub schema: u32,
     pub id: String,
     pub implementation: String,
+    // Omitting this field preserves the serialized identity of pre-release plans.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine_source_id: Option<String>,
     pub source: SourceIdentity,
     pub config: Config,
     pub products: Vec<PlannedProduct>,
@@ -157,6 +160,9 @@ pub struct Receipt {
     pub status: String,
     pub publication_ready: bool,
     pub toolchain: BTreeMap<String, String>,
+    // Absent only on receipts from before plans identified the engine source.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub runtime_checks: Option<Vec<String>>,
     pub artifacts: Vec<Artifact>,
     pub error: Option<String>,
 }

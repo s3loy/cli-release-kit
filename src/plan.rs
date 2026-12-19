@@ -12,6 +12,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+const ENGINE_SOURCE_ID: &str = env!("KIT_ENGINE_SOURCE_ID");
+
 fn metadata(root: &Path, extra: &[String]) -> Result<Value> {
     let mut argv = vec![
         "cargo".into(),
@@ -420,6 +422,7 @@ pub fn create(root: &Path) -> Result<Plan> {
         schema: SCHEMA,
         id: String::new(),
         implementation: IMPLEMENTATION.into(),
+        engine_source_id: Some(ENGINE_SOURCE_ID.to_owned()),
         source: identity,
         config,
         products,
@@ -430,11 +433,27 @@ pub fn create(root: &Path) -> Result<Plan> {
     Ok(plan)
 }
 
+// Offline verification can inspect older results. Running hooks and building
+// binaries requires the very engine source that produced the reviewed plan.
+pub(crate) fn validate_execution(root: &Path, plan: &Plan) -> Result<()> {
+    ensure!(
+        plan.engine_source_id.as_deref() == Some(ENGINE_SOURCE_ID),
+        "plan engine source is missing or differs from this build. Run `relship plan` again and review the new plan"
+    );
+    validate_saved(root, plan)
+}
+
 pub fn validate_saved(root: &Path, plan: &Plan) -> Result<()> {
     ensure!(
         plan.schema == SCHEMA && plan.implementation == IMPLEMENTATION,
         "unsupported plan schema/implementation"
     );
+    if let Some(engine) = &plan.engine_source_id {
+        ensure!(
+            crate::cohort::plan::is_digest(engine),
+            "invalid engine source digest"
+        );
+    }
     config::validate(&plan.config)?;
     ensure!(plan.id == id(plan)?, "plan identity mismatch");
     ensure!(

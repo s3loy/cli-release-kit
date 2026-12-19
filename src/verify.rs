@@ -8,6 +8,7 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use std::collections::BTreeSet;
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 
 pub fn verify(root: &Path, output: &Path) -> Result<Receipt> {
@@ -27,23 +28,61 @@ pub fn verify(root: &Path, output: &Path) -> Result<Receipt> {
         receipt.status == "verified" && receipt.error.is_none() && !receipt.publication_ready,
         "receipt is not a successful local verified result"
     );
-    ensure!(
-        receipt.toolchain.len() == 3
-            && ["cargo", "rustc", "engine_sha256"].iter().all(|key| receipt
-                .toolchain
-                .get(*key)
-                .is_some_and(|value| !value.is_empty())),
-        "missing execution tool identities"
-    );
+    check_toolchain(&plan, &receipt, false)?;
+    check_runtime(&plan, &receipt)?;
     let directory = safe_join(&output, "verified")?;
     ensure!(directory.is_dir(), "verified artifact selection is absent");
     check_artifacts(root, &plan, &receipt, &directory)?;
-    let checksums = fs::read_to_string(safe_join(&directory, "SHA256SUMS")?)?;
-    ensure!(
-        checksums == checksum_text(&receipt.artifacts),
-        "checksum coverage, order or bytes differ"
-    );
     Ok(receipt)
+}
+
+pub(crate) fn check_runtime(plan: &Plan, receipt: &Receipt) -> Result<()> {
+    if let Some(completed) = &receipt.runtime_checks {
+        let expected = plan
+            .tasks
+            .iter()
+            .filter(|task| task.runtime)
+            .map(|task| &task.id);
+        ensure!(
+            completed.iter().eq(expected),
+            "completed runtime checks differ from plan"
+        );
+    } else {
+        ensure!(
+            plan.engine_source_id.is_none(),
+            "receipt is missing completed runtime checks"
+        );
+    }
+    Ok(())
+}
+
+pub(crate) fn check_toolchain(plan: &Plan, receipt: &Receipt, skip_runtime: bool) -> Result<()> {
+    let tools = &receipt.toolchain;
+    ensure!(
+        tools.len() == 3 && tools.get("cargo").is_some_and(|s| !s.trim().is_empty()),
+        "missing execution tool identities"
+    );
+    ensure!(
+        tools
+            .get("engine_sha256")
+            .is_some_and(|s| crate::cohort::plan::is_digest(s)),
+        "missing or invalid engine SHA-256"
+    );
+    let mut hosts = tools
+        .get("rustc")
+        .context("missing rustc identity")?
+        .lines()
+        .filter_map(|line| line.strip_prefix("host: "));
+    let host = hosts.next().context("rustc did not identify its host")?;
+    ensure!(
+        !host.trim().is_empty() && hosts.next().is_none(),
+        "invalid or ambiguous rustc host"
+    );
+    ensure!(
+        skip_runtime || plan.config.targets.iter().all(|target| target == host),
+        "cross-target execution requires a matching host; use --skip-runtime for build-only evidence"
+    );
+    Ok(())
 }
 
 pub(crate) fn check_artifacts(
@@ -70,31 +109,40 @@ pub(crate) fn check_artifacts(
         actual.len() == receipt.artifacts.len() && actual == expected,
         "receipt artifact set differs from plan"
     );
-    let mut directory_files = BTreeSet::new();
+    let mut remaining = expected;
+    remaining.insert("SHA256SUMS");
     for entry in fs::read_dir(directory)? {
         let entry = entry?;
         ensure!(
             entry.file_type()?.is_file(),
             "non-regular artifact selection entry"
         );
-        directory_files.insert(
-            entry
-                .file_name()
-                .into_string()
-                .map_err(|_| anyhow::anyhow!("non-UTF8 artifact filename"))?,
+        let name = entry.file_name();
+        ensure!(
+            remaining.remove(name.to_str().context("non-UTF8 artifact filename")?),
+            "artifact directory has extra file: {name:?}"
         );
     }
-    directory_files.remove("SHA256SUMS");
     ensure!(
-        directory_files
-            .iter()
-            .map(String::as_str)
-            .collect::<BTreeSet<_>>()
-            == expected,
-        "artifact directory has missing or extra files"
+        remaining.is_empty(),
+        "artifact directory has missing files: {remaining:?}"
+    );
+    let expected_checksums = checksum_text(&receipt.artifacts);
+    let mut checksums = Vec::new();
+    fs::File::open(safe_join(directory, "SHA256SUMS")?)?
+        .take(expected_checksums.len() as u64 + 1)
+        .read_to_end(&mut checksums)?;
+    ensure!(
+        checksums == expected_checksums.as_bytes(),
+        "checksum coverage, order or bytes differ"
     );
     for artifact in &receipt.artifacts {
         let path = safe_join(directory, &artifact.filename)?;
+        ensure!(
+            fs::metadata(&path)?.len() <= archive::CONTENT_LIMIT,
+            "archive file too large: {}",
+            artifact.filename
+        );
         ensure!(
             file_digest(&path)? == artifact.sha256,
             "archive digest changed: {}",
@@ -137,12 +185,7 @@ pub(crate) fn check_artifacts(
                 "resource unexpectedly executable: {}",
                 asset.path
             );
-            let generated = plan
-                .config
-                .generated
-                .iter()
-                .any(|directory| asset.source.starts_with(&format!("{directory}/")));
-            if !generated {
+            if !crate::config::generated(&plan.config, &asset.source) {
                 let source = safe_join(root, &asset.source)?;
                 ensure!(
                     digest(&item.bytes) == file_digest(&source)?,

@@ -8,11 +8,147 @@ fn build_only_cannot_be_promoted_by_verify() {
     let f = Fixture::new();
     let plan = plan::create(&f.root).unwrap();
     let output = f.output("build-only");
-    let receipt = execute::run(&f.root, &plan, &output, true).unwrap();
+    let mut receipt = execute::run(&f.root, &plan, &output, true).unwrap();
     assert_eq!(receipt.status, "build-only");
+    assert_eq!(receipt.runtime_checks, Some(vec![]));
     assert!(output.join("build-only/SHA256SUMS").exists());
     assert!(!output.join("verified").exists());
     assert!(verify::verify(&f.root, &output).is_err());
+
+    fs::rename(output.join("build-only"), output.join("verified")).unwrap();
+    receipt.status = "verified".into();
+    for checks in [Some(vec![]), None, Some(vec!["build-0-0".into()])] {
+        receipt.runtime_checks = checks;
+        fs::write(
+            output.join("receipt.json"),
+            serde_json::to_vec(&receipt).unwrap(),
+        )
+        .unwrap();
+        let error = verify::verify(&f.root, &output).unwrap_err();
+        assert!(error.to_string().contains("runtime checks"), "{error}");
+    }
+}
+
+#[test]
+fn verify_checks_execution_identities_without_requiring_logs_or_build_outputs() {
+    let f = Fixture::new();
+    let plan = plan::create(&f.root).unwrap();
+    let output = f.output("identities");
+    let receipt = execute::run(&f.root, &plan, &output, false).unwrap();
+    let path = output.join("receipt.json");
+    fs::remove_dir_all(output.join("logs")).unwrap();
+    fs::remove_dir_all(output.join("work")).unwrap();
+    verify::verify(&f.root, &output).unwrap();
+
+    for (key, value) in [
+        ("engine_sha256", "not-a-digest"),
+        ("cargo", "  "),
+        ("rustc", "rustc 1.96.0\nhost: wrong-host\n"),
+        ("rustc", "rustc 1.96.0\n"),
+    ] {
+        let mut changed = receipt.clone();
+        changed.toolchain.insert(key.into(), value.into());
+        fs::write(&path, serde_json::to_vec(&changed).unwrap()).unwrap();
+        assert!(
+            verify::verify(&f.root, &output).is_err(),
+            "{key}: {value:?}"
+        );
+    }
+    // Original schema-1 attempts have neither of the new record fields.
+    let mut legacy_plan = plan;
+    legacy_plan.engine_source_id = None;
+    legacy_plan.id = plan::id(&legacy_plan).unwrap();
+    let mut legacy_receipt = receipt;
+    legacy_receipt.runtime_checks = None;
+    legacy_receipt.plan_id = legacy_plan.id.clone();
+    fs::write(
+        output.join("plan.json"),
+        serde_json::to_vec(&legacy_plan).unwrap(),
+    )
+    .unwrap();
+    fs::write(path, serde_json::to_vec(&legacy_receipt).unwrap()).unwrap();
+    verify::verify(&f.root, &output).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn build_only_cannot_expose_a_verified_selection_created_by_a_hook() {
+    let f = Fixture::new();
+    f.generated(
+        "mkdir -p target/assets target/attempt/verified\n\
+         printf manual > target/assets/sparrow.1\n\
+         printf unchecked > target/attempt/verified/sparrow\n",
+    );
+    let plan = plan::create(&f.root).unwrap();
+    let output = f.root.join("target/attempt");
+    fs::create_dir_all(f.root.join("target")).unwrap();
+    let error = execute::run(&f.root, &plan, &output, true).unwrap_err();
+    assert!(error.to_string().contains("verified"), "{error}");
+    assert!(!output.join("verified").exists());
+    assert!(!output.join("build-only").exists());
+    let receipt: Receipt =
+        serde_json::from_slice(&fs::read(output.join("receipt.json")).unwrap()).unwrap();
+    assert_eq!(receipt.status, "failed");
+    assert_eq!(receipt.runtime_checks, Some(vec![]));
+}
+
+#[cfg(unix)]
+#[test]
+fn changed_attempt_files_fail_before_exposing_a_verified_selection() {
+    for (name, change) in [
+        ("plan", "printf '{}' > \"$attempt/plan.json\""),
+        (
+            "staging",
+            "mv \"$attempt/staging\" \"$attempt/other\"\nln -s other \"$attempt/staging\"",
+        ),
+        (
+            "checksums",
+            "ln \"$attempt/sentinel\" \"$attempt/staging/SHA256SUMS\"",
+        ),
+        // Change the gzip timestamp without altering any decompressed file.
+        (
+            "archive",
+            "set -- \"$attempt\"/staging/*.tar.gz\nprintf '\\001' | dd of=\"$1\" bs=1 seek=4 conv=notrunc",
+        ),
+    ] {
+        let f = Fixture::new();
+        fs::write(
+            f.root.join("check.sh"),
+            format!(
+                "set -eu\n\
+                 attempt=\"$KIT_ARCHIVE_DIR/../..\"\n\
+                 printf untouched > \"$attempt/sentinel\"\n\
+                 {change}\n"
+            ),
+        )
+        .unwrap();
+        f.replace(
+            "assets = [",
+            "checks = [{command = [\"sh\", \"check.sh\"]}]\nassets = [",
+        );
+        let plan = plan::create(&f.root).unwrap();
+        let output = f.output(name);
+        let result = execute::run(&f.root, &plan, &output, false);
+        assert_eq!(
+            fs::read(output.join("sentinel")).unwrap(),
+            b"untouched",
+            "{name}"
+        );
+        assert!(result.is_err(), "{name}");
+        assert!(
+            fs::symlink_metadata(output.join("verified")).is_err(),
+            "{name}"
+        );
+        let receipt: Receipt =
+            serde_json::from_slice(&fs::read(output.join("receipt.json")).unwrap()).unwrap();
+        assert_eq!(receipt.status, "failed", "{name}");
+        assert!(receipt.error.is_some(), "{name}");
+        let commands: Vec<serde_json::Value> =
+            serde_json::from_slice(&fs::read(output.join("logs/commands.json")).unwrap()).unwrap();
+        let check = commands.last().unwrap();
+        assert_eq!(check["label"], "check-0-0-0", "{name}");
+        assert_eq!(check["exit_code"], 0, "{name}");
+    }
 }
 
 #[test]
@@ -64,7 +200,16 @@ fn generated_assets_and_product_hooks_work_with_credentials_removed() {
         String::from_utf8_lossy(&out.stderr)
     );
     fs::remove_dir_all(f.root.join("target/assets")).unwrap();
-    assert!(verify::verify(&f.root, &output).is_ok());
+    let mut receipt = verify::verify(&f.root, &output).unwrap();
+    let checks = receipt.runtime_checks.as_mut().unwrap();
+    assert_eq!(*checks, ["version-0-0-0", "check-0-0-0"]);
+    checks.reverse();
+    fs::write(
+        output.join("receipt.json"),
+        serde_json::to_vec(&receipt).unwrap(),
+    )
+    .unwrap();
+    assert!(verify::verify(&f.root, &output).is_err());
     assert!(
         !fs::read_to_string(output.join("logs/commands.json"))
             .unwrap()
@@ -115,6 +260,9 @@ fn wrong_complete_version_token_is_rejected() {
     let output = f.output("wrong-version");
     assert!(execute::run(&f.root, &plan, &output, false).is_err());
     assert!(!output.join("verified").exists());
+    let receipt: Receipt =
+        serde_json::from_slice(&fs::read(output.join("receipt.json")).unwrap()).unwrap();
+    assert_eq!(receipt.runtime_checks, Some(vec![]));
 }
 
 #[cfg(unix)]
