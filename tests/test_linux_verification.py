@@ -55,27 +55,6 @@ class LinuxVerificationTests(unittest.TestCase):
         self.decoded = decoder.start()
         self.addCleanup(decoder.stop)
         self.names = run.artifact_names(self.meta, 2)
-        self.checks = []
-        for kind, glibc in run.RUNTIMES:
-            log = self.root / f"logs/check-{kind}-{glibc}.log"
-            info = {"schema": 1, "package": "relship", "engine_source_id": self.meta["engine_source_id"],
-                    "version": "0.1.0", "target": self.meta["target"]}
-            identity = "engine: relship/0.1.0\n" + json.dumps(info) + "\n"
-            if kind == "archive":
-                body = identity
-            else:
-                arch = "arm64 install ok installed" if kind == "deb" else "aarch64"
-                body = ""
-                for label, revision in (("install", 2), ("install", 1), ("upgrade", 2)):
-                    body += f"{label} {kind} 0.1.0-{revision}\nInstalled relship 0.1.0-{revision} {arch}\n" + identity
-                    if revision == 2:
-                        body += f"Removed {kind} and verified the unrelated file\n"
-            log.write_text(body + f"RELSHIP_LINUX_ACCEPTED={kind}\n")
-            self.checks.append({
-                "format": kind, "glibc": glibc, "log_sha256": inputs.sha256(log),
-                "image": self.meta["images"]["runtime" + glibc.replace(".", "")],
-                "install_upgrade_remove": kind != "archive",
-            })
         self.bundle()
 
     def bundle(self, *, replace_program=False):
@@ -97,6 +76,30 @@ class LinuxVerificationTests(unittest.TestCase):
         for kind in ("deb", "rpm"):
             (self.directory / self.names[kind]).write_bytes(kind.encode())
         artifacts = {name: inputs.sha256(self.directory / name) for name in self.names.values()}
+        self.checks = []
+        for kind, glibc in run.RUNTIMES:
+            log = self.root / f"logs/check-{kind}-{glibc}.log"
+            info = {"schema": 1, "package": "relship", "engine_source_id": self.meta["engine_source_id"],
+                    "version": "0.1.0", "target": self.meta["target"]}
+            identity = "engine: relship/0.1.0\n" + json.dumps(info) + "\n"
+            if kind == "archive":
+                body = identity
+            else:
+                arch = "arm64 install ok installed" if kind == "deb" else "aarch64"
+                body = ""
+                for label, revision in (("install", 2), ("install", 1), ("upgrade", 2)):
+                    body += f"{label} {kind} 0.1.0-{revision}\nInstalled relship 0.1.0-{revision} {arch}\n" + identity
+                    if revision == 2:
+                        body += f"Removed {kind} and verified the unrelated file\n"
+            previous_digest = "-" if kind == "archive" else "1" * 64
+            runtime = (f"RELSHIP_LINUX_RUNTIME={kind} arch=aarch64 glibc={glibc} revision=2 "
+                       f"candidate_sha256={artifacts[self.names[kind]]} previous_sha256={previous_digest}\n")
+            log.write_text(body + runtime + f"RELSHIP_LINUX_ACCEPTED={kind}\n")
+            self.checks.append({
+                "format": kind, "glibc": glibc, "log_sha256": inputs.sha256(log),
+                "image": self.meta["images"]["runtime" + glibc.replace(".", "")],
+                "install_upgrade_remove": kind != "archive",
+            })
         for name, digest in artifacts.items():
             (self.directory / (name + ".sha256")).write_text(run.sums({name: digest}))
         (self.directory / "SHA256SUMS").write_text(run.sums(artifacts))
@@ -210,6 +213,36 @@ class LinuxVerificationTests(unittest.TestCase):
             write_json(data, result)
             with self.assertRaises(ValueError):
                 verify(self.root)
+
+    def test_rehashed_runtime_log_must_identify_the_tested_bytes_and_userspace(self):
+        receipt = self.root / "accepted/result.json"
+        result = json.loads(receipt.read_text())
+        for kind, glibc in run.RUNTIMES:
+            log = self.root / f"logs/check-{kind}-{glibc}.log"
+            original = log.read_text()
+            runtime, = [line for line in original.splitlines(keepends=True)
+                        if line.startswith("RELSHIP_LINUX_RUNTIME=")]
+            record, = [c for c in result["checks"] if (c["format"], c["glibc"]) == (kind, glibc)]
+            changes = [original.replace(runtime, ""), original.replace(runtime, runtime * 2),
+                       original.replace("arch=aarch64", "arch=x86_64"),
+                       original.replace("revision=2", "revision=1"),
+                       original.replace(f"RELSHIP_LINUX_RUNTIME={kind}", "RELSHIP_LINUX_RUNTIME=other"),
+                       original.replace("candidate_sha256=", "candidate_sha256=0"),
+                       original.replace("previous_sha256=", "previous_sha256=0")]
+            if glibc == "2.39":
+                changes.append((self.root / f"logs/check-{kind}-2.31.log").read_text())
+            for index, change in enumerate(changes):
+                self.assertNotEqual(change, original)
+                log.write_text(change)
+                record["log_sha256"] = inputs.sha256(log)
+                write_json(receipt, result)
+                with self.subTest(kind=kind, glibc=glibc, case=index), self.assertRaisesRegex(
+                        ValueError, "runtime identity"):
+                    verify(self.root)
+            log.write_text(original)
+            record["log_sha256"] = inputs.sha256(log)
+        write_json(receipt, result)
+        verify(self.root)
 
     def test_previous_payload_and_tool_pins_are_checked(self):
         data = self.root / "accepted/result.json"

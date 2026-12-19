@@ -99,7 +99,15 @@ fn text(path: &Path) -> Result<String> {
     Ok(fs::read_to_string(path)?)
 }
 
-fn check_log(dir: &Path, meta: &Inputs, check: &Check, kind: &str, libc: &str) -> Result<String> {
+fn check_log(
+    dir: &Path,
+    meta: &Inputs,
+    check: &Check,
+    kind: &str,
+    libc: &str,
+    candidate_sha256: &str,
+    previous_sha256: &str,
+) -> Result<String> {
     let image = format!("runtime{}", libc.replace('.', ""));
     ensure!(
         check.format == kind
@@ -114,6 +122,19 @@ fn check_log(dir: &Path, meta: &Inputs, check: &Check, kind: &str, libc: &str) -
         source::digest(log.as_bytes()) == check.log_sha256
             && log.lines().next_back() == Some(format!("RELSHIP_LINUX_ACCEPTED={kind}").as_str()),
         "changed or incomplete runtime log {name}"
+    );
+    // A matching log hash alone cannot distinguish two matrix entries or
+    // revisions built from the same engine. Check the mounted bytes as well.
+    let identity = format!(
+        "RELSHIP_LINUX_RUNTIME={kind} arch={} glibc={libc} revision={} candidate_sha256={candidate_sha256} previous_sha256={previous_sha256}",
+        meta.arch.name(),
+        meta.revision,
+    );
+    let mut lines = log.lines().rev().skip(1);
+    ensure!(
+        lines.next() == Some(identity.as_str())
+            && !lines.any(|line| line.starts_with("RELSHIP_LINUX_RUNTIME=")),
+        "missing or conflicting runtime identity in {name}"
     );
     let mut expected = Vec::new();
     if kind == "archive" {
@@ -378,6 +399,16 @@ fn inspect_packages(
             .artifacts
             .get(&name)
             .context("unexpected Linux package filename")?;
+        let prior_digest = if format.is_native() {
+            let prior = package_spec(format, meta.arch, previous.revision, meta.epoch)?;
+            previous
+                .artifacts
+                .get(&prior.filename)
+                .context("missing Linux upgrade source artifact")?
+                .as_str()
+        } else {
+            "-"
+        };
         let mut results = Vec::new();
         for libc in runtimes {
             results.push(check_log(
@@ -386,6 +417,8 @@ fn inspect_packages(
                 checks.next().context("missing Linux check")?,
                 kind,
                 libc,
+                &file.sha256,
+                prior_digest,
             )?);
         }
         records.push(Artifact {
@@ -487,9 +520,8 @@ mod tests {
         Ok(())
     }
 
-    #[test]
-    fn previous_revision_binds_payload_and_distinct_packages() -> Result<()> {
-        let meta = Inputs {
+    fn inputs() -> Inputs {
+        Inputs {
             arch: Architecture::X86_64,
             target: "x86_64-unknown-linux-gnu".into(),
             platform: "linux/amd64".into(),
@@ -500,8 +532,78 @@ mod tests {
             source_snapshot_sha256: "a".repeat(64),
             engine_source_id: "b".repeat(64),
             epoch: 1,
-            images: BTreeMap::new(),
+            images: BTreeMap::from([("runtime239".into(), "test-image".into())]),
+        }
+    }
+
+    #[test]
+    fn rehashed_logs_must_match_the_runtime_and_mounted_packages() -> Result<()> {
+        let mut meta = inputs();
+        meta.revision = 2;
+        let temp = tempfile::tempdir()?;
+        let candidate = "c".repeat(64);
+        let previous = "d".repeat(64);
+        let engine = format!(
+            "engine: relship/{VERSION}\n{}\n",
+            serde_json::json!({"version": VERSION, "package": "relship", "schema": 1,
+                "target": meta.target, "engine_source_id": meta.engine_source_id})
+        );
+        let mut body = String::new();
+        for (action, revision) in [("install", 2), ("install", 1), ("upgrade", 2)] {
+            body.push_str(&format!(
+                "{action} deb {VERSION}-{revision}\nInstalled relship {VERSION}-{revision} amd64 install ok installed\n{engine}"
+            ));
+            if revision == 2 {
+                body.push_str("Removed deb and verified the unrelated file\n");
+            }
+        }
+        let record = format!(
+            "RELSHIP_LINUX_RUNTIME=deb arch=x86_64 glibc=2.39 revision=2 candidate_sha256={candidate} previous_sha256={previous}\n"
+        );
+        let check = |line: &str| {
+            let text = format!("{body}{line}RELSHIP_LINUX_ACCEPTED=deb\n");
+            fs::write(temp.path().join("check-deb-2.39.log"), &text)?;
+            let entry = Check {
+                format: "deb".into(),
+                glibc: "2.39".into(),
+                image: "test-image".into(),
+                log_sha256: source::digest(text.as_bytes()),
+                install_upgrade_remove: true,
+            };
+            check_log(
+                temp.path(),
+                &meta,
+                &entry,
+                "deb",
+                "2.39",
+                &candidate,
+                &previous,
+            )
         };
+        check(&record)?;
+        for changed in [
+            String::new(),
+            record.repeat(2),
+            record.replace("2.39", "2.31"),
+            record.replace("x86_64", "aarch64"),
+            record.replace("revision=2", "revision=1"),
+            record.replace("=deb", "=rpm"),
+            record.replace(&candidate, &previous),
+            record.replace(&previous, &candidate),
+        ] {
+            assert!(
+                check(&changed)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("runtime identity")
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn previous_revision_binds_payload_and_distinct_packages() -> Result<()> {
+        let meta = inputs();
         let info =
             |revision| format!("name=relship\npackage_revision={revision}\nsource_epoch=1\n");
         let archive = format!("relship-{VERSION}-{}.tar.gz", meta.target);

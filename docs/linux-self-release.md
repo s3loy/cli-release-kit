@@ -105,6 +105,14 @@ the lab build identity. Check for leftover files and records after each removal.
 An unrelated sentinel file must survive. This uses the actual `rpm` and
 `dpkg` databases inside the containers, with normal dependency checking.
 
+Each successful container records a single `RELSHIP_LINUX_RUNTIME` line
+immediately before its acceptance marker. It includes the observed CPU
+architecture and glibc version, format, package revision and SHA-256 of the
+mounted candidate. For upgrades it also includes the previous package's
+SHA-256. Both offline readers compare these values to the selected packages
+and runtime matrix. Logs from older runs without this record require a new
+rehearsal. The records are unsigned and cannot authenticate their author.
+
 The default upgrade is from revision 1 to 2 of the Cargo version. For example,
 `0.1.0-1` and `0.1.0-2` both report `0.1.0` in the CLI. The installed
 `BUILD-INFO.txt` changes so the upgrade must replace a real file. Use

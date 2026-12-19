@@ -23,7 +23,9 @@ case "$target" in
     *) fail "unexpected Linux target $target" ;;
 esac
 arch=${target%%-*}
-[[ $(uname -m) == "$arch" && $(getconf GNU_LIBC_VERSION) == "glibc $glibc" ]] ||
+observed_arch=$(uname -m)
+observed_libc=$(getconf GNU_LIBC_VERSION)
+[[ $observed_arch == "$arch" && $observed_libc == "glibc $glibc" ]] ||
     fail "runtime does not match $arch glibc $glibc"
 case "$kind/$glibc" in
     archive/2.17|archive/2.31|archive/2.39)
@@ -43,6 +45,10 @@ done < SHA256SUMS
 [[ $(printf '%s\n' "${listed[@]}" | sort) == "$(printf '%s\n' "${inputs[@]}" | sort)" ]] ||
     fail "unexpected package inputs"
 sha256sum -c SHA256SUMS
+# Record what was mounted, independently of the filenames in the host report.
+candidate_hash=$(sha256sum "${inputs[0]}")
+previous_hash=-
+if [[ $kind != archive ]]; then previous_hash=$(sha256sum "previous.$kind"); fi
 work=$(mktemp -d)
 cd "$work"
 files=(relship relship-lab LICENSE README.md CHANGELOG.md SECURITY.md ARTIFACT-USAGE.md BUILD-INFO.txt)
@@ -162,4 +168,6 @@ else
     install_and_check candidate "$current" upgrade
     remove_and_check
 fi
+printf 'RELSHIP_LINUX_RUNTIME=%s arch=%s glibc=%s revision=%s candidate_sha256=%s previous_sha256=%s\n' \
+    "$kind" "$observed_arch" "${observed_libc#glibc }" "$current" "${candidate_hash%% *}" "${previous_hash%% *}"
 printf 'RELSHIP_LINUX_ACCEPTED=%s\n' "$kind"

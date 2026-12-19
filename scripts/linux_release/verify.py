@@ -58,12 +58,19 @@ def check_tool_pins(meta):
             "Rust distribution pins mismatch")
 
 
-def check_log(path, meta, check):
+def check_log(path, meta, check, packages):
     kind = check["format"]
     version, revision = meta["version"], meta["revision"]
     marker = f"RELSHIP_LINUX_ACCEPTED={kind}"
     lines = read_file(path).splitlines()
     require(lines[-1:] == [marker] and sha256(path) == check["log_sha256"], f"invalid runtime evidence: {path.name}")
+    candidate = packages["candidate"]["artifacts"][artifact_names(meta, revision)[kind]]
+    previous = ("-" if kind == "archive" else
+                packages["previous"]["artifacts"][artifact_names(meta, revision - 1)[kind]])
+    identity = (f"RELSHIP_LINUX_RUNTIME={kind} arch={meta['arch']} glibc={check['glibc']} revision={revision} "
+                f"candidate_sha256={candidate} previous_sha256={previous}")
+    require(lines[-2:-1] == [identity] and not any(line.startswith("RELSHIP_LINUX_RUNTIME=") for line in lines[:-2]),
+            f"missing or conflicting runtime identity: {path.name}")
     expected = []
     if kind == "archive":
         expected.append("build-info")
@@ -269,7 +276,7 @@ def verify(directory, *, native=False, commit=None):
         log = directory / f"logs/check-{kind}-{glibc}.log"
         require(check["image"] == meta["images"]["runtime" + glibc.replace(".", "")]
                 and check["install_upgrade_remove"] is (kind != "archive"), f"invalid runtime evidence: {log.name}")
-        check_log(log, meta, check)
+        check_log(log, meta, check, result["packages"])
     require(set(result["packages"]) == {"previous", "candidate"}, "expected both package revisions")
     check_packages(directory / "accepted/packages", meta, result["packages"]["candidate"])
     check_upgrade(meta, result["packages"])
