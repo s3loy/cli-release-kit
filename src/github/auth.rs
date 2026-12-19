@@ -258,6 +258,12 @@ fn capture(mut command: Command, limit: usize, timeout: Duration) -> Result<Vec<
             };
         }
         if let (Some(status), Some(output)) = (&status, &mut output) {
+            // A launcher can report a missing executable as an exit status
+            // instead of returning NotFound from spawn.
+            ensure!(
+                status.code() != Some(127),
+                "GitHub CLI helper exited with code 127. Check PATH and the helper's dependencies. If the program is missing, install gh and retry"
+            );
             ensure!(
                 status.success(),
                 "GitHub CLI credential helper failed; confirm the requested account is stored with 'gh auth status --hostname github.com', sign in with 'gh auth login --hostname github.com' if needed, and use a gh version supporting --no-refresh"
@@ -522,6 +528,17 @@ mod tests {
                 .to_string();
             assert!(error.contains("install gh"));
             assert!(!error.contains("secret"));
+        }
+
+        #[test]
+        fn launcher_exit_127_suggests_checking_the_installation_without_echoing_output() {
+            let directory = tempfile::tempdir().unwrap();
+            let executable = fake(directory.path(), "echo secret; echo secret >&2; exit 127");
+            let error = token_with(&gh(&executable), "alice")
+                .unwrap_err()
+                .to_string();
+            assert!(error.contains("127") && error.contains("install gh"));
+            assert!(!error.contains("secret") && !error.contains("gh auth login"));
         }
 
         #[test]
