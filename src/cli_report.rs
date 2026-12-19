@@ -72,7 +72,11 @@ pub(super) fn print_doctor_report(report: &serde_json::Value) -> Result<()> {
         let planning = &report["checks"]["planning"];
         let ready = report["ready_to_plan"].as_bool().unwrap_or(false);
         println!("{} doctor", entrypoint());
-        println!("schema: {schema}");
+        if let Some(host) = report["host"].as_str() {
+            println!("host: {host}");
+        } else {
+            println!("schema: {schema}");
+        }
         if !modes.is_empty() {
             println!("execution protocols: {modes}");
         }
@@ -112,10 +116,12 @@ pub(super) fn print_doctor_report(report: &serde_json::Value) -> Result<()> {
                 println!("blocker: {blocker}");
             }
         }
-        println!(
-            "publication ready: {}",
-            report["publication_ready"].as_bool().unwrap_or(false)
-        );
+        if schema != 1 {
+            println!(
+                "publication ready: {}",
+                report["publication_ready"].as_bool().unwrap_or(false)
+            );
+        }
         if !ready {
             println!("result: blocked");
         }
@@ -195,17 +201,17 @@ fn path_available(path: &Path) -> bool {
 }
 
 pub(super) fn fresh_attempt_path(plan: &Path) -> PathBuf {
+    fresh_attempt_where(plan, |_| true)
+}
+
+pub(super) fn fresh_attempt_where(plan: &Path, allowed: impl Fn(&Path) -> bool) -> PathBuf {
     let directory = plan.parent().unwrap_or_else(|| Path::new("."));
-    for index in 1..=10_000 {
-        let candidate = directory.join(format!("attempt-{index}"));
-        if path_available(&candidate) {
-            return candidate;
-        }
-    }
-    for index in 1..=10_000 {
-        let candidate = directory.join(format!("attempt-fresh-{index}"));
-        if path_available(&candidate) {
-            return candidate;
+    for prefix in ["attempt", "attempt-fresh"] {
+        for index in 1..=10_000 {
+            let candidate = directory.join(format!("{prefix}-{index}"));
+            if allowed(&candidate) && path_available(&candidate) {
+                return candidate;
+            }
         }
     }
     directory.join("attempt-fresh")
@@ -220,7 +226,10 @@ pub(super) fn ensure_ready(ready: bool) -> Result<()> {
 }
 
 pub(super) fn doctor_next_step(planning: &serde_json::Value) -> String {
-    let cli = entrypoint();
+    doctor_next_step_for(planning, entrypoint())
+}
+
+pub(super) fn doctor_next_step_for(planning: &serde_json::Value, cli: &str) -> String {
     if planning["status"].as_str() == Some("ok") {
         return format!("run `{cli} plan --output target/release-kit/plan.json`");
     }

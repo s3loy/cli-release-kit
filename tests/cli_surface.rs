@@ -129,6 +129,7 @@ fn default_help_exposes_only_the_stable_flow() {
         "settings",
         "environment",
         "targets",
+        "distribution",
         "runtime",
         "migrate",
         "ci",
@@ -155,7 +156,15 @@ fn lab_binary_exposes_experimental_commands() {
     let help = run(env!("CARGO_BIN_EXE_relship-lab"), &["--help"]);
     assert_success("relship-lab --help", &help);
     let help = stdout(&help);
-    for command in ["github", "worker", "assign", "ci", "environment", "targets"] {
+    for command in [
+        "github",
+        "worker",
+        "assign",
+        "ci",
+        "environment",
+        "targets",
+        "distribution",
+    ] {
         assert!(
             lists_command(&help, command),
             "lab help omitted {command}:\n{help}"
@@ -169,10 +178,16 @@ fn lab_binary_exposes_experimental_commands() {
 
 #[test]
 fn stable_binary_rejects_experimental_commands_with_a_lab_hint() {
-    let output = run(env!("CARGO_BIN_EXE_relship"), &["github", "--help"]);
-    assert!(!output.status.success());
-    let error = stderr(&output);
-    assert!(error.contains("relship-lab github"), "{error}");
+    for name in ["github", "distribution"] {
+        let output = run(env!("CARGO_BIN_EXE_relship"), &[name, "--help"]);
+        assert!(!output.status.success());
+        let error = stderr(&output);
+        assert!(error.contains(&format!("relship-lab {name}")), "{error}");
+    }
+    let typo = run(env!("CARGO_BIN_EXE_relship"), &["paln"]);
+    assert!(!typo.status.success());
+    assert!(stderr(&typo).contains("relship --help"));
+    assert!(!stderr(&typo).contains("relship-lab"));
 }
 
 #[test]
@@ -230,6 +245,7 @@ fn stable_quickstart_rehearses_and_verifies_a_rust_cli() {
         &root,
         &[
             "rehearse",
+            "--human",
             "--plan",
             "target/release-kit/plan.json",
             "--output",
@@ -250,15 +266,229 @@ fn stable_quickstart_rehearses_and_verifies_a_rust_cli() {
     assert_success("relship status", &status);
     let receipt: Value = serde_json::from_slice(&status.stdout).unwrap();
     assert_eq!(receipt["schema"], 1);
+    let file = &receipt["artifacts"][0];
+    let name = file["filename"].as_str().unwrap();
+    let digest = file["sha256"].as_str().unwrap();
+    assert_eq!(digest.len(), 64);
 
     let verify = stable(
         &root,
-        &["verify", "--output", "target/release-kit/attempt-1"],
+        &[
+            "verify",
+            "--human",
+            "--output",
+            "target/release-kit/attempt-1",
+        ],
     );
     assert_success("relship verify", &verify);
+    for output in [&attempt, &verify] {
+        let text = stdout(output);
+        for value in [name, digest, "1 member", "verified", "SHA256SUMS"] {
+            assert!(text.contains(value), "missing {value} in {text}");
+        }
+    }
+    assert!(stdout(&verify).contains("1 archive ("));
+    assert!(stdout(&verify).contains("relship-lab distribution report --attempt"));
     assert!(
         root.join("target/release-kit/attempt-1/verified/SHA256SUMS")
             .is_file()
+    );
+    let dir = "target/release-kit/attempt-1";
+    let archive = root.join(dir).join("verified").join(name);
+    let original = fs::read(&archive).unwrap();
+    fs::write(&archive, b"changed after rehearsal").unwrap();
+    let recorded = stable(&root, &["status", "--output", dir]);
+    assert_success("read saved status", &recorded);
+    assert!(stdout(&recorded).contains("Saved receipt only"));
+    assert!(stdout(&recorded).contains(digest));
+    let changed = stable(&root, &["verify", "--output", dir, "--json"]);
+    assert!(!changed.status.success());
+    assert!(changed.stdout.is_empty());
+    fs::write(&archive, original).unwrap();
+    let json = stable(&root, &["verify", "--output", dir, "--json"]);
+    assert_success("verify restored files", &json);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&json.stdout).unwrap(),
+        receipt
+    );
+
+    let mut interrupted = receipt;
+    interrupted["status"] = "failed".into();
+    interrupted["error"] = Value::Null;
+    fs::write(
+        root.join(dir).join("receipt.json"),
+        serde_json::to_vec(&interrupted).unwrap(),
+    )
+    .unwrap();
+    let recorded = stable(&root, &["status", "--output", dir]);
+    assert_success("read interrupted status", &recorded);
+    assert!(stdout(&recorded).contains("no final result recorded"));
+    assert!(!stdout(&recorded).contains("SHA256SUMS"));
+}
+
+#[test]
+fn preview_lists_release_contents_and_does_not_replace_saved_plans() {
+    let (_temp, root) = fixture();
+    assert_success("init", &stable(&root, &["init"]));
+    fs::write(root.join("LICENSE"), "Test license").unwrap();
+    let path = root.join("release.toml");
+    let config = fs::read_to_string(&path)
+        .unwrap()
+        .replace(
+            "assets = []",
+            "assets = [{ source = \"LICENSE\", path = \"doc/LICENSE\" }]",
+        )
+        .replace("generated = []", "generated = [\"target/resources\"]")
+        .replace(
+            "prepare = []",
+            r#"prepare = [{ command = ["echo", "one argument"] }]"#,
+        )
+        .replace(
+            "checks = []",
+            r#"checks = [{ command = ["echo", "check"], env = { MODE = "hidden-value" } }]"#,
+        );
+    fs::write(path, config).unwrap();
+    commit(&root, "add asset and generated files");
+    let preview = stable(&root, &["plan", "--human"]);
+    assert_success("plan preview", &preview);
+    let text = stdout(&preview);
+    assert!(!text.contains("hidden-value"));
+    for needle in [
+        "Source commit",
+        "Engine source",
+        r#"["echo", "one argument"]"#,
+        r#"["echo", "check"]"#,
+        "env   MODE",
+        "Clean before each target  target/resources",
+        "stable-cli 1.2.3",
+        "LICENSE -> doc/LICENSE",
+        "Version checks  stable-cli",
+        "Archive  stable-cli-1.2.3-",
+        "Binaries  stable-cli",
+        "Preview only",
+    ] {
+        assert!(text.contains(needle), "{needle} missing in {text}");
+    }
+    let relative = "target/release-kit/plan.json";
+    let saved = root.join(relative);
+    assert!(!saved.exists());
+    let machine = stable(&root, &["plan", "--json"]);
+    assert_success("plan --json", &machine);
+    let plan: Value = serde_json::from_slice(&machine.stdout).unwrap();
+    assert_eq!(plan["config"]["generated"][0], "target/resources");
+    for args in [
+        &["plan", "--human", "--json"][..],
+        &["plan", "--json", "--output", relative],
+        &["doctor", "--human", "--json"],
+        &["plan", "--output", "target/resources/would-disappear.json"],
+    ] {
+        assert!(!stable(&root, args).status.success(), "{args:?}");
+    }
+    assert!(!saved.exists());
+    assert!(!root.join("target/resources").exists());
+    assert_success("save", &stable(&root, &["plan", "--output", relative]));
+    let bytes = fs::read(&saved).unwrap();
+    assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap(), plan);
+    let again = stable(&root, &["plan", "--output", relative]);
+    assert!(!again.status.success());
+    assert!(stderr(&again).contains("plan-2.json"));
+    assert_eq!(fs::read(saved).unwrap(), bytes);
+    let doctor = stable(&root, &["doctor", "--json"]);
+    assert_success("doctor --json", &doctor);
+    let doctor: Value = serde_json::from_slice(&doctor.stdout).unwrap();
+    assert!(
+        doctor["next_step"]
+            .as_str()
+            .unwrap()
+            .contains("plan-2.json")
+    );
+}
+
+#[test]
+fn plan_and_retry_hints_stay_out_of_generated_directories() {
+    let (_temp, root) = fixture();
+    assert_success("init", &stable(&root, &["init"]));
+    let path = root.join("release.toml");
+    let config = fs::read_to_string(&path).unwrap().replace(
+        "generated = []",
+        "generated = [\"target/release-kit\", \"target/release-kit-2/attempt-1/resources\"]",
+    );
+    fs::write(path, config).unwrap();
+    commit(&root, "reserve generated directories");
+    let preview = stable(&root, &["plan", "--human"]);
+    assert_success("choose a safe plan", &preview);
+    assert!(stdout(&preview).contains("release-kit-2"));
+    let save = stable(
+        &root,
+        &["plan", "--output", "target/release-kit-2/plan.json"],
+    );
+    assert_success("save safely", &save);
+    assert!(stderr(&save).contains("attempt-2"), "{}", stderr(&save));
+
+    #[cfg(unix)]
+    {
+        let alias = root.parent().unwrap().join("alias");
+        std::os::unix::fs::symlink(&root, &alias).unwrap();
+        for name in ["src/other/plan.json", "target/release-kit/new/plan.json"] {
+            let out = alias.join(name);
+            let blocked = stable(&root, &["plan", "--output", out.to_str().unwrap()]);
+            assert!(!blocked.status.success(), "accepted {name}");
+            assert!(!out.parent().unwrap().exists());
+        }
+    }
+}
+
+#[test]
+fn build_only_hint_keeps_the_project_and_suggests_a_fresh_run() {
+    let (temp, root) = fixture();
+    let dir = temp
+        .path()
+        .canonicalize()
+        .unwrap()
+        .join("a maintainer's runs");
+    fs::create_dir(&dir).unwrap();
+    let invoke = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_relship"))
+            .arg("--project")
+            .arg(&root)
+            .args(args)
+            .current_dir(&dir)
+            .output()
+            .unwrap()
+    };
+    assert_success("init from elsewhere", &invoke(&["init"]));
+    let blocked = invoke(&["doctor", "--human"]);
+    assert!(!blocked.status.success());
+    assert!(stdout(&blocked).contains("relship --project"));
+    commit(&root, "add release contract");
+    let saved = invoke(&["plan", "--output", "plan.json"]);
+    assert_success("save from elsewhere", &saved);
+    assert!(stderr(&saved).contains("relship --project"));
+    #[cfg(unix)]
+    assert!(stderr(&saved).contains(r"maintainer'\''s runs"));
+    let built = invoke(&[
+        "rehearse",
+        "--plan",
+        "plan.json",
+        "--output",
+        "attempt-1",
+        "--skip-runtime",
+        "--json",
+    ]);
+    assert_success("skip runtime", &built);
+    let json: Value = serde_json::from_slice(&built.stdout).unwrap();
+    assert_eq!(json["status"], "build-only");
+    assert!(dir.join("attempt-1/build-only/SHA256SUMS").is_file());
+    let next = stderr(&built);
+    assert!(
+        next.contains("next: relship --project") && next.contains("attempt-2"),
+        "{next}"
+    );
+    assert!(!next.contains("verify --output"));
+    assert!(
+        !invoke(&["verify", "--output", "attempt-1"])
+            .status
+            .success()
     );
 }
 

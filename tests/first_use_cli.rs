@@ -141,11 +141,11 @@ fn top_level_help_shows_the_shortest_path_and_stable_groups() {
             .unwrap();
         assert_success("top-level help", &output);
         let stdout = String::from_utf8_lossy(&output.stdout);
-        assert!(
-            stdout.contains("Quick start (supported 0.1 path):"),
-            "{stdout}"
-        );
-        assert!(stdout.contains("relship init"), "{stdout}");
+        assert!(stdout.contains("relship init --print"), "{stdout}");
+        let review = stdout.find("Commit release.toml").expect("reviewed inputs");
+        assert!(review < stdout.find("relship doctor").unwrap(), "{stdout}");
+        assert!(stdout.contains("DIR/verified/"), "{stdout}");
+        assert!(stdout.contains("Nothing is uploaded"), "{stdout}");
         assert!(stdout.contains("relship verify"), "{stdout}");
         assert!(stdout.contains("relship-lab"), "{stdout}");
         assert!(!stdout.contains("Command groups:"), "{stdout}");
@@ -254,6 +254,107 @@ fn rust_init_doctor_plan_is_guided_and_readiness_tracks_commit() {
         stderr(&plan)
     );
     assert!(fixture.root.join("target/release-kit/plan.json").is_file());
+}
+
+#[test]
+fn package_without_explicit_version_can_rehearse_and_verify_its_saved_plan() {
+    let fixture = Fixture::rust();
+    let manifest = fixture.root.join("Cargo.toml");
+    let text = fs::read_to_string(&manifest).unwrap();
+    fs::write(manifest, text.replace("version = \"1.2.3\"\n", "")).unwrap();
+    fs::write(
+        fixture.root.join("src/main.rs"),
+        "fn main() { println!(\"hello-relship {}\", env!(\"CARGO_PKG_VERSION\")); }\n",
+    )
+    .unwrap();
+    let lock = fixture
+        .command("cargo", &["generate-lockfile", "--offline"])
+        .output()
+        .unwrap();
+    assert_success("cargo generate-lockfile", &lock);
+    assert_success("init", &fixture.cli(&["init"]));
+    fixture.commit("package using Cargo's default version");
+    assert_success("doctor", &fixture.cli(&["doctor"]));
+    let path = "target/release-kit/plan.json";
+    let output = "target/release-kit/attempt-1";
+    assert_success("plan", &fixture.cli(&["plan", "--output", path]));
+    let plan: Value = serde_json::from_slice(&fs::read(fixture.root.join(path)).unwrap()).unwrap();
+    assert_eq!(plan["products"][0]["version"], "0.0.0");
+    assert_success(
+        "rehearse",
+        &fixture.cli(&["rehearse", "--plan", path, "--output", output]),
+    );
+    assert_success("verify", &fixture.cli(&["verify", "--output", output]));
+}
+
+#[test]
+fn unignored_outputs_are_rejected_before_they_dirty_the_checkout() {
+    let fixture = Fixture::rust();
+    fs::write(fixture.root.join(".gitignore"), "!/target/\n!/target/**\n").unwrap();
+    fs::create_dir_all(fixture.root.join("target")).unwrap();
+    assert_success("init", &fixture.cli(&["init"]));
+    fixture.commit("leave target visible to Git");
+    let next = doctor_report(&fixture.cli(&["doctor", "--json"]));
+    assert_eq!(next["ready_to_plan"], true);
+    assert!(
+        next["next_step"]
+            .as_str()
+            .unwrap()
+            .contains("consumer-releases")
+    );
+    assert!(!fixture.root.join("target/.rustc_info.json").exists());
+
+    let blocked = fixture.cli(&["plan", "--output", "target/release-kit/plan.json"]);
+    assert!(!blocked.status.success());
+    assert!(stderr(&blocked).contains("outside the checkout"));
+    assert!(!fixture.root.join("target/release-kit").exists());
+
+    let external = fixture.root.parent().unwrap().join("plan.json");
+    let path = external.to_str().unwrap();
+    assert_success("save outside", &fixture.cli(&["plan", "--output", path]));
+    let run =
+        |path: &str| fixture.cli(&["rehearse", "--plan", path, "--output", "target/attempt-1"]);
+    let blocked = run(path);
+    assert!(!blocked.status.success());
+    assert!(stderr(&blocked).contains("outside the checkout"));
+    assert!(!fixture.root.join("target/attempt-1").exists());
+
+    // Directory-only rules must work even before the attempt directory exists.
+    fs::write(
+        fixture.root.join(".gitignore"),
+        "/target/plan.json\n/target/attempt-1/\n",
+    )
+    .unwrap();
+    fixture.commit("ignore specific release outputs");
+    assert_success(
+        "save ignored file",
+        &fixture.cli(&["plan", "--output", "target/plan.json"]),
+    );
+    assert_success("run in ignored directory", &run("target/plan.json"));
+}
+
+#[test]
+fn moving_a_saved_plan_into_a_generated_directory_cannot_delete_it() {
+    let fixture = Fixture::rust();
+    assert_success("init", &fixture.cli(&["init"]));
+    let config = fixture.root.join("release.toml");
+    let text = fs::read_to_string(&config).unwrap();
+    fs::write(
+        config,
+        text.replace("generated = []", "generated = [\"target/assets\"]"),
+    )
+    .unwrap();
+    fixture.commit("reserve generated directory");
+    let plan = fixture.cli(&["plan", "--json"]);
+    assert_success("plan", &plan);
+    let moved = "target/assets/plan.json";
+    fs::create_dir_all(fixture.root.join("target/assets")).unwrap();
+    fs::write(fixture.root.join(moved), &plan.stdout).unwrap();
+    let blocked = fixture.cli(&["rehearse", "--plan", moved, "--output", "target/attempt"]);
+    assert!(!blocked.status.success());
+    assert!(stderr(&blocked).contains("generated directory"));
+    assert_eq!(fs::read(fixture.root.join(moved)).unwrap(), plan.stdout);
+    assert!(!fixture.root.join("target/attempt").exists());
 }
 
 #[test]

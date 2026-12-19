@@ -199,3 +199,26 @@ fn malformed_or_oversized_data_does_not_produce_a_partial_report() {
     excess.resize(8 * 1024 * 1024 + 1, b' ');
     rejected(observe("navi", &excess, &[]));
 }
+
+#[test]
+fn stable_parser_does_not_accept_distribution_commands() {
+    let output = Command::new(env!("CARGO_BIN_EXE_relship"))
+        .args([
+            "distribution",
+            "versions",
+            "navi",
+            "--input",
+            "unreachable.json",
+        ])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let message = String::from_utf8_lossy(&output.stderr);
+    assert!(output.stdout.is_empty());
+    assert!(message.contains("experimental command"), "{message}");
+    assert!(
+        message.contains("relship-lab distribution --help"),
+        "{message}"
+    );
+    assert!(!message.contains("unreachable.json"), "{message}");
+}

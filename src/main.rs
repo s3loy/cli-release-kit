@@ -1,8 +1,7 @@
 use anyhow::{Context, Result, ensure};
 use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 use relship::{
-    ci, cohort, config, delivery, execute, github, model::IMPLEMENTATION, plan, process, source,
-    v2, v5, verify,
+    ci, cohort, config, delivery, github, model::IMPLEMENTATION, plan, process, source, v2, v5,
 };
 use std::{
     fs::{self, OpenOptions},
@@ -10,20 +9,12 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const STABLE_TOP_LEVEL_HELP: &str = "\
-Quick start (supported 0.1 path):
-  relship init
-  relship doctor
-  relship plan --output target/release-kit/plan.json
-  relship rehearse --plan target/release-kit/plan.json --output target/release-kit/attempt-1
-  relship status --output target/release-kit/attempt-1
-  relship verify --output target/release-kit/attempt-1
-
-The default command intentionally exposes only the supported schema-1 Rust flow.
-Additional experimental commands are available through the separate `relship-lab`
-binary and are outside the 0.1 compatibility promise.
-
-Run `relship help <command>` for command-specific arguments.";
+mod manual_report {
+    include!("manual_report.rs");
+}
+mod local_cli {
+    include!("local_cli.rs");
+}
 
 const LAB_TOP_LEVEL_HELP: &str = "\
 Quick start (experimental entry):
@@ -130,113 +121,6 @@ enum RuntimeCommand {
         #[arg(long)]
         json: bool,
     },
-}
-
-// The stable and lab parsers share one execution engine. Keeping the parser
-// boundary here lets experimental modules move behind Cargo features later
-// without changing the supported command semantics.
-#[derive(Parser)]
-#[command(
-    name = env!("CARGO_BIN_NAME"),
-    version,
-    about = "Stable schema-1 release rehearsal for committed Rust CLI workspaces",
-    after_help = STABLE_TOP_LEVEL_HELP,
-    help_template = TOP_LEVEL_TEMPLATE
-)]
-struct StableCli {
-    #[arg(long, global = true, default_value = ".")]
-    project: PathBuf,
-    /// Prefer human-readable summaries where a command supports them.
-    #[arg(long, global = true)]
-    human: bool,
-    #[command(subcommand)]
-    command: Option<StableCommand>,
-}
-
-#[derive(Subcommand)]
-enum StableCommand {
-    /// Discover workspace binaries and create schema-1 release.toml without overwriting.
-    Init,
-    /// Inspect the schema-1 configuration and confirm the committed tree can be planned.
-    Doctor,
-    /// Resolve a source-bound schema-1 plan before any build.
-    Plan {
-        /// Save JSON to a fresh file; defaults to stdout.
-        #[arg(long)]
-        output: Option<PathBuf>,
-    },
-    /// Execute a saved schema-1 plan in a fresh attempt directory.
-    #[command(alias = "build")]
-    Rehearse {
-        #[arg(long)]
-        plan: PathBuf,
-        #[arg(long)]
-        output: PathBuf,
-        /// Produce build-only evidence which offline verify will reject.
-        #[arg(long)]
-        skip_runtime: bool,
-    },
-    /// Inspect the last recorded schema-1 attempt without compilers or source checkout.
-    Status {
-        #[arg(long)]
-        output: PathBuf,
-        #[arg(long)]
-        json: bool,
-    },
-    /// Check saved schema-1 inputs, receipt and exact artifact bytes without compilers/network.
-    Verify {
-        #[arg(long)]
-        output: PathBuf,
-    },
-    /// Experimental commands are provided by the separate `relship-lab` binary.
-    #[command(external_subcommand, hide = true)]
-    Experimental(Vec<String>),
-}
-
-impl TryFrom<StableCommand> for Command {
-    type Error = anyhow::Error;
-
-    fn try_from(command: StableCommand) -> Result<Self> {
-        Ok(match command {
-            StableCommand::Init => Command::Init {
-                builder: None,
-                directory: ".".into(),
-                app_version: None,
-                schema: Some(1),
-                cmake_target: Vec::new(),
-                configure_preset: None,
-                generator: None,
-            },
-            StableCommand::Doctor => Command::Doctor,
-            StableCommand::Plan { output } => Command::Plan {
-                environment: None,
-                protocol: None,
-                output,
-            },
-            StableCommand::Rehearse {
-                plan,
-                output,
-                skip_runtime,
-            } => Command::Rehearse {
-                plan,
-                output,
-                skip_runtime,
-                nfpm: None,
-                runtime: RuntimeArgs::default(),
-            },
-            StableCommand::Status { output, json } => Command::Status { output, json },
-            StableCommand::Verify { output } => Command::Verify {
-                output,
-                policy: None,
-            },
-            StableCommand::Experimental(args) => {
-                let command = args.first().map(String::as_str).unwrap_or("<command>");
-                anyhow::bail!(
-                    "`{command}` is not part of the stable relship interface; use `relship-lab {command} ...` for experimental commands"
-                )
-            }
-        })
-    }
 }
 
 #[derive(Parser)]
@@ -722,27 +606,10 @@ enum GithubAuthCommand {
 }
 
 fn run() -> Result<()> {
-    if is_stable_entrypoint() {
-        run_stable()
+    if env!("CARGO_BIN_NAME") == "relship" {
+        local_cli::run()
     } else {
         run_lab()
-    }
-}
-
-fn is_stable_entrypoint() -> bool {
-    env!("CARGO_BIN_NAME") == "relship"
-}
-
-fn run_stable() -> Result<()> {
-    let cli = StableCli::parse();
-    set_human(cli.human);
-    match cli.command {
-        None => {
-            StableCli::command().print_help()?;
-            println!();
-            Ok(())
-        }
-        Some(command) => run_command(&cli.project, command.try_into()?),
     }
 }
 
@@ -782,82 +649,6 @@ fn interactive_terminal() -> bool {
         && std::env::var_os("TERM").is_none_or(|value| value != "dumb")
 }
 
-fn ensure_stable_surface(root: &Path, command: &Command) -> Result<()> {
-    match command {
-        Command::Init {
-            builder,
-            directory,
-            app_version,
-            schema,
-            cmake_target,
-            configure_preset,
-            generator,
-        } => {
-            ensure!(
-                builder.is_none()
-                    && directory == "."
-                    && app_version.is_none()
-                    && schema.as_ref().is_some_and(|value| *value == 1)
-                    && cmake_target.is_empty()
-                    && configure_preset.is_none()
-                    && generator.is_none()
-                    && root.join("Cargo.toml").is_file(),
-                "the stable init command only supports a root Rust workspace; use `relship-lab init` for other adapters"
-            );
-        }
-        Command::Doctor => {
-            ensure_stable_schema(config_schema(root)?, "doctor")?;
-        }
-        Command::Plan {
-            environment,
-            protocol,
-            ..
-        } => {
-            ensure!(
-                environment.is_none() && protocol.is_none(),
-                "`relship plan` only exposes the stable schema-1 contract; use `relship-lab plan` for controlled environments or older protocols"
-            );
-            ensure_stable_schema(config_schema(root)?, "plan")?;
-        }
-        Command::Rehearse {
-            plan,
-            nfpm,
-            runtime,
-            ..
-        } => {
-            ensure!(
-                nfpm.is_none() && runtime.emulators.is_empty() && runtime.rootfs.is_empty(),
-                "native package and controlled-runtime replay options are experimental; use `relship-lab rehearse`"
-            );
-            ensure_stable_schema(json_schema(plan)?, "rehearse")?;
-        }
-        Command::Status { output, .. } => {
-            ensure_stable_schema(json_schema(&output.join("receipt.json"))?, "status")?;
-        }
-        Command::Verify { output, policy } => {
-            ensure!(
-                policy.is_none(),
-                "collection verification is experimental; use `relship-lab verify --policy ...`"
-            );
-            ensure_stable_schema(json_schema(&output.join("plan.json"))?, "verify")?;
-        }
-        _ => {
-            anyhow::bail!(
-                "this command is experimental and is only available through `relship-lab`"
-            );
-        }
-    }
-    Ok(())
-}
-
-fn ensure_stable_schema(schema: u64, command: &str) -> Result<()> {
-    ensure!(
-        schema == 1,
-        "`relship {command}` supports the stable schema-1 Rust flow only; use `relship-lab {command}` for schema {schema}"
-    );
-    Ok(())
-}
-
 fn run_command(project: &Path, command: Command) -> Result<()> {
     let source_free = matches!(
         &command,
@@ -895,9 +686,6 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
     } else {
         source::root(project)?
     };
-    if is_stable_entrypoint() {
-        ensure_stable_surface(&root, &command)?;
-    }
     eprintln!(
         "engine: {}/{}",
         env!("CARGO_PKG_NAME"),
@@ -1058,52 +846,7 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                 );
                 return Ok(());
             }
-            let config = config::load(&root)?;
-            let cargo = process::capture(&root, &["cargo".into(), "--version".into()], 60)?;
-            let metadata = process::capture(
-                &root,
-                &[
-                    "cargo".into(),
-                    "metadata".into(),
-                    "--locked".into(),
-                    "--no-deps".into(),
-                    "--format-version".into(),
-                    "1".into(),
-                ],
-                1200,
-            )?;
-            let metadata: serde_json::Value = serde_json::from_str(&metadata)?;
-            ensure!(
-                std::path::Path::new(
-                    metadata["workspace_root"]
-                        .as_str()
-                        .context("missing workspace root")?
-                )
-                .canonicalize()?
-                    == root,
-                "project must be Cargo workspace root"
-            );
-            let planning = doctor_planning_check(&root, config.schema.into())?;
-            let next_step = doctor_next_step(&planning);
-            let report = serde_json::json!({
-                    "implementation": IMPLEMENTATION,
-                    "schema": config.schema,
-                    "host": plan::host(&root)?,
-                    "targets": config.targets,
-                    "cargo": cargo.trim(),
-                    "publication_ready": false,
-                    "ready_to_plan": planning["status"].as_str() == Some("ok"),
-                    "checks": {"planning": planning},
-                    "next_step": next_step,
-                    "available": ["local-plan", "cargo-build", "tar.gz", "zip", "sha256", "offline-verify"],
-                    "unavailable": ["native-packages", "worker-transfer", "resume", "publication", "signing"]
-            });
-            let ready = report["ready_to_plan"].as_bool() == Some(true);
-            print_doctor_report(&report)?;
-            ensure!(
-                ready,
-                "preflight found planning blockers; inspect the doctor report"
-            );
+            local_cli::doctor(&root, false)?;
         }
         Command::Plan {
             output, protocol, ..
@@ -1120,19 +863,10 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                 let saved = v2::plan::create(&root)?;
                 (serde_json::to_vec_pretty(&saved)?, saved.id)
             } else {
-                let saved = plan::create(&root)?;
-                (serde_json::to_vec_pretty(&saved)?, saved.id)
+                return local_cli::plan(&root, output.as_deref(), false);
             };
             if let Some(path) = output {
-                let path = std::path::absolute(path)?;
-                if let Ok(relative) = path.strip_prefix(&root) {
-                    let name = relative.to_str().context("non-UTF8 output path")?;
-                    ensure!(
-                        name.starts_with("target/"),
-                        "save plans outside source tree or below target/"
-                    );
-                    config::safe_join(&root, name)?;
-                }
+                let path = record_path(&root, &path)?;
                 let parent = path.parent().context("plan output has no parent")?;
                 fs::create_dir_all(parent)?;
                 let mut out = OpenOptions::new()
@@ -1163,40 +897,17 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
             nfpm: _,
             ..
         } => {
-            let receipt = if json_schema(&path)? == 2 {
-                let receipt =
-                    v2::run::execute(&root, &v2::plan::load(&path)?, &output, skip_runtime)?;
-                let value = serde_json::to_value(&receipt)?;
-                if human_output() {
-                    print_receipt_summary(&value, &output);
-                } else {
-                    println!("{}", serde_json::to_string_pretty(&receipt)?);
-                }
-                value
-            } else {
-                let receipt = execute::run(&root, &plan::load(&path)?, &output, skip_runtime)?;
-                let value = serde_json::to_value(&receipt)?;
-                if human_output() {
-                    print_receipt_summary(&value, &output);
-                } else {
-                    println!("{}", serde_json::to_string_pretty(&receipt)?);
-                }
-                value
-            };
-            if skip_runtime {
-                eprintln!(
-                    "next: rerun without --skip-runtime before `{} verify --output {}`",
-                    entrypoint(),
-                    output.display()
-                );
-            } else {
-                eprintln!(
-                    "next: {} verify --output {}",
-                    entrypoint(),
-                    output.display()
-                );
+            if json_schema(&path)? == 1 {
+                return local_cli::rehearse(&root, &path, &output, skip_runtime, false);
             }
-            let _ = receipt;
+            let receipt = v2::run::execute(&root, &v2::plan::load(&path)?, &output, skip_runtime)?;
+            let value = serde_json::to_value(&receipt)?;
+            if human_output() {
+                print_receipt_summary(&value, &output);
+            } else {
+                println!("{}", serde_json::to_string_pretty(&receipt)?);
+            }
+            local_cli::after_rehearsal(&root, &path, &output, skip_runtime, &[]);
         }
         Command::Status { output, json } => {
             if json_schema(&output.join("receipt.json"))? == 3 {
@@ -1268,32 +979,7 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                     }
                 }
             } else {
-                let receipt: relship::model::Receipt =
-                    v2::plan::read_json(&output.join("receipt.json"))?;
-                ensure!(receipt.schema == 1, "unsupported receipt schema");
-                if json {
-                    println!("{}", serde_json::to_string_pretty(&receipt)?);
-                } else {
-                    println!("{}: {}", receipt.plan_id, receipt.status);
-                    println!("archives: {}", receipt.artifacts.len());
-                    println!("publication ready: {}", receipt.publication_ready);
-                    let result = output.join(&receipt.status);
-                    if result.exists() {
-                        println!("result: {}", result.display());
-                    }
-                    let logs = output.join("logs");
-                    if logs.exists() {
-                        println!("logs: {}", logs.display());
-                    }
-                    if let Some(error) = &receipt.error {
-                        println!("error: {error}");
-                        println!(
-                            "next: inspect {} and rerun `{} rehearse` with a fresh output directory",
-                            logs.display(),
-                            entrypoint()
-                        );
-                    }
-                }
+                local_cli::status(&root, &output, json)?;
             }
         }
         Command::Verify { output, policy } => {
@@ -1329,12 +1015,7 @@ fn run_command(project: &Path, command: Command) -> Result<()> {
                 );
                 return Ok(());
             }
-            let receipt = verify::verify(&root, &output)?;
-            println!(
-                "verified {}: {} archives (local unsigned evidence)",
-                receipt.plan_id,
-                receipt.artifacts.len()
-            );
+            local_cli::verify(&root, &output, false)?;
         }
         Command::Assign {
             plan,
@@ -2011,20 +1692,39 @@ fn export_default(root: &std::path::Path, output: &std::path::Path) -> Result<()
     }
     Ok(())
 }
+// Resolve aliases even when the command will create the last few directories.
+// A path outside the checkout may lead back into source or a cleanup directory.
+fn record_path(root: &Path, path: &Path) -> Result<PathBuf> {
+    let path = std::path::absolute(path)?;
+    config::validate_workspace_output(root, &path)?;
+    let mut parent = path.parent().context("record has no parent")?;
+    let resolved = loop {
+        match parent.canonicalize() {
+            Ok(dir) => break dir,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                parent = parent.parent().context("missing output root")?;
+            }
+            Err(e) => return Err(e.into()),
+        }
+    };
+    let suffix = path.strip_prefix(parent)?;
+    ensure!(
+        suffix
+            .components()
+            .all(|part| matches!(part, std::path::Component::Normal(_))),
+        "cannot resolve output path through missing directories"
+    );
+    let path = resolved.join(suffix);
+    config::validate_workspace_output(root, &path)?;
+    Ok(path)
+}
+
 fn write_new_json<T: serde::Serialize>(
     root: &std::path::Path,
     path: &std::path::Path,
     value: &T,
 ) -> Result<()> {
-    let path = std::path::absolute(path)?;
-    if let Ok(relative) = path.strip_prefix(root) {
-        let name = relative.to_str().context("non-UTF8 output")?;
-        ensure!(
-            name.starts_with("target/"),
-            "save records outside source or below target/"
-        );
-        config::safe_join(root, name)?;
-    }
+    let path = record_path(root, path)?;
     fs::create_dir_all(path.parent().context("record has no parent")?)?;
     let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
     file.write_all(&serde_json::to_vec_pretty(value)?)?;
@@ -2055,12 +1755,15 @@ fn doctor_planning_check(root: &Path, schema: u64) -> Result<serde_json::Value> 
 
 fn config_schema(root: &std::path::Path) -> Result<u64> {
     let path = config::safe_join(root, "release.toml")?;
-    ensure!(
-        path.is_file(),
-        "release.toml not found in {}; run `{} init` first",
-        root.display(),
-        entrypoint()
-    );
+    if !path.is_file() {
+        let cli = local_cli::command(root);
+        let hint = if entrypoint() == "relship" {
+            format!("Preview it with `{cli} init --print` or create it with `{cli} init`")
+        } else {
+            format!("Run `{cli} init --help` to select a builder")
+        };
+        anyhow::bail!("release.toml not found in {}. {hint}", root.display());
+    }
     let value: toml::Value = toml::from_str(
         &fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?,
     )

@@ -23,8 +23,11 @@ fn metadata(root: &Path, extra: &[String]) -> Result<Value> {
         "--locked".into(),
     ];
     argv.extend_from_slice(extra);
-    eprintln!("engine: resolving locked Cargo metadata");
-    serde_json::from_str(&process::capture(root, &argv, 1200)?).context("invalid Cargo metadata")
+    // Metadata can otherwise create target/.rustc_info.json in a previously
+    // clean checkout, even when the plan and artifacts are saved elsewhere.
+    let env = [("CARGO_CACHE_RUSTC_INFO".into(), "0".into())].into();
+    serde_json::from_str(&process::capture_spec(root, &argv, &env, 1200)?)
+        .context("invalid Cargo metadata")
 }
 
 fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str> {
@@ -32,6 +35,26 @@ fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str> {
         .get(key)
         .and_then(Value::as_str)
         .with_context(|| format!("Cargo metadata missing {key}"))
+}
+
+fn binary_targets(package: &Value) -> Result<impl Iterator<Item = &Value>> {
+    Ok(package["targets"]
+        .as_array()
+        .context("Cargo targets missing")?
+        .iter()
+        .filter(|target| {
+            target["kind"]
+                .as_array()
+                .is_some_and(|kinds| kinds.iter().any(|kind| kind == "bin"))
+        }))
+}
+
+fn required_features(target: &Value) -> impl Iterator<Item = &str> {
+    target["required-features"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
 }
 
 fn check_metadata(
@@ -94,8 +117,32 @@ pub fn host(root: &Path) -> Result<String> {
 }
 
 pub fn initialize(root: &Path) -> Result<PathBuf> {
+    initialize_selected(root, &[])
+}
+
+pub fn initialize_selected(root: &Path, packages: &[String]) -> Result<PathBuf> {
     let path = config::safe_join(root, "release.toml")?;
     ensure!(!path.exists(), "release.toml already exists");
+    let encoded = initialization(root, packages)?;
+    OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)?
+        .write_all(encoded.as_bytes())?;
+    Ok(path)
+}
+
+/// Preview a fresh contract without reading or replacing an existing one.
+/// Package selectors narrow discovery while preserving Cargo's product order.
+pub fn initialization(root: &Path, packages: &[String]) -> Result<String> {
+    let mut pending = BTreeSet::new();
+    for package in packages {
+        config::identifier(package)?;
+        ensure!(
+            pending.insert(package.as_str()),
+            "duplicate package selection: {package}"
+        );
+    }
     let data = metadata(root, &["--no-deps".into()])?;
     ensure!(
         Path::new(text(&data, "workspace_root")?).canonicalize()? == root,
@@ -108,26 +155,38 @@ pub fn initialize(root: &Path) -> Result<PathBuf> {
         .filter_map(Value::as_str)
         .collect();
     let mut products = Vec::new();
+    let mut feature_notes = String::new();
     for package in data["packages"].as_array().context("packages missing")? {
         if !members.contains(text(package, "id")?) {
             continue;
         }
-        let binaries: Vec<String> = package["targets"]
-            .as_array()
-            .context("targets missing")?
-            .iter()
-            .filter(|t| {
-                t["kind"]
-                    .as_array()
-                    .is_some_and(|k| k.iter().any(|v| v.as_str() == Some("bin")))
-            })
-            .map(|t| text(t, "name").map(str::to_owned))
-            .collect::<Result<_>>()?;
-        if binaries.is_empty() {
+        let name = text(package, "name")?;
+        if !packages.is_empty() && !pending.remove(name) {
             continue;
         }
+        let mut binaries = Vec::new();
+        for target in binary_targets(package)? {
+            let bin = text(target, "name")?;
+            let required: Vec<_> = required_features(target).collect();
+            if !required.is_empty() {
+                feature_notes.push_str(&format!(
+                    "# {name}/{bin} requires Cargo features {required:?}.\n"
+                ));
+            }
+            binaries.push(bin.to_owned());
+        }
+        if binaries.is_empty() {
+            ensure!(
+                packages.is_empty(),
+                "selected workspace package has no binaries: {name:?}"
+            );
+            continue;
+        }
+        // The first binary becomes KIT_BINARY for every product check.
+        let primary = package["default_run"].as_str().unwrap_or(name);
+        binaries.sort_by_key(|bin| bin != primary);
         products.push(Product {
-            package: text(package, "name")?.into(),
+            package: name.into(),
             manifest: Path::new(text(package, "manifest_path")?)
                 .strip_prefix(root)?
                 .to_str()
@@ -142,6 +201,9 @@ pub fn initialize(root: &Path) -> Result<PathBuf> {
             version_binaries: None,
         });
     }
+    if let Some(name) = pending.first() {
+        anyhow::bail!("unknown workspace package: {name}");
+    }
     ensure!(!products.is_empty(), "workspace has no binary products");
     let config = Config {
         schema: SCHEMA,
@@ -152,13 +214,19 @@ pub fn initialize(root: &Path) -> Result<PathBuf> {
         timeout_seconds: 1200,
     };
     config::validate(&config)?;
-    let encoded = toml::to_string_pretty(&config)?;
-    OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&path)?
-        .write_all(encoded.as_bytes())?;
-    Ok(path)
+    let mut template = String::from(
+        "# Review one archive per package and target. Remove binaries you do not ship.\n\
+         # Put the main CLI first in binaries. Checks receive it as KIT_BINARY.\n\
+         # By default each binary must print its Cargo package version with --version.\n\
+         # Add files to assets and use checks to test the extracted files in KIT_ARCHIVE_DIR.\n\n",
+    );
+    if !feature_notes.is_empty() {
+        template.push_str("# Enable the features needed by the binaries you keep.\n");
+        template.push_str(&feature_notes);
+        template.push('\n');
+    }
+    template.push_str(&toml::to_string_pretty(&config)?);
+    Ok(template)
 }
 
 pub fn outputs(products: &[PlannedProduct], targets: &[String]) -> Result<Vec<Output>> {
@@ -319,11 +387,62 @@ fn tasks(config: &Config, products: &[PlannedProduct]) -> Vec<Task> {
     tasks
 }
 
+fn check_binary_selection(package: &Value, selected: &Product) -> Result<()> {
+    // A workspace-wide Cargo resolve node can include features enabled by
+    // other members. Each product is built separately with --package.
+    let definitions = &package["features"];
+    let mut pending: Vec<_> = selected.features.iter().map(String::as_str).collect();
+    for feature in &pending {
+        ensure!(
+            definitions.get(*feature).is_some(),
+            "unknown feature {feature}"
+        );
+    }
+    if selected.default_features && definitions.get("default").is_some() {
+        pending.push("default");
+    }
+    let mut enabled = BTreeSet::new();
+    while let Some(feature) = pending.pop() {
+        if !enabled.insert(feature) {
+            continue;
+        }
+        for item in definitions[feature].as_array().into_iter().flatten() {
+            let value = item.as_str().context("invalid Cargo feature")?;
+            let name = value.split_once('/').map_or(value, |(dep, _)| dep);
+            if definitions.get(name).is_some() {
+                pending.push(name);
+            }
+        }
+    }
+    for binary in &selected.binaries {
+        let target = binary_targets(package)?
+            .find(|t| t["name"].as_str() == Some(binary))
+            .with_context(|| format!("unknown binary {binary}"))?;
+        // Cargo resolves dependency/feature requirements for the build target.
+        for feature in required_features(target).filter(|name| !name.contains('/')) {
+            ensure!(
+                enabled.contains(feature),
+                "binary {binary} in {} requires disabled feature {feature}. Enable it in this product's features in release.toml or remove {binary} from binaries",
+                selected.package
+            );
+        }
+    }
+    Ok(())
+}
+
 pub fn create(root: &Path) -> Result<Plan> {
     let config = config::load(root)?;
     let identity = source::snapshot(root)?;
     config::require_tracked(&config, &identity.files)?;
     config::validate_hooks(root, &config, &identity.files)?;
+    for dir in &config.generated {
+        let path = config::safe_join(root, dir)?;
+        ensure!(
+            !path.try_exists()? || path.is_dir(),
+            "generated path exists and is not a directory: {dir}"
+        );
+    }
+    eprintln!("engine: resolving locked Cargo metadata");
     let data = metadata(root, &[])?;
     check_metadata(root, &data, &identity.files)?;
     let members: BTreeSet<&str> = data["workspace_members"]
@@ -354,29 +473,7 @@ pub fn create(root: &Path) -> Result<Plan> {
             "configured manifest is not the selected Cargo workspace product: {}",
             selected.manifest
         );
-        let available: BTreeSet<&str> = package["targets"]
-            .as_array()
-            .context("targets missing")?
-            .iter()
-            .filter(|t| {
-                t["kind"]
-                    .as_array()
-                    .is_some_and(|k| k.iter().any(|v| v.as_str() == Some("bin")))
-            })
-            .filter_map(|t| t["name"].as_str())
-            .collect();
-        for binary in &selected.binaries {
-            ensure!(
-                available.contains(binary.as_str()),
-                "unknown binary {binary}"
-            );
-        }
-        for feature in &selected.features {
-            ensure!(
-                package["features"].get(feature).is_some(),
-                "unknown feature {feature}"
-            );
-        }
+        check_binary_selection(package, selected)?;
         if !selected.features.is_empty() || !selected.default_features {
             let mut extra = vec![];
             if !selected.default_features {
@@ -491,25 +588,21 @@ pub fn validate_saved(root: &Path, plan: &Plan) -> Result<()> {
                 == Some(&actual.package),
             "product manifest package differs from plan"
         );
-        let version = manifest
-            .get("package")
-            .and_then(|p| p.get("version"))
-            .context("manifest version missing")?;
-        let version = if version.get("workspace").and_then(toml::Value::as_bool) == Some(true) {
-            let workspace: toml::Value =
-                toml::from_str(&fs::read_to_string(root.join("Cargo.toml"))?)?;
-            workspace
-                .get("workspace")
-                .and_then(|w| w.get("package"))
-                .and_then(|p| p.get("version"))
-                .and_then(toml::Value::as_str)
-                .context("workspace version missing")?
-                .to_owned()
-        } else {
-            version
-                .as_str()
-                .context("invalid manifest version")?
-                .to_owned()
+        let version = match manifest.get("package").and_then(|p| p.get("version")) {
+            // Cargo defaults omitted package versions to 0.0.0.
+            None => "0.0.0".to_owned(),
+            Some(v) if v.get("workspace").and_then(toml::Value::as_bool) == Some(true) => {
+                let workspace: toml::Value =
+                    toml::from_str(&fs::read_to_string(root.join("Cargo.toml"))?)?;
+                workspace
+                    .get("workspace")
+                    .and_then(|w| w.get("package"))
+                    .and_then(|p| p.get("version"))
+                    .and_then(toml::Value::as_str)
+                    .context("workspace version missing")?
+                    .to_owned()
+            }
+            Some(v) => v.as_str().context("invalid manifest version")?.to_owned(),
         };
         ensure!(
             actual.version == version,

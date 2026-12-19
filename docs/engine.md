@@ -1,254 +1,281 @@
-# Rust engine: local plan and artifact contract
+<a id="rust-engine-local-plan-and-artifact-contract"></a>
 
-Scope: first local increment accepted by s3 on 2026-10-19. This is an
-implementation reference; architecture decisions live in ADR 0003.
+# Package and verify a Rust CLI
 
-For the language-neutral schema 2 and task inspection, see the
-[Rust and Go consumer guide](multilang.md). Schema 1 behavior remains supported.
+Declare the binaries, assets and checks in [release.toml](#implemented-schema-1).
+[Review the plan and run it](#acceptance) to build local archives from a Git
+commit. You decide when to upload the files in `verified/`. These commands
+create no tags or releases.
 
 ## Context
 
-[ADR 0003](adr/0003-independent-release-engine.md) records engine ownership,
-the Rust runtime and the `release.toml` consumer entry.
-The first executable increment must prove independence and useful adoption before
-adding distributed state or live publication. This reference defines that first
-increment's public boundary, not the complete engine or durable task journal.
+Use [relship](../README.md) in your Rust CLI repository for schema 1.
+See the [support matrix](support.md#support-matrix) for tested hosts,
+[ADR 0003](adr/0003-independent-release-engine.md) for design decisions
+and [schema 2](multilang.md) for experimental Go support.
 
 ## Consumer and execution contract
 
-Support schema 1 with explicit targets and Cargo workspace product selections.
-Infer package versions and validate selected binaries using locked Cargo
-metadata. Require a committed, clean tracked source tree and a tracked Cargo.lock
-for an executable release plan; initialization and diagnostics may inspect work
-in progress. Reject submodules until their identity handling is implemented.
-Require non-generated declared inputs, prepare/check scripts and local Cargo
-path dependencies to be tracked within that same source tree; reject external,
-untracked or ignored alternatives, including effective local Cargo config.
-Generated outputs are bound to their task and checked against the content
-contract. Consumer build code remains trusted code, not a hermetic OS sandbox.
-The plan records declared/source identity, not proof of every ambient build input.
+- Work at the Git top level, which must also be the Cargo workspace root.
+  A single binary crate works too. Install Git, rustc, Cargo and your build
+  dependencies. Metadata resolution and builds may need network access.
+- Commit `Cargo.toml`, `Cargo.lock`, workspace members, local path dependencies,
+  hook scripts, static assets and `release.toml` in the same repository.
+  A dirty tree, untracked files or ignored files outside `target/` block
+  planning. Keep `target/` ignored for the commands below.
+- Select the `host` reported by `rustc -vV` for runtime checks. The schema
+  accepts `x86_64` and `aarch64` targets on macOS, Windows MSVC, Linux GNU
+  and Linux musl. Check the support matrix before choosing a host.
+
+`--project` selects the checkout. Relative `--plan` and `--output` paths
+resolve from the invoking directory. Paths in `release.toml` resolve
+from the project root.
 
 ## First-use diagnostics
 
-For the stable path, run `relship init`. Builder flags, non-default schemas, and
-other experimental initializers belong to the `relship-lab` surface described in
-[experimental](experimental.md); do not use them as part of the stable
-quickstart. Initialization prints the generated contract and the next commands
-to run. Review that file together with the required source inputs, commit them,
-and then run `relship doctor` before `relship plan`.
+Run `relship init --print` to preview a fresh configuration, even if you
+already have one. It leaves the existing file alone and ignores your edits.
+Redirecting the preview to `release.toml` would truncate that file first.
 
-`doctor` is read-only and still succeeds for work in progress so it can explain
-what is missing. For schema 1 and 2 contracts its JSON report includes
-`ready_to_plan`, `checks.planning` and `next_step`. A blocked planning check is
-not a successful release plan: commit the listed inputs or resolve the reported
-product/source error, then rerun `doctor`. A successful check means the current
-committed checkout can produce a local plan; it does not mean the plan was
-executed, runtime-verified, signed or published. If `release.toml` is absent,
-the CLI points back to `relship init` instead of reporting only an operating
-system error.
+Write a new file with `relship init` or edit one by hand. By default,
+`init` includes every workspace package with binaries and refuses to
+overwrite a file. To select packages, repeat `--package NAME` once per
+Cargo package. For example, `relship init --print --package git-cliff`
+previews one package. Drop `--print` to write it.
 
-Minimal example (the selected target must actually be buildable on the worker):
-
-```toml
-schema = 1
-targets = ["aarch64-apple-darwin"]
-
-[[products]]
-package = "sparrow"
-binaries = ["sparrow"]
-assets = [{ source = "README.md", path = "README.md" }]
-```
-
-Additional supported fields cover per-product Cargo features/default-features,
-argv preparation with declared generated directories, exact generated assets
-and argv product checks. Use kebab-case for multiword keys. Paths are relative to
-the project; resources are exact files, not implicit directory globs. Reject
-unknown keys and unsupported capabilities instead of accepting ineffective
-configuration. New package/channel fields arrive with their real implementation
-and tests; the initial engine must report that those operations are unavailable.
-
-Resolve an immutable, versioned JSON plan containing source commit/tree,
-configuration and lockfile digests, engine schema, selected Cargo products and
-versions, targets, argv tasks, resource mappings and exact output identities.
-Compute a SHA256 plan ID from an explicitly versioned deterministic encoding of
-these semantic fields. Exclude absolute checkout paths, timestamps and run-local
-log locations from that ID. Record the actual engine/toolchain identity and
-host environment in execution evidence; do not label unsigned evidence as
-authenticated provenance. Persisted plan/receipt schemas must be documented and
-unknown schema versions rejected.
-
-Execute the plan against the same verified source/configuration inputs. Use
-`cargo build --locked` for selected binaries/targets, prepare resources in guarded
-generated directories, and assemble tar.gz for Unix or zip for Windows using
-mature format libraries. The kit owns layout, names and inventory. Verify binary
-and resource bytes, permissions and safe paths independently of the writer's
-manifest. Run primary version checks and declared product behavior checks.
-Generate an exact SHA256 checksum set for the resulting archives. A skip of
-runtime checks yields explicitly build-only evidence, never a verified release.
-
-Use a fresh attempt directory with command logs and a versioned receipt. Expose
-the successful artifact selection only after all required checks pass and after
-verifying the complete file set. Failure retains diagnostics without a success
-selection. Offline verification checks source/configuration identity, receipt
-schema, checksum coverage, artifact set and bytes/content; it does not rebuild or
-pretend to rerun platform installation tests. Digest changes, omissions, extra
-files, unsafe members and failed product tests are negative acceptance cases.
-
-## Consequences and migration
-
-The fixture must pass without dist in PATH or dist configuration. Keep Python
-checks as an independent oracle while adding Rust acceptance coverage. Then test
-real multi-binary/workspace and system-library projects and migrate ddup only
-after equivalent checks pass. Keep all eight targets in the product policy;
-report precisely which targets have built and executed in each evidence record.
-
-This bounded increment does not supply crash-resumable scheduling, authenticated
-worker transfer or a production publisher. Those need later state/trust
-decisions and additional gates; do not imply that an attempt receipt provides
-them. Compatibility changes to the plan or consumer schema must be explicit.
-Keep the legacy command available throughout migration. Make no remote changes.
-
-References: [Cargo build](https://doc.rust-lang.org/cargo/commands/cargo-build.html),
-[Cargo metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html).
+When present, Cargo’s `default-run` goes first. Otherwise the binary named
+after the package takes precedence. The template flags binaries with
+`required-features`. Enable the needed features or remove those binaries.
+Planning checks the package’s own features. Cargo resolves dependency
+feature requirements during the build.
+Keep the primary executable first. Add files and checks,
+then commit the changes. Run `relship doctor` before planning. It exits
+nonzero for planning blockers. Use `relship doctor --json` to read
+`ready_to_plan`, `checks.planning` and `next_step` in a script.
 
 ## Implemented schema 1
 
-`relship` is the Rust package and primary command. The installed
-`cli-release-kit-engine` compatibility command accepts the same subcommands.
-Saved-record protocol identifiers retain their `cli-release-kit-engine` namespace.
-Plans that bind a producer source identity still require that identity for
-execution and recovery through either command.
-Package and command compatibility checks are recorded in the
-[rename acceptance record](relship-results.json).
-
-The Python `cli-release-kit` command and its `[tool.cli-release-kit]` table
-remain available as the legacy implementation. See the
-[legacy installation and invocation guide](legacy-python.md#install-and-enter-a-project).
-
-The minimal example above is executable on its matching host. To generate and
-check a resource, add the top-level fields before `[[products]]`:
+This shorter version of the [xh configuration](../examples/consumers/xh/release.toml)
+packages one executable and three files for GNU Linux ARM64. For your own
+CLI, keep the names and host from `init --print`. **Replace** the empty
+`assets` and `checks` arrays when editing. Duplicate keys are invalid TOML.
 
 ```toml
-generated = ["target/assets"]
-timeout-seconds = 1200
-prepare = [{ command = ["sh", "release/prepare.sh"] }]
-```
+schema = 1
+targets = ["aarch64-unknown-linux-gnu"]
+timeout-seconds = 3600
 
-The product's additional fields can be:
-
-```toml
-features = ["native-tls"]
+[[products]]
+package = "xh"
+manifest = "Cargo.toml"
+binaries = ["xh"]
 default-features = false
+features = ["native-tls"]
 version-args = ["--version"]
 assets = [
   { source = "README.md", path = "README.md" },
-  { source = "target/assets/tool.1", path = "man/tool.1" },
+  { source = "LICENSE", path = "LICENSE" },
+  { source = "doc/xh.1", path = "xh.1" },
 ]
-checks = [{ command = ["sh", "release/check.sh"] }]
+checks = [{ command = ["python3", "release/smoke.py"] }]
 ```
 
-Feature names must exist in the selected Cargo package. Initialization discovers
-workspace binaries but does not infer resources or product assertions. Consumers
-review those fields before committing. All schema tables reject unknown fields.
-`products.manifest` defaults to `Cargo.toml`; workspace members use their relative
-manifest path, which `init` fills from Cargo metadata. Planning verifies that this
-path is the selected workspace package. Offline verification binds the same path
-through the consumer contract and reads its version (including workspace version
-inheritance), so a saved plan cannot substitute a same-named example package.
+At xh 0.26.2 this produces `xh-0.26.2-aarch64-unknown-linux-gnu.tar.gz`.
+The [xh check](../examples/consumers/xh/release/smoke.py) exercises local
+HTTP and HTTPS servers and checks system OpenSSL linkage. Follow the
+[consumer setup](../examples/consumers/README.md) for the pinned source,
+scripts and native dependencies.
 
-By default every shipped binary must support `version-args` and emit the package
-version as a complete token. A product that ships generators without a version
-interface may set `version-binaries = ["main-cli"]`. This selection must be a
-nonempty unique subset of `binaries` and include the first (primary) binary.
-Omitting any helper from generic version checking requires product `checks`;
-those checks must exercise the archived helper and assert its meaningful outputs.
-The engine enforces the declaration; consumers own the assertions. git-cliff's
-overlay runs both generators and checks five completions and a manpage.
-The plan records the selection and includes only those version tasks. An absent
-selection is omitted from both JSON structures, retaining existing plan IDs;
-an older engine rejects a configuration containing the new field.
+### Decide what goes into each archive
 
-Archive destinations are unique, portable relative paths. This increment supports
-regular resources (0644) and binaries (0755); directory globs, symlinks and special
-files are unavailable. The reader checks these actual modes before extraction.
-ZIP uses a bounded ZIP32 profile without comments/extra fields. The library reads
-both physical local entries and central-directory entries; framing checks reject
-duplicate directory records and trailing data. Record sizes follow
-[PKWARE APPNOTE](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT),
-sections 4.3.12 and 4.3.16. Payload decompression and CRC remain library operations.
+- Each `[[products]]` selects a distinct Cargo workspace package. Set
+  `manifest` to the member's relative manifest path (default `Cargo.toml`).
+  Locked [Cargo metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html)
+  supplies versions and validates manifests, binaries and features.
+  Cargo defaults stay enabled unless you set `default-features = false`.
+- Each package and target yields `<package>-<version>-<target>.tar.gz`
+  on Unix or `.zip` on Windows. Binaries go at the archive root with mode
+  `0755`. Each asset maps one regular file to a relative path with mode
+  `0644`. For example, `doc/xh.1` becomes `xh.1`.
+- Use portable destinations unique even on case-insensitive filesystems.
+  Avoid globs, links, special files and file/directory conflicts.
+  Keys use kebab-case. Unknown fields fail validation.
 
-Hooks contain an argv array and optional string `env` table. Preparation receives
-`KIT_PROJECT_DIR` and `KIT_TARGET`; checks additionally receive `KIT_PRODUCT`,
-`KIT_VERSION`, `KIT_BINARY` and `KIT_ARCHIVE_DIR`. The latter paths refer to the
-extracted archive being tested. Hooks run from the source root. Hook files must
-be tracked; output directories must be distinct descendants of `target/` without
-tracked files or symlink components. Credentials and reserved `KIT_` names are
-rejected in hook environment declarations. The inherited environment is allowlisted.
+### Check the executable a user will unpack
 
-Only the eight target triples recorded in ADR 0003 are accepted. Each checked
-attempt must run on the target's own host; there is no implicit emulator or cross
-runner. `--skip-runtime` can build cross targets when the appropriate toolchain is
-already available, and always produces `build-only` evidence.
+By default every binary must succeed with `--version` and print its package
+version as a separate whitespace-delimited word on stdout. For example,
+`xh 0.26.2` matches `0.26.2`. Change `version-args` to use another flag.
+For a new Rust CLI, `env!("CARGO_PKG_VERSION")` provides the version to print.
+
+For helpers without a version command, set `version-binaries` to a unique
+subset of `binaries` including the primary binary. Omitting helpers requires
+product `checks`. The [git-cliff configuration](../examples/consumers/git-cliff/release.toml)
+ships three binaries, selects `version-binaries = ["git-cliff"]` and tests
+both generators against five shell completions and a man page.
+
+### Generate files before packaging
+
+Place project-wide settings like these from git-cliff above the first
+`[[products]]` table.
+
+```toml
+generated = ["target/kit-engine-resources", "target/kit-engine-build"]
+prepare = [{ command = ["python3", "release/prepare-engine.py"] }]
+```
+
+**Each target starts by deleting the directories listed in `generated`.**
+Reserve separate, non-overlapping directories below `target/` without
+tracked files or symlink components. A regular file in place of a declared
+directory blocks cleanup. Keep attempts and plans elsewhere, including
+paths that differ from a cleanup path only by case.
+`prepare` must recreate each directory. List each file to ship in `assets`.
+Run one attempt at a time per checkout if they share generated files.
+
+Hooks run from the project root with your permissions. Review each
+`command` argument array and optional `env` string table. Hooks inherit
+limited host variables. Credential names and `KIT_` overrides are rejected.
+`timeout-seconds` allows 1 through 3600 per command and defaults to 1200.
+
+| Hook | Values provided |
+| --- | --- |
+| `prepare` | `KIT_PROJECT_DIR` and `KIT_TARGET` |
+| Product `checks` | Also `KIT_PRODUCT`, `KIT_VERSION`, `KIT_BINARY` and `KIT_ARCHIVE_DIR` |
+
+Run the extracted primary executable via `KIT_BINARY`. Read helpers and
+assets from `KIT_ARCHIVE_DIR`, which holds only this product's files.
+Invoking a command by name risks testing an older version on your PATH.
+
+## Acceptance
+
+Use the same POSIX shell for these steps so `$run` stays set. Start from a
+committed checkout that passes `relship doctor`.
+
+```sh
+mkdir -p target/release-kit &&
+  run=$(mktemp -d target/release-kit/run.XXXXXX) &&
+  relship plan --human --output "$run/plan.json"
+```
+
+**Review before building.** Check the commit, packages, versions, features,
+target, archive names, asset mappings and directories marked for cleanup.
+`--human` shows hook arguments and environment variable names. Review the
+values in the saved JSON before running hooks.
+For a preview alone, run `relship plan --human` or `relship plan --json`.
+If something looks wrong, edit the inputs, commit and plan again.
+
+```sh
+relship rehearse --human --plan "$run/plan.json" --output "$run/attempt-1" &&
+  relship verify --output "$run/attempt-1"
+```
+
+`rehearse` runs [Cargo build](https://doc.rust-lang.org/cargo/commands/cargo-build.html)
+with `--locked --release`, checks archive bytes and permissions and runs
+checks on extracted files. The summary lists archive names, member counts
+and SHA-256 digests. After `verify` passes, hand off the archives and
+`SHA256SUMS` in `$run/attempt-1/verified/`. Extra files there fail verification.
+
+Inspect the files with `relship-lab distribution report --attempt "$run/attempt-1"`.
+See [distribution reports](distribution.md) to compare GitHub release assets
+or check downstream versions on Repology.
+
+### Diagnose a failure or retry
+
+`relship status --output "$run/attempt-1"` shows the saved receipt and log
+location. It can still show success if an archive has since changed.
+`verify` rechecks the files against the matching checkout. Use `--json` on
+either command to read the receipt in a script. A zero exit from `status`
+only confirms a readable receipt. Require `verify` to succeed before handing
+off the archives.
+
+| Symptom | Next action |
+| --- | --- |
+| Engine source missing or changed | Create and review a new plan with the installed version. Keep the old attempt for offline verification. |
+| Dirty or ignored files | Check the paths from `doctor`. Use a clean checkout if local files must stay in place. |
+| External Cargo configuration | Check ancestor `.cargo/config.toml` and `.cargo/config` files and `CARGO_HOME`. Use a clean Cargo home and track required config inside the project. |
+| Version check failed | Compare `logs/version-*.stdout` with the Cargo version. Check `version-args`. |
+| Build or behavior check failed | Read `receipt.json` and the command's `.stderr` and `.stdout` files in `logs/`. |
+| Output exists | Choose a fresh plan filename or attempt directory. |
+| `--skip-runtime` produced `build-only/` | `verify` rejects it. Run again without that option on a matching host. |
+
+If you changed inputs, commit and plan again. For a multi-target plan,
+select one native target per host in `release.toml` and plan each separately.
+For an unchanged single-target plan, retry in a fresh directory on the
+matching host. This also works after a build-only attempt.
+
+```sh
+relship rehearse --human --plan "$run/plan.json" --output "$run/attempt-2" &&
+  relship verify --output "$run/attempt-2"
+```
 
 ## Saved plans and attempts
 
-Plan and receipt JSON use schema 1, snake_case keys and strict field sets. The
-plan ID is SHA256 of compact serde JSON for the complete Plan structure with its
-`id` replaced by an empty string. Struct field order is fixed by schema 1; file
-maps use sorted keys and arrays retain execution order. This is an engine-specific
-encoding, not a claim of compatibility with a general JSON canonicalization spec.
+The attempt's parent must exist. Choose a new path outside the checkout
+or under its ignored `target/`, separate from generated directories.
 
-The plan includes the Git commit/tree, per-file SHA256 including Cargo.lock and
-release.toml, relative product manifests, Cargo-resolved versions, selected bins,
-features, targets, resource mappings, outputs and task dependency/argv records.
-`{attempt}` in planned argv is a placeholder for the fresh execution directory.
-Build argv and task validation share the same implementation. Internal archive,
-cleanup and sealing tasks have a kind and dependencies rather than a shell command.
-Runtime tasks remain visible when execution explicitly skips them.
+| Attempt entry | What it records |
+| --- | --- |
+| `plan.json` | Reviewed plan, consumer commit and engine source digest |
+| `receipt.json` | Status, tool versions, rustc host, engine binary SHA-256, completed runtime check IDs, archive and member hashes, executable flags and any recorded error |
+| `logs/` | Command arguments, exit codes, elapsed time, timeouts, stdout and stderr |
+| `work/` | Build outputs and extracted files used by the checks |
+| `verified/` or `build-only/` | The complete selected archive set and `SHA256SUMS` |
 
-Actual bytes are compared to HEAD blob identities as well as SHA256 snapshots;
-Git stat caches or assume-unchanged flags cannot certify modified bytes. Tracked
-source symlinks are opaque entries: the files map stores SHA256 of their exact
-UTF-8 link text, checked against the HEAD link blob. Their targets may be absent
-or external and are not read. Git tree identity retains the entry modes.
-Automatic checkout filters (including line-ending conversion) and submodules
-remain unsupported. Required release.toml/Cargo.toml/Cargo.lock, declared product
-manifests, assets, explicit hook paths and Cargo metadata entrypoints reject
-symlink components. Source-only link support does not enable archive links or
-make trusted Cargo/build-script execution hermetic.
+The engine checks plan and source identity before and after the build, then
+renames the checked staging directory into place. A failed attempt keeps
+diagnostics and exposes no verified files. Schema 1 has no crash recovery
+or durability guarantee. On timeout Unix terminates the child process
+group and Windows uses `taskkill`.
 
-Every effective Cargo config, including CARGO_HOME configuration, must be inside
-the source tree and tracked. Its original access path is checked before any
-canonicalization could hide a symlink alias. Ignored files outside `target/` fail.
-This remains a restricted input contract for the local engine.
+### What verification requires
 
-The output parent must exist and the attempt name must be unused. Put attempts
-outside the source tree or below its ignored `target/`, separate from generated
-directories. Source/configuration and plan identity are checked before work and
-again before success. `plan.json`, `receipt.json`, `logs/` and `work/` retain
-diagnostics. Each command records argv, exit code, timeout and elapsed milliseconds;
-stdout and stderr are separate files. Timeout terminates the child process group
-on Unix and uses taskkill on Windows. Archive inspection is limited to 512 MiB
-of content and 10,000 entries; saved JSON is limited to 16 MiB.
+Keep Git and the matching checkout. Offline verification checks the plan,
+receipt, source, manifest versions (including inherited ones), checksum
+coverage, archive and member bytes, permissions and static assets.
+The verifier compares generated files and binaries with recorded digests
+without rebuilding or running hooks. You can remove generated directories
+after the run. The records are unsigned. Anyone who can replace the plan,
+receipt and archives together can also replace the expected digests.
 
-On success, `verified/` contains exactly the planned archives and SHA256SUMS.
-It is exposed by renaming the checked staging directory. Failures retain a
-`failed` receipt and no `verified/`; runtime skips expose `build-only/` instead.
-This atomic directory exposure is not crash-resumable state or filesystem fsync
-durability. The receipt records Cargo/rustc versions, rustc host details and the
-executing engine's SHA256, archive hashes and per-member hashes/executable flags.
+The engine compares source bytes with HEAD blobs and SHA-256 snapshots.
+For tracked symlinks it hashes the UTF-8 link text without following the
+link. Manifests, lockfile, contract, assets, explicit hook paths and Cargo
+target sources reject symlink components. Commit effective Cargo config
+inside the checkout. The engine checks its path before canonicalization.
+Submodules and filters that rewrite bytes, including line endings, fail.
 
-Offline verification checks schema, plan/source/configuration and product versions,
-receipt status/identity, exact filenames, checksum coverage, archive/member bytes,
-permissions and static resource bytes. Generated resources and binaries are bound
-to their saved digests; their build commands are not repeated. Removing generated
-scratch directories does not prevent verification. Local unsigned receipts can
-detect inconsistency and changed bytes; they do not authenticate an author against
-an attacker who can replace the entire plan, receipt and artifact set.
+### Record format and limits
+
+Plan and receipt JSON use schema 1, reject unknown fields and use snake_case
+keys. Embedded configuration retains kebab-case. Plans record the commit,
+tree, file hashes including `Cargo.lock` and `release.toml`, manifests,
+versions, features, binaries, asset mappings, outputs and tasks. Commands
+use `{attempt}` for the run directory. Tasks include kinds and dependencies
+for cleanup, archiving and sealing. Skipped runtime tasks stay in the plan.
+
+New plans include `engine_source_id`, the digest of `Cargo.toml`, `Cargo.lock`,
+`build.rs` and the files in `src/`. Rehearsal requires an exact match. A new
+receipt lists successful version and behavior checks in `runtime_checks`
+in execution order. Verification requires that list to cover the planned
+runtime tasks exactly. See [older records](compatibility.md#saved-plans-and-receipts).
+
+To compute the plan ID, set `id` to an empty string and hash the compact
+serde JSON with SHA-256. Fields follow schema order, file maps sort by key
+and arrays retain execution order. Absolute checkout paths, logs and
+timestamps are excluded. An omitted `version-binaries` stays absent in
+both configuration and planned products to preserve existing IDs.
+
+Saved JSON is limited to 16 MiB. Archive inspection allows 10,000 entries,
+512 MiB on disk and 512 MiB unpacked. ZIP32 excludes comments and extra
+fields. The reader compares physical entries and central-directory records
+and rejects duplicates and trailing data. Record sizes follow sections
+4.3.12 and 4.3.16 of the [PKWARE APPNOTE](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT).
+The ZIP library handles decompression and CRC checks.
 
 ## Recorded acceptance
 
-The [initial engine results](engine-results.json) describe their recorded source,
-fixtures and checks. The [consumer results](engine-consumer-results.json) cover
-separate real-project overlays. These historical records do not qualify later
-worker, package or GitHub behavior; follow the current guides from the README.
+The [initial results](engine-results.json) and [external CLI runs](engine-consumer-results.json)
+record specific source versions and tested hosts. The [sparrow fixture](../fixtures/sparrow/release.toml)
+is a smaller example of preparation and smoke tests. Saved records retain the
+`cli-release-kit-engine` protocol namespace. See the [compatibility rules](compatibility.md)
+and the [historical rename checks](relship-results.json) for details.
