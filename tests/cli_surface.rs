@@ -191,7 +191,7 @@ fn stable_binary_rejects_experimental_commands_with_a_lab_hint() {
 }
 
 #[test]
-fn cargo_metadata_declares_both_product_binaries() {
+fn cargo_metadata_declares_only_relship_and_relship_lab() {
     let output = Command::new(env!("CARGO"))
         .args(["metadata", "--locked", "--no-deps", "--format-version", "1"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -205,7 +205,7 @@ fn cargo_metadata_declares_both_product_binaries() {
         .iter()
         .find(|package| package["name"] == "relship")
         .unwrap();
-    let binaries: Vec<&str> = package["targets"]
+    let mut binaries: Vec<&str> = package["targets"]
         .as_array()
         .unwrap()
         .iter()
@@ -216,8 +216,8 @@ fn cargo_metadata_declares_both_product_binaries() {
         })
         .filter_map(|target| target["name"].as_str())
         .collect();
-    assert!(binaries.contains(&"relship"), "{binaries:?}");
-    assert!(binaries.contains(&"relship-lab"), "{binaries:?}");
+    binaries.sort_unstable();
+    assert_eq!(binaries, ["relship", "relship-lab"]);
     assert!(Path::new(env!("CARGO_BIN_EXE_relship")).is_file());
     assert!(Path::new(env!("CARGO_BIN_EXE_relship-lab")).is_file());
 }

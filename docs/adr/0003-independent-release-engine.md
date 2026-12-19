@@ -2,6 +2,12 @@
 
 Status: Accepted (2026-10-19; s3 explicitly confirmed the independent engine goal)
 
+The 2026-12-12 [removal decision](../../CHANGELOG.md#removed) supersedes the
+instructions below to keep the Python prototype, its integration paths and
+the compatibility executable. Only `relship` and `relship-lab` ship. The
+[compatibility guide](../compatibility.md) explains the identifiers in saved
+records. The independent engine and evidence requirements remain in force.
+
 ## Context
 
 The installable Python prototype provides useful acceptance checks and real

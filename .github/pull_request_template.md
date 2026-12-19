@@ -6,7 +6,7 @@ Describe the problem, the user-visible change, and the evidence that proves it.
 
 - [ ] Stable `relship` engine
 - [ ] Experimental `relship-lab` surface
-- [ ] `cli-release-kit` Python legacy CLI
+- [ ] Linux self-distribution packages
 - [ ] Repository tooling or documentation only
 
 ## Maturity and quality gate

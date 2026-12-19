@@ -1,9 +1,8 @@
 # sparrow
 
-Release integration fixture. `sparrow --json` prints a small JSON object;
-`sparrow --version` prints the version. Other arguments exit with status 2.
+This fixture exercises the `relship` schema-1 archive workflow. During each
+rehearsal, `release.toml` runs `prepare.py` to generate a man page and Bash
+completion, then checks the packaged executable with `smoke.py`.
 
-The man page and Bash completion are generated during each target rehearsal.
-
-`release.toml` is the current Rust-engine contract; `pyproject.toml` keeps
-the independent legacy Python integration fixture.
+`sparrow --json` prints a small JSON object. `sparrow --version` prints the
+version. Other arguments exit with status 2.

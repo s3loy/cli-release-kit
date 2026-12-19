@@ -35,11 +35,7 @@ impl Sandbox {
     }
 
     fn command(&self) -> Command {
-        self.command_for(env!("CARGO_BIN_EXE_relship-lab"))
-    }
-
-    fn command_for(&self, executable: &str) -> Command {
-        let mut command = Command::new(executable);
+        let mut command = Command::new(env!("CARGO_BIN_EXE_relship-lab"));
         command
             .arg("--project")
             .arg(self.temp.path().join("absent-source"))
@@ -94,27 +90,19 @@ fn displayed(output: &Output) -> String {
 }
 
 #[test]
-fn primary_and_legacy_binary_help_and_version_are_available_without_source_or_credentials() {
+fn lab_help_and_version_are_available_without_source_or_credentials() {
     let sandbox = Sandbox::new();
-    for (executable, name) in [
-        (env!("CARGO_BIN_EXE_relship-lab"), "relship-lab"),
-        (
-            env!("CARGO_BIN_EXE_cli-release-kit-engine"),
-            "cli-release-kit-engine",
-        ),
-    ] {
-        let help = checked(sandbox.command_for(executable).arg("--help"));
-        let help = String::from_utf8(help.stdout).unwrap();
-        assert!(help.contains(&format!("Usage: {name} ")), "{help}");
-        for option in ["--project", "github", "rehearse", "status", "verify"] {
-            assert!(help.contains(option), "missing {option}: {help}");
-        }
-        let version = checked(sandbox.command_for(executable).arg("--version"));
-        assert_eq!(
-            String::from_utf8(version.stdout).unwrap().trim(),
-            format!("{name} {}", env!("CARGO_PKG_VERSION"))
-        );
+    let help = checked(sandbox.command().arg("--help"));
+    let help = String::from_utf8(help.stdout).unwrap();
+    assert!(help.contains("Usage: relship-lab "), "{help}");
+    for option in ["--project", "github", "rehearse", "status", "verify"] {
+        assert!(help.contains(option), "missing {option}: {help}");
     }
+    let version = checked(sandbox.command().arg("--version"));
+    assert_eq!(
+        String::from_utf8(version.stdout).unwrap().trim(),
+        format!("relship-lab {}", env!("CARGO_PKG_VERSION"))
+    );
     assert!(sandbox.calls().is_empty());
 }
 
@@ -335,6 +323,8 @@ fn saved_status_ignores_account_selection_without_tools_source_or_credentials() 
     let sandbox = Sandbox::new();
     let snapshot = sandbox.temp.path().join("draft");
     let saved = saved_snapshot(&snapshot);
+    let original_plan = fs::read(snapshot.join("plan.json")).unwrap();
+    let original_receipt = fs::read(snapshot.join("receipt.json")).unwrap();
     let output = checked(
         sandbox
             .command()
@@ -352,59 +342,26 @@ fn saved_status_ignores_account_selection_without_tools_source_or_credentials() 
     assert_eq!(shown.plan_id, saved.plan_id);
     assert_eq!(shown.status, saved.status);
     assert_eq!(shown.error, saved.error);
-    assert!(sandbox.calls().is_empty());
-}
-
-#[test]
-fn legacy_alias_preserves_source_free_status_and_exit_semantics() {
-    let sandbox = Sandbox::new();
-    let snapshot = sandbox.temp.path().join("draft");
-    let saved = saved_snapshot(&snapshot);
-    let original_plan = fs::read(snapshot.join("plan.json")).unwrap();
-    let original_receipt = fs::read(snapshot.join("receipt.json")).unwrap();
-    let mut results = Vec::new();
-    for executable in [
-        env!("CARGO_BIN_EXE_relship-lab"),
-        env!("CARGO_BIN_EXE_cli-release-kit-engine"),
-    ] {
-        let output = checked(
-            sandbox
-                .command_for(executable)
-                .args([
-                    "github",
-                    "--account",
-                    "missing-account",
-                    "status",
-                    "--output",
-                ])
-                .arg(&snapshot)
-                .arg("--json"),
-        );
-        let shown: Receipt = serde_json::from_slice(&output.stdout).unwrap();
-        assert_eq!(shown.plan_id, saved.plan_id);
-        assert_eq!(shown.status, saved.status);
-        assert_eq!(shown.error, saved.error);
-        results.push(output);
-
-        let missing = sandbox
-            .command_for(executable)
-            .args(["github", "status", "--output"])
-            .arg(sandbox.temp.path().join("missing-snapshot"))
-            .arg("--json")
-            .output()
-            .unwrap();
-        assert!(!missing.status.success(), "{}", displayed(&missing));
-        assert!(missing.stdout.is_empty(), "{}", displayed(&missing));
-        results.push(missing);
-    }
-    assert_eq!(results[0].status.code(), results[2].status.code());
-    assert_eq!(results[0].stdout, results[2].stdout);
-    assert_eq!(results[1].status.code(), results[3].status.code());
-    assert_eq!(results[1].stderr, results[3].stderr);
     assert_eq!(fs::read(snapshot.join("plan.json")).unwrap(), original_plan);
     assert_eq!(
         fs::read(snapshot.join("receipt.json")).unwrap(),
         original_receipt
     );
+    assert!(sandbox.calls().is_empty());
+}
+
+#[test]
+fn missing_snapshot_fails_without_json_or_credential_lookup() {
+    let sandbox = Sandbox::new();
+    let missing = sandbox
+        .command()
+        .args(["github", "status", "--output"])
+        .arg(sandbox.temp.path().join("missing-snapshot"))
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert_eq!(missing.status.code(), Some(1), "{}", displayed(&missing));
+    assert!(missing.stdout.is_empty(), "{}", displayed(&missing));
+    assert!(!missing.stderr.is_empty(), "{}", displayed(&missing));
     assert!(sandbox.calls().is_empty());
 }

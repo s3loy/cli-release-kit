@@ -15,8 +15,7 @@ body:
       options:
         - Stable relship schema-1 local Rust path
         - Experimental relship-lab surface
-        - Compatibility alias cli-release-kit-engine
-        - Legacy Python cli-release-kit
+        - Linux self-distribution packages
         - Documentation, workflow, or packaging
     validations:
       required: true

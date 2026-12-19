@@ -280,6 +280,6 @@ acceptance. Failed baseline candidates remain recorded with their restrictions.
 
 Use the [current Linux comparison](linux-compatibility-results.json),
 [language results](multilang-results.json) and
-[design source references](linux-compatibility-design.md#sources-and-retained-evidence)
+[design source references](linux-compatibility-design.md#acceptance-boundary-and-retained-evidence)
 as prior context. The local consumer records remain historical evidence, not
 fresh results from this experiment plan.

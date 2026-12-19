@@ -4,23 +4,18 @@ mod common;
 #[test]
 fn bare_nonterminal_invocation_shows_help_without_project_or_input() {
     let project = tempfile::tempdir().unwrap();
-    for executable in [
-        env!("CARGO_BIN_EXE_relship-lab"),
-        env!("CARGO_BIN_EXE_cli-release-kit-engine"),
-    ] {
-        let result = Command::new(executable)
-            .current_dir(project.path())
-            .env_clear()
-            .env("PATH", project.path())
-            .output()
-            .unwrap();
-        assert!(result.status.success());
-        let text = String::from_utf8(result.stdout).unwrap();
-        assert!(text.contains("Usage:"));
-        assert!(text.contains("settings"));
-        assert!(text.contains("menu"));
-        assert!(fs::read_dir(project.path()).unwrap().next().is_none());
-    }
+    let result = Command::new(env!("CARGO_BIN_EXE_relship-lab"))
+        .current_dir(project.path())
+        .env_clear()
+        .env("PATH", project.path())
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    let text = String::from_utf8(result.stdout).unwrap();
+    assert!(text.contains("Usage: relship-lab "));
+    assert!(text.contains("settings"));
+    assert!(text.contains("menu"));
+    assert!(fs::read_dir(project.path()).unwrap().next().is_none());
 }
 
 #[test]

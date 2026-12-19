@@ -154,12 +154,12 @@ lets you explicitly prepare tool downloads or fixed public HTTPS submodules.
 prefix/suffix rule for a product. See the [environment guide](environments.md)
 for configuration and the noninteractive commands.
 
-macOS and Windows need reviewed SDK expectations in the lock or the legacy CI
-configuration. Run `ci inspect-sdk` on the native worker with the chosen SDK
+macOS and Windows need reviewed SDK expectations in the environment lock or
+`release-ci.toml`. Run `relship-lab ci inspect-sdk` on the native worker with the chosen SDK
 roots and tool paths before importing its JSON. Native Rust and Go need their
 complete toolchain roots and standard libraries. Windows dynamic CRT delivery
 needs reviewed provider DLL and license pins under the environment's
-`windows_runtime` policy. Use `ci inspect-windows-runtime` with explicit SDK
+`windows_runtime` policy. Use `relship-lab ci inspect-windows-runtime` with explicit SDK
 redistributable directories and license files.
 
 Use the [controlled-environment contract](linux-compatibility-design.md) for

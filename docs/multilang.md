@@ -14,9 +14,8 @@ per-package recovery. Final publication remains manual, and `publication_ready`
 remains false.
 
 Schema 1 Rust configurations and saved plans retain their existing reader and
-execution path. The Python entry point remains available. Use `relship` for the
-supported schema-1 Rust path and `relship-lab` for the experimental schema-2
-surface described here.
+execution path. Use `relship` for the supported schema-1 Rust path and
+`relship-lab` for the experimental schema-2 surface described here.
 
 [Schema 5 / protocol 6](linux-compatibility-design.md) adds controlled Rust/Go
 environments and CMake C, with independent Linux x86_64/ARM64 glibc-2.17 build

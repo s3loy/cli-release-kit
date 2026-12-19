@@ -2,10 +2,11 @@
 
 Status: Accepted (2026-10-19; s3 explicitly approved the CLI and TOML contract)
 
-Release ownership is partially superseded by
-[ADR 0003](0003-independent-release-engine.md). This document continues to define
-the legacy Python CLI and schema-1 contract; their existing semantics are not
-silently changed. Safety and acceptance requirements remain applicable.
+[ADR 0003](0003-independent-release-engine.md) superseded release ownership.
+As of 2026-12-12 the Python CLI and its configuration are
+[retired](../../CHANGELOG.md#removed). This decision records their historical
+behavior. The current Rust schema-1 contract is documented in the
+[engine reference](../engine.md). Safety and acceptance requirements still apply.
 
 ## Context
 

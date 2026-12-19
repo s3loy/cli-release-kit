@@ -24,45 +24,41 @@ fn checked(command: &mut Command) -> Output {
 #[test]
 fn build_info_is_source_free_and_checks_the_exact_installed_identity() {
     let empty = tempfile::tempdir().unwrap();
-    for executable in [
-        env!("CARGO_BIN_EXE_relship-lab"),
-        env!("CARGO_BIN_EXE_cli-release-kit-engine"),
+    let executable = env!("CARGO_BIN_EXE_relship-lab");
+    let output = checked(
+        Command::new(executable)
+            .current_dir(empty.path())
+            .env_clear()
+            .env("PATH", empty.path())
+            .args([
+                "build-info",
+                "--json",
+                "--expect-version",
+                env!("CARGO_PKG_VERSION"),
+                "--expect-source-id",
+                cohort::model::ENGINE_SOURCE_ID,
+                "--expect-contract",
+                "1",
+            ]),
+    );
+    let info: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(info["package"], "relship");
+    assert_eq!(info["engine_source_id"], cohort::model::ENGINE_SOURCE_ID);
+    assert_eq!(info["ci_contracts"], serde_json::json!([1]));
+    for (flag, value) in [
+        ("--expect-version", "9.9.9"),
+        ("--expect-source-id", &"0".repeat(64)),
+        ("--expect-contract", "999"),
     ] {
-        let output = checked(
-            Command::new(executable)
-                .current_dir(empty.path())
-                .env_clear()
-                .env("PATH", empty.path())
-                .args([
-                    "build-info",
-                    "--json",
-                    "--expect-version",
-                    env!("CARGO_PKG_VERSION"),
-                    "--expect-source-id",
-                    cohort::model::ENGINE_SOURCE_ID,
-                    "--expect-contract",
-                    "1",
-                ]),
-        );
-        let info: Value = serde_json::from_slice(&output.stdout).unwrap();
-        assert_eq!(info["package"], "relship");
-        assert_eq!(info["engine_source_id"], cohort::model::ENGINE_SOURCE_ID);
-        assert_eq!(info["ci_contracts"], serde_json::json!([1]));
-        for (flag, value) in [
-            ("--expect-version", "9.9.9"),
-            ("--expect-source-id", &"0".repeat(64)),
-            ("--expect-contract", "999"),
-        ] {
-            let output = Command::new(executable)
-                .current_dir(empty.path())
-                .env_clear()
-                .env("PATH", empty.path())
-                .args(["build-info", "--json", flag, value])
-                .output()
-                .unwrap();
-            assert!(!output.status.success());
-            assert!(output.stdout.is_empty());
-        }
+        let output = Command::new(executable)
+            .current_dir(empty.path())
+            .env_clear()
+            .env("PATH", empty.path())
+            .args(["build-info", "--json", flag, value])
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
     }
 }
 

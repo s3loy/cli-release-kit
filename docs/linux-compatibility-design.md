@@ -75,7 +75,7 @@ architecture as their execution identity; a mutable OCI tag cannot supply it.
 
 The curated Linux defaults are Rust 1.96.0, Go 1.27.4, CMake 3.31.12, and
 the image's GCC 10 / Make. Without a lock, explicit CI worker version requests
-must match the legacy Rust and Go build pins. A locked profile binds the chosen
+must match the fixed Rust and Go build pins. A locked profile binds the chosen
 versions to exact archive hashes or reviewed native SDK bytes. Changes to
 compiler selection keep the glibc 2.17 build baseline and the required runtime
 checks.
@@ -321,8 +321,8 @@ paths and retains `native-sdk.json` in the failed invocation for diagnosis;
 that observation does not qualify the SDK or authorize new pins.
 
 Import the SDK JSON into an environment lock with `relship-lab environment import
---sdk sdk.json`, adding an exact compiler version for Rust or Go. For legacy
-selection, store the object in an environment keyed by an exact target or native
+--sdk sdk.json`, adding an exact compiler version for Rust or Go. Without a lock,
+store the object in an environment keyed by an exact target or native
 host, for example `environments.macos-aarch64.environment.sdk`. Its enclosing profile
 has `id`, `os`, `arch`, `qualification`, optional `minimum_os`/`minimum_libc`, and
 `environment.kind = "native-sdk"`; the environment repeats `os`/`arch` and carries
@@ -373,7 +373,7 @@ A Windows environment's `windows_runtime` object carries `mode`, `libraries`,
 and `licenses`. The planner applies the consumer's CRT selection to the resolved
 mode. Each library has `filename`, absolute SDK `source`, `sha256`, and `arch`.
 Each license has absolute SDK `source`, `sha256`, and payload-relative
-`destination`. The example uses an existing Windows profile in legacy
+`destination`. The example uses an existing Windows profile in
 `release-ci.toml`. In an environment lock, the equivalent table is under
 `profiles.PROFILE.windows_runtime`.
 
@@ -471,7 +471,7 @@ incomplete build can repeat preparation side effects and requires explicit
 `--allow-retry PRODUCT@TARGET` permission. Package/runtime recovery after a
 completed payload does not rebuild it. Source/config, profile, SDK, or dependency
 changes require a new plan. All required validations must pass; protocol 6
-rejects `--skip-runtime` and legacy emulator/rootfs overrides.
+rejects `--skip-runtime` and the protocol-5 `--emulator` and `--rootfs` overrides.
 
 ```sh
 relship-lab doctor
@@ -543,8 +543,8 @@ final package bytes without source, SDK, build tree, or compilers. It does not
 rerun tests or refresh GitHub state.
 
 The generated protocol-6 workflow ends with an uploaded sealed collection.
-It creates no tag, GitHub draft, release, or publication. Legacy draft delivery
-and its recovery remain on their existing protocol paths. Real six-platform
+It creates no tag, GitHub draft, release, or publication. Draft delivery
+and recovery remain available under protocols 3–5. Real six-platform
 engine URLs, native SDK pins, server-side environment protection, and a complete
 hosted run are required before reporting generated-flow acceptance.
 

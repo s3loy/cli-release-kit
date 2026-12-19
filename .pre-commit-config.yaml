@@ -23,11 +23,10 @@ repos:
         args: [--strict]
   - repo: local
     hooks:
-      - id: legacy-python-tests
-        name: Legacy Python CLI tests
+      - id: repository-tests
+        name: Repository and Linux rehearsal tests
         entry: python -B scripts/run_fixture_tests.py python -B -m unittest discover -s tests -v
         language: python
-        additional_dependencies: [libarchive-c==5.3, PyYAML==6.0.3]
         pass_filenames: false
         always_run: true
       - id: repository-metadata
@@ -35,7 +34,7 @@ repos:
         entry: python scripts/check_repository.py
         language: python
         pass_filenames: false
-        files: '^(Cargo\.toml|pyproject\.toml|rust-toolchain\.toml|\.gitignore|\.gitattributes|CONTRIBUTING\.md|scripts/check_repository\.py)$'
+        files: '^(Cargo\.toml|rust-toolchain\.toml|\.gitignore|\.gitattributes|CONTRIBUTING\.md|scripts/check_repository\.py|src/bin/.*\.rs)$'
       - id: fixture-fmt
         name: Fixture Rust formatting
         entry: cargo fmt --manifest-path fixtures/sparrow/Cargo.toml -- --check
@@ -47,7 +46,13 @@ repos:
         entry: cargo fmt --all -- --check
         language: system
         pass_filenames: false
-        files: '(^src/|^tests/.*\.rs$|^build\.rs$|^Cargo\.(toml|lock)$)'
+        files: '(^src/|^tests/.*\.rs$|^examples/linux_release\.rs$|^build\.rs$|^Cargo\.(toml|lock)$)'
+      - id: linux-package-tests
+        name: Linux package and ABI checks
+        entry: python -B scripts/run_fixture_tests.py cargo test --locked --example linux_release
+        language: python
+        pass_filenames: false
+        files: '(^src/|^examples/linux_release\.rs$|^build\.rs$|^Cargo\.(toml|lock)$)'
       - id: engine-tests
         name: Independent Rust engine acceptance
         entry: python -B scripts/run_fixture_tests.py cargo test --locked

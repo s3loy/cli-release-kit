@@ -1,23 +1,16 @@
 # Contributing
 
-## Repository tracks
+## Project structure
 
-The repository contains two independently versioned deliverables:
+The `relship` Cargo package builds two binaries from one Rust engine.
+`relship` exposes the stable schema-1 Rust commands. `relship-lab` exposes
+[experimental commands](docs/experimental.md). Both use the package version
+from `Cargo.toml`. See [status](docs/status.md), [support](docs/support.md)
+and [compatibility](docs/compatibility.md) for the product boundary.
 
-- **`relship`** is the Rust release engine. Its source is defined by
-  `Cargo.toml`, `Cargo.lock`, `build.rs`, `src/`, the Rust tests, and its
-  fixtures. `relship` is the stable command. `relship-lab` is the intended
-  experimental entry; the split is not complete until the integrated binary,
-  help output, tests, and release artifacts are recorded. The
-  `cli-release-kit-engine` name is compatibility-only.
-- **`cli-release-kit`** is the legacy Python CLI, built from `pyproject.toml` and
-  `release_kit/`. It has its own command and release version, `0.1.0.dev0`.
-
-The tracks share a repository, not an artifact. Keep Python wheel inputs and
-generated files out of the Cargo package, and do not treat the Python version as
-the `relship` version. The product support boundary is explained in
-[the status page](docs/status.md), [support policy](docs/support.md), and
-[compatibility policy](docs/compatibility.md).
+Python scripts run repository checks, rehearse the
+[Linux distribution](docs/linux-self-release.md) and implement consumer hooks
+such as the preparation and smoke checks in [sparrow](fixtures/sparrow/release.toml).
 
 ## Before changing code
 
@@ -34,11 +27,11 @@ Planning is intentionally source-bound. Tests and examples must commit every
 declared input, must not depend on ignored files outside `target/`, and must not
 turn a local passing record into a hosted or production qualification.
 
-Keep stable documentation separate from experimental material. README and the
-supported quickstart may describe only the `relship` stable path. Advanced
+Keep stable documentation separate from experimental material. The README
+quickstart covers only the `relship` stable path. Advanced
 schemas, protocols, package formats, generated workflows, and draft delivery
-belong in the experimental guides and, after integration, the `relship-lab`
-entry. Do not move a capability into the stable layer without the promotion
+belong in the experimental guides and the `relship-lab` entry. Do not move a
+capability into the stable layer without the promotion
 evidence in [roadmap](docs/roadmap.md).
 
 ## Checks
@@ -51,14 +44,27 @@ cargo metadata --locked --no-deps --format-version 1
 python3 scripts/check_repository.py
 python3 -m py_compile scripts/check_repository.py
 pre-commit run repository-metadata --all-files
-pre-commit run check-toml --files Cargo.toml pyproject.toml
+pre-commit run check-toml --files Cargo.toml rust-toolchain.toml
 ```
 
-Run the Rust suite with `cargo test --locked` and the legacy Python suite with
-`python3 -m unittest discover -s tests -v` when changing those tracks. For a
-fresh-checkout check, commit or otherwise provide the intended inputs and run:
+Run the engine tests, the Linux packaging helper tests and the repository
+script tests from the repository root. Check tracked inputs in a fresh checkout.
+The Unix tests exercise real Git, Go, tar and ZIP commands. CI uses Go 1.27.4.
+On a minimal Linux image, check for `zip` as well as `unzip`.
+The consumer fixtures reject external Cargo configuration. Keep their
+`CARGO_HOME` free of configuration files. For an offline test build, pass
+the vendor configuration directly to the outer Cargo invocation with
+`cargo --config "$vendor_config" test --locked --offline`.
+
+Hooks run tests through [run_fixture_tests.py](scripts/run_fixture_tests.py).
+It clears repository-specific Git variables in the test process so that
+fixture commits use their own repositories and indexes. Keep this wrapper
+when adding a hook that runs tests with temporary Git checkouts.
 
 ```sh
+cargo test --locked
+cargo test --locked --example linux_release
+python3 -B -m unittest discover -s tests -p 'test_*.py'
 python3 scripts/check_repository.py --require-tracked
 ```
 
@@ -81,12 +87,12 @@ cargo package --list --allow-dirty
 cargo package --allow-dirty
 ```
 
-The listing must contain the engine and its intended fixtures and documentation,
-and must not contain `release_kit/`, `pyproject.toml`, egg metadata, Python
-bytecode, or `build/` and `dist/` output. Build the Python wheel from
-`pyproject.toml` separately when changing the legacy track.
+Check that the listing includes both Rust binary targets and the intended
+fixtures and documentation. Exclude bytecode, caches and generated output.
+For Linux package work, follow the [self-distribution rehearsal](docs/linux-self-release.md)
+to check the archives and native packages in disposable containers.
 
-A successful `cargo package`, Python wheel build, or pre-commit run does not
+A successful `cargo package` or pre-commit run does not
 replace hosted CI, a fresh consumer checkout, native runtime acceptance, or an
 explicit release decision. Report the exact source state and what was actually
 executed.

@@ -26,13 +26,18 @@ jobs:
           check-latest: false
       - run: rustup toolchain install 1.96.0 --profile minimal --component rustfmt --component clippy
       - run: python -m pip install pre-commit==4.6.2
-      - run: python -m pip install .
       - name: Repository file integrity
         env:
-          SKIP: legacy-python-tests,fixture-fmt,engine-fmt,engine-tests
+          SKIP: repository-tests,repository-metadata,fixture-fmt,engine-fmt,engine-tests,linux-package-tests
         run: pre-commit run --all-files --show-diff-on-failure
-      - name: Legacy Python acceptance tests
+      - name: Check tracked inputs and Cargo package contents
+        run: python scripts/check_repository.py --require-tracked
+      - name: Repository and Linux rehearsal tests
         run: python -m unittest discover -s tests -v
+      - name: Linux distribution script syntax
+        run: |
+          bash -n scripts/linux_release/build.sh
+          bash -n scripts/linux_release/check.sh
       - run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.11
       - name: Workflow lint
         run: $(go env GOPATH)/bin/actionlint -shellcheck=
@@ -59,6 +64,8 @@ jobs:
         run: cargo +1.96.0 fmt --manifest-path fixtures/sparrow/Cargo.toml -- --check
       - name: Engine lints
         run: cargo +1.96.0 clippy --locked --all-targets -- -D warnings
+      - name: Linux self-distribution package and ABI checks
+        run: cargo +1.96.0 test --locked --example linux_release
       - name: Engine tests and fresh-clone fixture E2E
         run: cargo +1.96.0 test --locked
 
@@ -82,9 +89,19 @@ jobs:
       - name: Native Windows Rust and Go initialization
         run: cargo +1.96.0 test --locked --test multilang initialization
 
-  legacy-native-packages:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+  linux-self-distribution:
+    if: github.event_name == 'workflow_dispatch'
+    name: Linux distribution (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+          - arch: x86_64
+            runner: ubuntu-24.04
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -93,43 +110,26 @@ jobs:
         with:
           python-version: '3.12'
       - run: rustup toolchain install 1.96.0 --profile minimal
-      - run: sudo apt-get update && sudo apt-get install --yes libarchive-tools
-      - name: Install exact native tools from checksum-pinned upstream archives
-        shell: bash
+      - name: Rehearse the Linux archive, deb and rpm on the selected architecture
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
-          mkdir -p target/tools/dist target/tools/nfpm
-          curl --proto '=https' --tlsv1.2 -fsSL https://github.com/axodotdev/cargo-dist/releases/download/v0.33.0/cargo-dist-x86_64-unknown-linux-musl.tar.xz -o target/tools/dist.tar.xz
-          echo 'b8e95bc76c63375958173ef5ae2dbd8e9211cc1ed03cdee0899702766b4c2a2e  target/tools/dist.tar.xz' | sha256sum --check --strict
-          curl --proto '=https' --tlsv1.2 -fsSL https://github.com/goreleaser/nfpm/releases/download/v2.48.0/nfpm_2.48.0_Linux_x86_64.tar.gz -o target/tools/nfpm.tar.gz
-          echo '6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750  target/tools/nfpm.tar.gz' | sha256sum --check --strict
-          tar -xJf target/tools/dist.tar.xz -C target/tools/dist --strip-components=1
-          tar -xzf target/tools/nfpm.tar.gz -C target/tools/nfpm
-      - name: Legacy Python consumer entry on a real fixture
-        uses: ./.github/actions/rehearse
+          test "$(uname -m)" = "$ARCH"
+          python -B -m scripts.linux_release --arch "$ARCH" --output target/linux-checks
+          python -B -m scripts.linux_release.verify --native --commit "$GITHUB_SHA" target/linux-checks
+      - name: Summarize accepted packages
+        run: |
+          target/linux-release-helper/release/relship-lab distribution report \
+            --linux-run target/linux-checks --format markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain only the checked candidates and their evidence
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          project: ${{ github.workspace }}/fixtures/sparrow
-          dist: ${{ github.workspace }}/target/tools/dist/dist
-          nfpm: ${{ github.workspace }}/target/tools/nfpm/nfpm
-          target: x86_64-unknown-linux-gnu
-          output: ${{ github.workspace }}/target/integration
-      - name: Install the built Debian package and test product output
-        shell: bash
-        run: |
-          sudo dpkg -i target/integration/verified/packages/linux-x64/deb/*.deb
-          test "$(sparrow --version)" = 'sparrow 0.4.2'
-          sparrow --json | python -c 'import json,sys; assert json.load(sys.stdin) == {"message":"chirp","ok":True}'
-      - name: Remove fixture package after success or failure
-        if: always()
-        shell: bash
-        run: |
-          if dpkg-query -W -f='${Status}' sparrow 2>/dev/null | grep -q 'install ok installed'; then
-            sudo dpkg --remove sparrow
-          fi
-          hash -r
-          ! command -v sparrow
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-        if: always()
-        with:
-          name: kit-fixture-${{ github.run_id }}-${{ github.run_attempt }}
-          path: target/integration/
-          if-no-files-found: warn
+          name: relship-linux-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            target/linux-checks/inputs.json
+            target/linux-checks/accepted/result.json
+            target/linux-checks/accepted/distribution.html
+            target/linux-checks/accepted/packages/
+            target/linux-checks/logs/check-*.log
+          if-no-files-found: error
+          retention-days: 7

@@ -1787,7 +1787,7 @@ fn json_schema(path: &std::path::Path) -> Result<u64> {
 
 fn main() {
     if let Err(error) = run() {
-        eprintln!("engine: {error:#}");
+        eprintln!("{}: {error:#}", entrypoint());
         if let Some(hint) = recovery_hint(&error) {
             eprintln!("next: {hint}");
         }

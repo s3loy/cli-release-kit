@@ -45,7 +45,7 @@ contract = 1
 url = "https://downloads.example.org/relship/macos-aarch64.tar.gz"
 sha256 = "REPLACE_WITH_DOWNLOAD_SHA256"
 format = "tar.gz"
-member = "bin/relship"
+member = "bin/relship-lab"
 # auth-secret = "ENGINE_DOWNLOAD_TOKEN"
 
 [coordinator]
@@ -108,8 +108,13 @@ The coordinator needs the pinned tools for all languages in the plan. Each
 worker needs only its selected languages. Runtime helpers check actual tool
 versions and host observations before loading a signing key.
 
-Installation entries support `binary`, `tar.gz` and `zip`. Archives require an
-explicit member; raw binary entries omit it. Member names use bounded ASCII
+Installation entries support `binary`, `tar.gz` and `zip`. Select the
+`relship-lab` executable because the installer runs its `build-info` command.
+Use the actual path in the approved archive. For example, the Linux rehearsal
+archive for ARM64 includes
+`relship-0.1.0-aarch64-unknown-linux-gnu/relship-lab`. A raw binary entry
+must point directly to the lab executable and omit `member`.
+Member names use bounded ASCII
 path components without `.` or `..`, whitespace, glob characters or links.
 The installer accepts one declared ordinary executable and rejects ambiguous
 or unsafe members. Downloads and archive processing are bounded. Unsupported
@@ -218,7 +223,7 @@ These are generator constraints, with real execution still pending. The
 coordinator/sealer uses `linux-x86_64` and `ubuntu-24.04`. Linux builds use the
 architecture's pinned glibc-2.17 container. Each macOS or Windows target
 needs a reviewed SDK profile. Without a lock, put it in `environments` keyed by
-target or host and use the legacy Rust 1.96.0 or Go 1.27.4 build pins. With a
+target or host and use the fixed Rust 1.96.0 or Go 1.27.4 build pins. With a
 lock, use its named profiles and per-profile build versions. Duplicated CI
 fields must agree with the lock. The generated plan job installs the exact
 planning versions. Before resolving products, relship-lab verifies Cargo and rustc
@@ -479,11 +484,11 @@ reuse checked payloads and completed packages without rerunning completed builds
 
 For protocols 3/4/5, stages that validate plans, collections, or uploads use the
 exact consumer checkout and Git. Protocol 6 has the source-free sealing path
-described above. The legacy delivery job consumes the complete authorized collection,
+described above. The protocols 3–5 delivery job consumes the complete authorized collection,
 uses only its delivery credential, and ends with a draft and remote byte checks.
 Publishing the draft remains a manual operation.
 
-## Save and explicitly restore legacy delivery state
+## Save and restore delivery state for protocols 3–5
 
 The generated flow saves delivery state after the publisher exits when the
 runner and backup step remain available. A state packet contains the original
@@ -591,20 +596,23 @@ reported as accepted.
 The repository CI is a maintenance gate, not evidence that a generated consumer
 workflow ran. Each job has a separate acceptance boundary:
 
-- `repository-checks` validates YAML/TOML/JSON hygiene, the preserved Python
-  implementation with `python -m unittest`, and the checked-in workflow files
-  with actionlint on pinned Python and Go runtimes.
+- `repository-checks` validates YAML/TOML/JSON hygiene and repository metadata,
+  runs the Python tests for the Linux release scripts and checks the workflow
+  files with actionlint on pinned Python and Go runtimes.
 - `rust-engine` uses Rust 1.96.0 for formatting, clippy, the complete locked test
   suite, and `tests/release_ci_e2e.rs`. That test copies the real
   `fixtures/sparrow` contract, commits it to a disposable repository, clones that
-  repository, and drives `relship-lab plan`, `rehearse`, and `verify` through the
-  actual binary entry point.
+  repository, and drives `relship plan`, `rehearse`, and `verify` through the
+  stable binary. This job also tests the Linux packaging helper.
+- `linux-self-distribution` runs only on manual dispatch. It builds and checks
+  tar.gz, deb and rpm on separate ARM64 and x86_64 runners. The job summary
+  lists each checked candidate and its checksum. The downloaded artifact
+  includes an offline [package inventory](distribution.md). The
+  [Linux guide](linux-self-release.md#rehearse-on-hosted-linux-workers)
+  describes how to verify the two downloaded sets against a clean checkout.
 - `windows-native-subset` runs only the explicitly named native Windows unit,
   planning and multilang initialization tests. It is not a full Windows package
   or CRT qualification.
-- `legacy-native-packages` exercises the preserved Python consumer entry,
-  checksum-pinned cargo-dist/nFPM tools, generated Debian package, installed
-  product behavior and removal. It does not execute the Rust engine.
 
 A GitHub-hosted job begins from the commit checkout. A dirty developer checkout
 does not simulate that boundary, and the local fresh-clone test covers only the
