@@ -1,8 +1,11 @@
 # Roadmap and release gates
 
-This is a gate list, not a date-based promise. A feature moves from
-experimental to supported only when the matching end-to-end evidence exists for
-the source state being shipped.
+The [local 0.1.0 candidate](candidate-results.json) covers source installation,
+the Apple Silicon self-test, `git-cliff 2.14.2` on three targets and both
+GNU/Linux package sets from a working-tree snapshot.
+The next release decision needs a reviewed commit, a native x86_64 run
+and hosted results for that same commit. Keep unsigned local packages
+separate from files selected for publication.
 
 ## 0.1 release gate
 
@@ -11,9 +14,9 @@ project presents a broader 0.1 release, all of the following need to be true.
 
 1. **One stable entry point.** The README, CLI help, tests, and release notes
    lead with `relship`. Experimental schemas and protocols are isolated behind
-   `relship-lab` and reachable only with an explicit experimental boundary. A
-   built lab binary, its help output, and its tests must be recorded before the
-   split is considered complete.
+   `relship-lab`. Check that a fresh source installation and the distribution
+   archives contain exactly those two binaries. Record their help output,
+   versions and command boundary tests.
 2. **Fresh-checkout proof.** A clean clone can install or build the engine,
    restore tracked inputs, produce a plan, rehearse, and verify without relying
    on ignored files or local state.
@@ -55,11 +58,12 @@ claimed distribution and architecture, including the package dependency,
 service, configuration, script, and signature boundaries the product intends to
 support. Building a valid deb/rpm/APK/pacman/ipk file is not enough.
 
-Current-source [package acceptance](linux-package-current-results.json) now
-generates all five formats on Linux aarch64 and x86_64 and exercises real
-lifecycles across the two hosts. It does not repeat every format on every host,
-and still omits repository metadata, dependency/service/script coverage, package
-signing, physical x86 hardware, and publication.
+The [schema-4 Go fixture](linux-package-current-results.json) generated all
+five formats on Linux aarch64 and x86_64 and exercised real lifecycles across
+the two hosts. The [Linux self-distribution task](linux-self-release.md) tests
+the engine's own tar.gz, deb and rpm with two package revisions. Still open
+are repository metadata, dependency resolution, service and script coverage,
+package signing, physical x86 hardware and publication.
 
 ### Schema 4 and catalog runtime profiles
 

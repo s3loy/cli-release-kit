@@ -1,0 +1,459 @@
+{
+  "schema": 1,
+  "date_utc": "2026-12-19",
+  "name": "relship",
+  "version": "0.1.0",
+  "scope": "Local unsigned candidate. Paths in this record are relative to the extracted relship-0.1.0-local kit.",
+  "status": "passed",
+  "publication_ready": false,
+  "hosted_ci": null,
+  "source": {
+    "working_tree": true,
+    "commit": null,
+    "base_commit": "636b696989c69b30b168ab56e56b156abd46cf65",
+    "engine_source_id": "a8d58ce9ad83f6e7ef730c28782c8625f1a2a5223417e397808f41b6481e556b",
+    "cargo_lock_sha256": "e9761575a3fd53822413d91ca99aff5af66d5181a797cc534982bfeb84fe4e3e",
+    "fixture_commit": "aacee4effb2d8bb5780c5c057c334a1698c4ceb6",
+    "fixture_tree": "54c85dd93a4a9efc4df802fad2956c37ab6868a2",
+    "fixture_files": 373,
+    "fixture_bundle": {
+      "path": "evidence/checkout.bundle",
+      "sha256": "24771d2ff16c2df6b401828e5f4919c4dd93b35badc92f3deb80bcbe214c6f94",
+      "bytes": 1231503
+    },
+    "source_archive": {
+      "path": "relship-0.1.0-source.tar.gz",
+      "sha256": "8058d1198a5f3de796644177812a039f65f3d80be5b5573b1836b71740bf2590",
+      "bytes": 1114258
+    },
+    "scope": "The clean test checkout and source archive contain the exact inputs before these results and related documentation updates. The fixture commit is local to the test bundle.",
+    "tracking": {
+      "required_inputs_outside_index": 29,
+      "obsolete_engine_paths_in_index": 1,
+      "record": {
+        "path": "evidence/ci/tracking.json",
+        "sha256": "be266166f84fbb879af6f4d300c251fa7e2f30d7145ae70f519bd85c332fa0f1",
+        "bytes": 1660
+      }
+    }
+  },
+  "environment": {
+    "host": "aarch64-apple-darwin",
+    "os": "macOS 27.3",
+    "cargo": "cargo 1.96.0 (30a34c682 2026-05-25)",
+    "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+  },
+  "installation": {
+    "host": "aarch64-apple-darwin",
+    "command": "cargo install --locked --path . --root <fresh-prefix>",
+    "exit_code": 0,
+    "from_clean_fixture": "passed",
+    "from_source_tar_gz": "passed",
+    "quickstart": [
+      "README.md under sh",
+      "docs/quickstart.zh-CN.md under zsh"
+    ],
+    "quickstart_results": "evidence/ci/quickstart.txt",
+    "binaries": [
+      "relship",
+      "relship-lab"
+    ],
+    "crate_verification": {
+      "path": "evidence/relship-0.1.0.crate",
+      "sha256": "5fb739490366c7d7dfb24cc1e25c1772d7290c760967e173678bf753b02bff7a",
+      "bytes": 1090564
+    }
+  },
+  "macos": {
+    "plan_id": "9b8514442526b288245194e45dc0b00c5a8d5480f6c5afc25a34e4021a115d6a",
+    "runtime_checks": [
+      "version-0-0-0",
+      "version-0-0-1",
+      "check-0-0-0"
+    ],
+    "archive": {
+      "path": "macos/verified/relship-0.1.0-aarch64-apple-darwin.tar.gz",
+      "sha256": "ddbbef8eb876235e16f0381c799d5f60308e3c7863a2d4651c0f431659978744",
+      "bytes": 8433544
+    },
+    "archive_cli_sha256": "32d7c6f5ca8efd6bf89d247571be29ce7cf93be25cedb0b55a897fa1409fd221",
+    "plan": "macos/plan.json",
+    "receipt": "macos/receipt.json",
+    "report": "macos/index.html",
+    "legacy_plan_id": "633fa2d5e5bee134e63cd9cbab114817c2c35307ead24155c5daa79355e39a17",
+    "legacy_verify": "passed",
+    "legacy_rehearse": "rejected before attempt creation",
+    "workflow_packager": {
+      "scope": "Local macOS workflow rehearsal using the temporary source installation. No upload.",
+      "archive_members": 8,
+      "extracted_cli_and_sparrow": "passed",
+      "guide_checksum_and_extract": "passed",
+      "build_info": "evidence/ci/local-workflow-build-info.txt"
+    }
+  },
+  "linux": {
+    "source_snapshot_sha256": "317bf544ed2a1b07395309476e6dc84d4149a657b5394108d61c3c7e70aac877",
+    "command": "python3 -B -m scripts.linux_release --working-tree --offline --revision 3 --jobs 4 --arch <arch> --output <new-dir>",
+    "pair_verifier": "python3 -B -m scripts.linux_release.verify <arm64-dir> <x86_64-dir>",
+    "package_revisions": [
+      2,
+      3
+    ],
+    "upgrade_scope": "Same source and application version. Only the package revision changes.",
+    "report": "linux/index.html",
+    "architectures": {
+      "aarch64": {
+        "emulated": false,
+        "exit_code": 0,
+        "checks": [
+          "archive / glibc 2.17",
+          "archive / glibc 2.31",
+          "archive / glibc 2.39",
+          "rpm / glibc 2.17",
+          "deb / glibc 2.31",
+          "deb / glibc 2.39"
+        ],
+        "evidence": {
+          "path": "linux/aarch64/accepted/result.json",
+          "sha256": "f3b828d40fd5c5bc4d9072b7efcb9ee28f60f69aaae500bd31e944195093446f",
+          "bytes": 7462
+        },
+        "artifacts": [
+          {
+            "path": "linux/aarch64/accepted/packages/relship-0.1.0-3.aarch64.rpm",
+            "sha256": "9eb18ef0632f0615d3a30521cc69b6b5ffa1dc8d17581773037f4d3741127a03",
+            "bytes": 9392999
+          },
+          {
+            "path": "linux/aarch64/accepted/packages/relship-0.1.0-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "7691e6c1ff88e732d210894a8e160b9d94124f2e7bcebf18aa30774b905ff495",
+            "bytes": 8933204
+          },
+          {
+            "path": "linux/aarch64/accepted/packages/relship_0.1.0-3_arm64.deb",
+            "sha256": "c1c1fb4345e06de0834dde39098919a780ba5fcadfa94bffd3dbb4f2a3ca9740",
+            "bytes": 9196516
+          }
+        ],
+        "source_install": {
+          "command": "cargo install --locked --offline --path . --root <fresh-prefix>",
+          "exit_code": 0,
+          "host": "aarch64-unknown-linux-gnu",
+          "offline_container": true,
+          "rustc": "1.96.0",
+          "source_archive_sha256": "8058d1198a5f3de796644177812a039f65f3d80be5b5573b1836b71740bf2590",
+          "sparrow_sha256": "78bcf4ccfc35715bfbec9b6fd65325bf0d72fd1465d96d23a488cd5daeb94501",
+          "same_sparrow_digest_as_package": true,
+          "test_command": "cargo test --locked --offline --release --test cleanup_boundaries --test cli_surface --test consumer_workspace_e2e --test engine --test engine_failures --test init_selection --test plan_producer --test version_selection",
+          "test_exit_code": 0,
+          "tests_passed": 40,
+          "results": {
+            "path": "evidence/ci/linux-aarch64.txt",
+            "sha256": "c464330645c99cd1dffaa5ddf6e4fd66cdd68b021a403a3ce67bf3426147452b",
+            "bytes": 4626
+          }
+        }
+      },
+      "x86_64": {
+        "emulated": true,
+        "exit_code": 0,
+        "checks": [
+          "archive / glibc 2.17",
+          "archive / glibc 2.31",
+          "archive / glibc 2.39",
+          "rpm / glibc 2.17",
+          "deb / glibc 2.31",
+          "deb / glibc 2.39"
+        ],
+        "evidence": {
+          "path": "linux/x86_64/accepted/result.json",
+          "sha256": "ecefde4f604e5ea11858716a9f1cc87c381c0cb4a03024c8b7ad4e7f3a5e07a0",
+          "bytes": 7451
+        },
+        "artifacts": [
+          {
+            "path": "linux/x86_64/accepted/packages/relship-0.1.0-3.x86_64.rpm",
+            "sha256": "8d2590026b35281688ca2db228d94ba98226be0ed41f020abbf56490fc2ab8cc",
+            "bytes": 10097380
+          },
+          {
+            "path": "linux/x86_64/accepted/packages/relship-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "f92a6386f578a12069656a302355c73085c8dfb3fe0e44c5c81647b806d5fbbc",
+            "bytes": 9702660
+          },
+          {
+            "path": "linux/x86_64/accepted/packages/relship_0.1.0-3_amd64.deb",
+            "sha256": "c73ca24712d99c7bcc348e1fd48395e23275bb80a27e8a4a81c17796bd93c16a",
+            "bytes": 9820318
+          }
+        ],
+        "source_install": {
+          "command": "cargo install --locked --offline --path . --root <fresh-prefix>",
+          "exit_code": 0,
+          "host": "x86_64-unknown-linux-gnu",
+          "offline_container": true,
+          "rustc": "1.96.0",
+          "source_archive_sha256": "8058d1198a5f3de796644177812a039f65f3d80be5b5573b1836b71740bf2590",
+          "sparrow_sha256": "1be6cd533d5c1d3469958bfdabe6aa0d9de7f91b359fa622a1a921eb6b474862",
+          "same_sparrow_digest_as_package": true,
+          "test_command": "cargo test --locked --offline --release --test cleanup_boundaries --test cli_surface --test consumer_workspace_e2e --test engine --test engine_failures --test init_selection --test plan_producer --test version_selection",
+          "test_exit_code": 0,
+          "tests_passed": 40,
+          "results": {
+            "path": "evidence/ci/linux-x86_64.txt",
+            "sha256": "46a592e51b0cddb22b74ebf55e765a264e192898185647f11d8aa5e71bdfd33c",
+            "bytes": 4624
+          }
+        }
+      }
+    }
+  },
+  "demo": {
+    "command": "sh try.sh",
+    "targets": {
+      "aarch64-apple-darwin": {
+        "exit_code": 0,
+        "source_commit": "6dbf8267f302327f71e006755009d7a38f1edb5d",
+        "plan_id": "8bb7f62a88df1b669145568538f4a49060d545f07e1f5ee50985410eb0025088",
+        "archive_sha256": "89af5fb008fbb0765e762427761dce451a730508948a1a6860c4d73cb30db8d3"
+      },
+      "aarch64-unknown-linux-gnu": {
+        "exit_code": 0,
+        "source_commit": "c678c3180ecd9ae3eca28745c91311146017509a",
+        "plan_id": "27a32243f2bfd0a22aa7a71b464e69dc0ceadc5bd02da090d0ba72f46fd26421",
+        "archive_sha256": "78bcf4ccfc35715bfbec9b6fd65325bf0d72fd1465d96d23a488cd5daeb94501"
+      },
+      "x86_64-unknown-linux-gnu": {
+        "exit_code": 0,
+        "source_commit": "cb422b62122e2011eb016aabb6172cb2a51764e0",
+        "plan_id": "083199b9ccd961b7ce7bf6a35668cfe7572b59fa491d3574a8782f218475e602",
+        "archive_sha256": "1be6cd533d5c1d3469958bfdabe6aa0d9de7f91b359fa622a1a921eb6b474862"
+      }
+    }
+  },
+  "consumer": {
+    "name": "git-cliff",
+    "version": "2.14.2",
+    "upstream": "5d996de8220d26c0cb8ff329d31791570cab262f",
+    "command": "python3 -B tests/rehearse_engine_consumers.py --engine <extracted-relship> --project <clean-git-cliff> --output <new-dir>",
+    "inputs": "Upstream Rust sources and lockfile unchanged. Added examples/consumers/git-cliff configuration and hooks, with the matching target and two build jobs.",
+    "targets": {
+      "aarch64-unknown-linux-gnu": {
+        "fixture_commit": "c40deee09a901d4c8de4c98fbd7d876eeb8d3c00",
+        "fixture_tree": "397f2833470ba64095d801ed818d9ed33ea12bfa",
+        "engine_sha256": "6cb585dbac7a785e5e37226132d5ab719678b24361e56a5ddd3366fca17b2de4",
+        "container_network_disabled": true,
+        "emulated": false,
+        "exit_code": 0,
+        "members": 13,
+        "archive_sha256": "fc54f55d3eee158b45e08b2cd462ff13953aae5b92b50490094317a4549b0780",
+        "git_only_verify": "passed",
+        "tampered_archive": "rejected",
+        "extra_file": "rejected",
+        "restored_verify": "passed",
+        "result": {
+          "path": "evidence/git-cliff/aarch64-unknown-linux-gnu/result.json",
+          "sha256": "39bcc0c34931fed50d3251a8359b08d49a1cbe93bcbb7483e99182929316947d",
+          "bytes": 1277
+        },
+        "report": "evidence/git-cliff/aarch64-unknown-linux-gnu/index.html",
+        "receipt": {
+          "path": "evidence/git-cliff/aarch64-unknown-linux-gnu/receipt.json",
+          "sha256": "903d9f7440d2d6ebc33e67c6808944a69de2d757996b384e2a996536e65824a8",
+          "bytes": 3210
+        }
+      },
+      "x86_64-unknown-linux-gnu": {
+        "fixture_commit": "d152a8cffb4f2ad2e741008fa4f253b9ad61f12d",
+        "fixture_tree": "62a946cf81d4f9bb7541963f042c3230838cd615",
+        "engine_sha256": "e914722a3a0f06159c808e23b3c5c964c40d52a6d174da84ea64fc4b14848864",
+        "container_network_disabled": true,
+        "emulated": true,
+        "exit_code": 0,
+        "members": 13,
+        "archive_sha256": "0acecfb2987291a581c540258697d2a5e7f22dc313a7ccf5921f2b62e24349a5",
+        "git_only_verify": "passed",
+        "tampered_archive": "rejected",
+        "extra_file": "rejected",
+        "restored_verify": "passed",
+        "result": {
+          "path": "evidence/git-cliff/x86_64-unknown-linux-gnu/result.json",
+          "sha256": "bdbff004c074d1381b41e53212446d8749bb7920ace3fab9747e13e3d91bbeb1",
+          "bytes": 1276
+        },
+        "report": "evidence/git-cliff/x86_64-unknown-linux-gnu/index.html",
+        "receipt": {
+          "path": "evidence/git-cliff/x86_64-unknown-linux-gnu/receipt.json",
+          "sha256": "6b71800b552f08a479d64459de231b4f916b4f8f15a96604a29db45d4a7f1e5c",
+          "bytes": 3208
+        }
+      },
+      "aarch64-apple-darwin": {
+        "fixture_commit": "246e996fcd63655d61d9368ffc25dc7bcb4f98b9",
+        "fixture_tree": "b1306db897865224f294742466cbf043936d6b07",
+        "engine_sha256": "32d7c6f5ca8efd6bf89d247571be29ce7cf93be25cedb0b55a897fa1409fd221",
+        "container_network_disabled": false,
+        "emulated": false,
+        "exit_code": 0,
+        "members": 13,
+        "archive_sha256": "73b1d52b09bc89230ebe5c3670b31a19fc148b547478eeb97ef2c0b45c334b47",
+        "git_only_verify": "passed",
+        "tampered_archive": "rejected",
+        "extra_file": "rejected",
+        "restored_verify": "passed",
+        "result": {
+          "path": "evidence/git-cliff/aarch64-apple-darwin/result.json",
+          "sha256": "c5cf04256fc9b75659c42fc43ce154ec85162917e456ea01ebde5cf9e01d46ab",
+          "bytes": 1272
+        },
+        "report": "evidence/git-cliff/aarch64-apple-darwin/index.html",
+        "receipt": {
+          "path": "evidence/git-cliff/aarch64-apple-darwin/receipt.json",
+          "sha256": "f01cc561e71eefb25f2e12059b4854bc162dfde3e355efb383cf37c57d275df9",
+          "bytes": 3200
+        }
+      }
+    },
+    "comparison": {
+      "targets": [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "same_paths_and_modes": true,
+      "executable_paths": [
+        "git-cliff",
+        "git-cliff-completions",
+        "git-cliff-mangen"
+      ],
+      "distinct_executables_per_target": true,
+      "matching_upstream_documents": [
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE-MIT",
+        "LICENSE-APACHE"
+      ],
+      "same_generated_files": [
+        "man/git-cliff.1",
+        "completions/git-cliff.bash",
+        "completions/git-cliff.fish",
+        "completions/_git-cliff.ps1",
+        "completions/_git-cliff",
+        "completions/git-cliff.elv"
+      ],
+      "shared_sha256": {
+        "CHANGELOG.md": "8f6d6627bda9a5b59a185617b9cfeb85eb060758e764396b14c0b712dc1a0b2b",
+        "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+        "LICENSE-MIT": "733e4c37b548ad90d8209b1df5ff56e9b8631c21407930dd08089d0d4bc59ae5",
+        "README.md": "e32de6ea033bf2eb95583f8cf1d2a22031293251227d762aba88462600cc70d5",
+        "completions/_git-cliff": "1bf1317f27fcd57369f5ede3421836a8953d048410061aa28284ccecae6b35e3",
+        "completions/_git-cliff.ps1": "e45a68b8927b51f067eb17c80f2732bb3e1ccc8edd7b1f9f5bea4334aba27bdc",
+        "completions/git-cliff.bash": "9812e9c2d288d1fb392213e823bb82effa9eafa709d8919b70ca52c1636208f9",
+        "completions/git-cliff.elv": "8124e03dd8b35a04ce0cf77a596b9c616ff2cce8f4f043c3f4b97507a3539ad4",
+        "completions/git-cliff.fish": "e81f9e6191e9b4d4c94dcae921a5c2735d35cd0860b7ab9ea681815a90356905",
+        "man/git-cliff.1": "1e097b541ea7c8e8e11bcbc4ab46b19add0d14683e75bde29cacc8091049698c"
+      }
+    }
+  },
+  "tests": {
+    "command": "pre-commit run --all-files --verbose",
+    "exit_code": 0,
+    "rust_test_threads": 2,
+    "cargo_build_jobs": 2,
+    "passed_hooks": 14,
+    "optional_checks": [
+      "PowerShell 7.7.1 download instructions on macOS",
+      "offline HTML fixture in Microsoft Edge"
+    ],
+    "cargo_test_locked": 646,
+    "linux_release_example": 4,
+    "python_unittest": 34,
+    "failed": 0,
+    "ignored_by_default": 7,
+    "additional_ignored_tests_passed": [
+      "real_nfpm_all_formats_roundtrip",
+      "real_nfpm_long_paths_all_formats",
+      "native_rust_pins_target_build_script_and_proc_macro_links",
+      "pinned_macos_cmake_bundle_preserves_vendor_codesign_integrity",
+      "macos_arm64_cmake_builds_checks_resumes_and_verifies_export_offline",
+      "macos_arm64_cmake_rejects_unbound_static_dependency_before_build"
+    ],
+    "helper_invoked_by_parent": "github_upload_process_interruption_helper",
+    "optional_tests_not_run": [],
+    "details": {
+      "path": "evidence/ci/test-results.txt",
+      "sha256": "ce7b331163825e3112cb7d6891218c5c4d68c9dd920e08a8492e381cbe50a09b",
+      "bytes": 70719
+    },
+    "notes": "The first concurrent run timed out in delivery_interactive. The focused rerun and the complete two-thread run passed with the original assertions and timeout.",
+    "check_repository_require_tracked": "passed on the clean fixture only",
+    "clippy_locked_all_targets_deny_warnings": "passed",
+    "fmt": "passed",
+    "cargo_package_locked": "passed",
+    "quality_guard": "passed",
+    "actionlint": "v1.7.11 passed with shellcheck disabled",
+    "pinned_workflow_actions": 22,
+    "cargo_audit": {
+      "database": "5b2b7853b76ff541d8c5af72de0f8b919abed179",
+      "dependencies": {
+        "product": 154,
+        "fuzz": 159
+      },
+      "warnings": 0,
+      "reported_advisories": 0
+    },
+    "experimental_cmake": {
+      "path": "evidence/ci/macos-native.json",
+      "sha256": "b9e33f56e1b72f2cb43237861e155f4af8a488ac3321555326fd052a0bdd2f8d",
+      "bytes": 2210
+    }
+  },
+  "limits": [
+    "No tag, release, registry upload, signing or hosted execution.",
+    "The working-tree index is incomplete. The strict tracking check passed on the isolated checkout.",
+    "Linux containers share a kernel. x86_64 used emulation. Windows and Intel macOS runtime acceptance remain open."
+  ],
+  "offline_verification": {
+    "command": "python3 -B evidence/ci/verify_offline.py",
+    "script": {
+      "path": "evidence/ci/verify_offline.py",
+      "sha256": "d0b598be80563293658d6b6ae807a9de5b2a49c42099c1961f029b8bf4f3d696",
+      "bytes": 6852
+    },
+    "archive_target": "aarch64-apple-darwin",
+    "archive_sha256": "ddbbef8eb876235e16f0381c799d5f60308e3c7863a2d4651c0f431659978744",
+    "scope": "Each host used the executable from its own tar.gz. Only Git was present in PATH during verify. Each negative case used a temporary copy, including a non-executable binary with matching member flags and checksums.",
+    "hosts": {
+      "aarch64-apple-darwin": {
+        "initial_verify": true,
+        "rejections": 14,
+        "restored_verify": true,
+        "details": {
+          "path": "evidence/ci/offline-macos.json",
+          "sha256": "f01d5a024a314656894530cc0641556b9e1ae03cd72aecce06cdc13154bcf4fe",
+          "bytes": 2289
+        }
+      },
+      "aarch64-unknown-linux-gnu": {
+        "initial_verify": true,
+        "rejections": 14,
+        "restored_verify": true,
+        "details": {
+          "path": "evidence/ci/offline-aarch64.json",
+          "sha256": "8c2ce0a4556df85ccc3c536d2874938607e1ffffdc6a11442d808d320cab2204",
+          "bytes": 2294
+        }
+      },
+      "x86_64-unknown-linux-gnu": {
+        "initial_verify": true,
+        "rejections": 14,
+        "restored_verify": true,
+        "details": {
+          "path": "evidence/ci/offline-x86_64.json",
+          "sha256": "ac986c531722862d49d7541c30c08c0b1200de390a101c5844a493422b412ef7",
+          "bytes": 2293
+        }
+      }
+    }
+  }
+}

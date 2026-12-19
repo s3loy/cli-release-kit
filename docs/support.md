@@ -1,37 +1,40 @@
 # Support, lifecycle, and failure reporting
 
-Updated: 2026-12-10. This page defines how users should install, upgrade,
-verify, and report defects for the `relship 0.1.0` pre-release. It is part of
+Updated 2026-12-19. This page defines how users should install, upgrade,
+verify, and report defects for the `relship 0.1.0` candidate. It is part of
 the product boundary described in [status](status.md) and scored in
 [maturity](maturity.md).
 
 ## Supported acquisition
 
-Source installation is the only supported acquisition method for 0.1:
+Source installation is the only supported acquisition method for 0.1.
+Use the reviewed source directory with Git and Rust 1.96.0. The public
+branch can differ from the local candidate.
 
 ```sh
-git clone https://github.com/s3loy/cli-release-kit.git
-cd cli-release-kit
 cargo install --locked --path .
 relship --version
 ```
 
 Release workflow artifacts are evidence candidates until a release note names
-them as supported. No `relship` binary, crate, wheel, or GitHub Release has been
-published. Do not install the legacy Python `cli-release-kit` package as a
-substitute for the Rust engine.
+them as supported. No `relship` binary, crate or GitHub Release has been
+published. The [Linux self-distribution rehearsal](linux-self-release.md)
+creates local unsigned packages for testing.
 
 ## Support matrix
 
 The support unit is the combination of host operating system, host
 architecture, consumer target, Rust toolchain, and declared source inputs. A
-passing record for one combination does not qualify another.
+passing record for one combination does not qualify another. The latest
+[local run](candidate-results.json) used an uncommitted snapshot.
+The last integrated hosted assessment covered commit `26697bf`. Repeat
+the checks at the reviewed commit before release.
 
-| Host and consumer target | 0.1 status | Current evidence | Boundary |
+| Host and consumer target | 0.1 status | Recorded evidence | Boundary |
 | --- | --- | --- | --- |
-| macOS ARM64 (`aarch64-apple-darwin`) | Qualified current path | [integration-results.json](integration-results.json) records source installation, stable fixture verification, and a current-source `git-cliff 2.14.2` consumer run | Arbitrary dependency graphs and other macOS architectures are not implied. |
-| Linux x86_64 | Qualified current fixture path | Hosted [repository checks](https://github.com/s3loy/cli-release-kit/actions/runs/48460282500) pass the stable fresh-clone and workspace fixture E2E | Fixture qualification does not establish every real Linux consumer or package manager. |
-| Linux ARM64 (`aarch64-unknown-linux-gnu`) | Historical only | Earlier `git-cliff 2.14.2` and `xh 0.26.2` records remain in [engine-consumer-results.json](engine-consumer-results.json) | The integrated source has not re-run these consumers, so this is not a current stable claim. |
+| macOS ARM64 (`aarch64-apple-darwin`) | Local source install and real consumer | The candidate packaged both commands, then the extracted CLI built and verified Sparrow and `git-cliff 2.14.2`. | Other macOS architectures and dependency graphs need their own checks. |
+| Linux x86_64 (`x86_64-unknown-linux-gnu`) | Local emulation, earlier hosted fixture | Offline source install, 40 stable-path tests and six package checks passed. The packaged CLI built and verified Sparrow and `git-cliff 2.14.2`. [Hosted checks at 26697bf](https://github.com/s3loy/cli-release-kit/actions/runs/48460282500) covered the fresh-clone and workspace fixtures. | Repeat the current build on a native x86_64 worker. |
+| Linux ARM64 (`aarch64-unknown-linux-gnu`) | Local matching-CPU tests | Offline source install, 40 stable-path tests and six package checks passed. The packaged CLI built and verified Sparrow and `git-cliff 2.14.2`. | The Docker userspaces share a kernel. Hosted checks remain open for the release commit. |
 | macOS x86_64 | Not qualified | No stable-path acceptance record | Source builds do not create support. |
 | Windows x86_64 | Not qualified for stable runtime | Hosted CI covers a native Windows subset and release packaging | Build and planning evidence does not establish stable runtime behavior. |
 | Other hosts, targets, or cross-compilation | Not supported for 0.1 | No matching evidence | Use an experimental guide only after accepting its contract. |
@@ -50,13 +53,6 @@ The product has one stable entry and one explicit experimental entry:
 - `relship-lab` is the experimental entry. It is built and tested from the same
   source and included in release workflow artifacts, but it does not inherit the
   0.1 support promise.
-- `cli-release-kit-engine` is a compatibility binary for existing Rust callers.
-  It is not the product name and receives no new documentation path.
-- `cli-release-kit` is the independently versioned Python legacy command. It is
-  neither an alias nor a migration target for `relship`.
-
-An experimental command that is reachable from a current binary is still
-experimental. Command reachability does not promote it into the 0.1 contract.
 
 ## Compatibility and upgrades
 
@@ -65,16 +61,17 @@ Rust path and its ordinary saved-record readers. A patch release must not
 silently reinterpret schema-1 configuration, plans, receipts, archive checks, or
 verification outcomes.
 
-Upgrade a source installation with:
+To upgrade a source installation, fetch the relship source and check out
+the tag or commit you reviewed. Confirm the commit in a clean checkout.
+Run the following commands from its root.
 
 ```sh
-git fetch origin
-git checkout <reviewed-tag-or-commit>
-cargo install --locked --path . --force
-relship --version
+cargo install --locked --path . --force &&
+  relship --version
 ```
 
-Then run `relship doctor` and create a new plan. Saved attempts remain bound to
+Return to your CLI repository, run `relship doctor` and create a new plan.
+Saved attempts remain bound to
 the source identity, inputs, host, and tools recorded in them. Do not edit a
 saved plan or reuse an attempt after changing the engine, configuration, source,
 or build environment.
@@ -89,34 +86,22 @@ and document the migration path in [compatibility](compatibility.md) and
 
 - Stable schema-1 commands and readers are not removed without a release note
   and a documented replacement.
-- The `cli-release-kit-engine` compatibility binary is announced for at least
-  one pre-1.0 minor release before removal.
 - Experimental names may change faster, but saved records must be rejected
   rather than misread when their contract is unsupported.
-- The Python legacy track has its own version and deprecation schedule; it does
-  not inherit the Rust engine schedule.
 
 ## Verify an artifact
 
-For a local `verified/` result:
+From the [quickstart](../README.md#quickstart) checkout, use the same
+`run` variable to check the local result.
 
 ```sh
-(cd target/release-kit/attempt-1/verified && sha256sum -c SHA256SUMS)
+relship verify --output "$run/attempt-1"
 ```
 
-For a downloaded release-workflow archive, verify the adjacent checksum first,
-then extract and inspect `BUILD-INFO.txt`:
-
-```sh
-sha256sum -c relship-<version>-<target>.tar.gz.sha256
-tar -xzf relship-<version>-<target>.tar.gz
-./relship-<version>-<target>/relship --version
-sed -n '1,120p' relship-<version>-<target>/BUILD-INFO.txt
-```
-
-Use `shasum -a 256 -c` on macOS. Windows users should use `Get-FileHash
--Algorithm SHA256`, expand the ZIP, and run `relship.exe --version`. Full
-instructions are in [artifact usage](artifact-usage.md).
+For a downloaded workflow archive, use the
+[Linux, macOS or Windows instructions](artifact-usage.md#verify-a-downloaded-workflow-artifact).
+They check the archive name and digest against the sidecar before extraction.
+Review the target and source commit in `BUILD-INFO.txt` before running either program.
 
 A checksum detects changed bytes relative to the published checksum file. It
 does not authenticate the author or establish that an artifact was built by a
@@ -165,5 +150,4 @@ build artifacts.
 
 Support is not provided for production attestation, platform signing,
 unattended final publication, real six-platform qualification, arbitrary
-languages or build systems, C++, CGO, non-CMake C builds, hermetic execution, or
-use of the Python legacy track as the Rust engine.
+languages or build systems, C++, CGO, non-CMake C builds or hermetic execution.

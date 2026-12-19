@@ -32,9 +32,22 @@ requested in [support](docs/support.md#reporting-a-failure).
 
 ## Scope
 
-The policy covers the `relship` engine, generated release workflows, and the
-legacy `cli-release-kit` Python command. Vulnerabilities in third-party
+The policy covers `relship`, `relship-lab`, their shared Rust engine, generated
+release workflows and repository release scripts. Vulnerabilities in third-party
 dependencies should also be reported upstream when the issue is not specific
 to this repository. Dependency update pull requests are generated through the
 configured Dependabot entries, but a green update PR is not a completed security
 audit.
+
+## Distribution reports
+
+Local inventory checks do not upload packages. Explicit online lookups send
+the selected project name to Repology or the repository and tag to GitHub.
+They use public HTTPS endpoints without signing in. Keep confidential names
+out of these options. The [distribution guide](docs/distribution.md) explains
+how to supply saved responses offline.
+
+Review a report before sharing it. It contains artifact names, member paths,
+source identities and digests. Imported metadata and local reports are
+unsigned observations. Compare them with an independently trusted release
+record before installing software.

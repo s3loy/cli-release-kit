@@ -10,8 +10,35 @@ and artifacts exist.
 
 ## [Unreleased]
 
+### 0.1.0 release candidate
+
+The first candidate supports source installation and native schema-1 Rust
+archives. Local archives and Linux packages are unsigned. Experimental
+commands remain under `relship-lab`.
+
 ### Added
 
+- The repository's [release.toml](release.toml) builds both commands on
+  Apple Silicon. The extracted commands build and verify the Sparrow fixture
+  and compare its archive with the offline inventory.
+- Schema-1 plans record the engine source digest. New receipts list completed
+  runtime checks in order. Recreate older plans before running them again.
+  Earlier completed attempts remain readable under their [original contract](docs/compatibility.md#saved-plans-and-receipts).
+- `relship init --print` previews a configuration. Repeat `--package NAME`
+  to select the Cargo packages to distribute.
+- Human-readable plans list cleanup directories, assets, targets and checks
+  before the build. Rehearsal and verification show the resulting filenames
+  and SHA-256 digests. Scripts can select `--json` explicitly.
+- `relship-lab distribution report` checks completed attempts and Linux
+  candidates and shows package contents, versions, targets and checksums.
+  Optional read-only comparisons cover GitHub release assets and Repology
+  package versions. Reports support offline HTML, JSON, Markdown and text.
+- `relship-lab distribution versions` accepts a Repology project name or
+  versions-page URL and supports replaying a saved API response.
+- The [Linux self-distribution rehearsal](docs/linux-self-release.md) builds
+  local tar.gz, deb and rpm candidates for `relship` and `relship-lab` on
+  aarch64 and x86_64. It checks a glibc 2.17 baseline and exercises installation,
+  package revision upgrades and removal in disposable containers.
 - Current-source Linux package acceptance now generates deb, RPM, APK, pacman
   and ipk on aarch64 and x86_64 and records real package-manager lifecycle runs
   across the two hosts.
@@ -40,8 +67,22 @@ and artifacts exist.
 - Recorded the bounded glibc 2.17 x86_64 feasibility run and clarified that the
   Linux x86_64 stable path is fixture-qualified, not a real-consumer claim.
 
+### Removed
+
+- Removed the Python `cli-release-kit` CLI, its cargo-dist release path and
+  the `cli-release-kit-engine` compatibility binary. Use `relship` for local
+  schema-1 Rust releases and `relship-lab` for experimental commands.
+
 ### Fixed
 
+- Initialization respects Cargo’s primary binary and reports feature-gated
+  binaries. Planning checks required package features. A missing package
+  version uses Cargo's default `0.0.0`.
+- Cleanup protects existing regular files and case variants of reserved paths.
+  Rehearsal rechecks the saved plan and archive bytes after hooks. Verification
+  checks the recorded host, engine digest and runtime task sequence.
+- Release packaging checks the fresh installation, archive contents and both
+  extracted commands before handing the files to the upload step.
 - Multi-Product Rust hints select a fresh attempt directory instead of suggesting
   an existing `attempt-1`.
 - CMake-only Linux users can generate a reviewed environment lock with

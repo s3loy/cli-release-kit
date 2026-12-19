@@ -21,9 +21,7 @@ A newer number is not automatically more stable.
 ## Current matrix
 
 The following is the implemented dispatch matrix for `relship 0.1.0`. Only the
-first row is in the 0.1 support promise. The product target moves all other rows
-behind the experimental `relship-lab` entry; the final integration report must
-prove that split before it is treated as available.
+first row is in the 0.1 support promise. Use `relship-lab` for every other row.
 
 | `release.toml` schema | Saved plan/receipt | Execution path | Product status |
 | --- | --- | --- | --- |
@@ -34,8 +32,8 @@ prove that split before it is treated as available.
 | 4 | 5 | Protocol 5 catalog targets and controlled runtime evidence | Experimental |
 | 5 | 6 | Protocol 6 controlled environments, CMake C, final-package validation, sealing | Experimental |
 
-The `migrate` command accepts explicit schema-4 and schema-5 upgrades in the
-current CLI. Older schema upgrades follow the migration guidance in the relevant
+The `relship-lab migrate` command accepts explicit schema-4 and schema-5
+upgrades. Older schema upgrades follow the migration guidance in the relevant
 guide. A migration is a reviewed source change, not a claim that old plans or
 receipts become valid under the new contract.
 
@@ -43,20 +41,16 @@ receipts become valid under the new contract.
 
 ### Command names
 
-`relship` is the only supported command and the canonical name. The
-`relship-lab` binary is the intended experimental entry for schemas and
-protocols outside the first row of the matrix. Experimental commands are not a
-0.1 compatibility promise merely because they are reachable from a development
-binary.
+Source installation provides `relship` and `relship-lab`. Update scripts to
+invoke `relship` for the supported schema-1 local Rust path and `relship-lab`
+for [experimental commands](experimental.md). Start a new Rust consumer with
+`relship init --print` to preview the configuration. Use `relship init` to
+create it, review `release.toml` and commit all declared inputs before planning.
+See the [changelog](../CHANGELOG.md) for removed entry points.
 
-The `cli-release-kit-engine` binary name is retained as a compatibility entry
-point for existing Rust callers. New documentation uses `relship` unless a task
-specifically exercises the alias. The alias receives no new user-facing feature
-path and is announced for at least one pre-1.0 minor release before removal.
-
-The legacy Python command is a separate deliverable. Its `0.1.0.dev0` version,
-installation, and release boundary do not imply compatibility with the Rust
-engine or the Cargo package.
+Saved records retain the `cli-release-kit-engine/<version>` implementation
+identifier. Treat it as protocol data. Keep the recorded identifier and
+engine source digest intact when verifying historical evidence.
 
 ### Saved plans and receipts
 
@@ -66,6 +60,14 @@ Resume, rebuild, and execution paths are allowed only when the recorded engine
 source identity and contract requirements match. Offline verification is about
 the saved bytes and declared inputs; it does not rerun behavior or authorize a
 different execution environment.
+
+New schema-1 plans bind `engine_source_id` into the plan ID. Rehearsal,
+including build-only mode, refuses a different or absent source digest
+before creating an attempt. Generate and review a fresh plan after upgrading.
+New receipts record `runtime_checks` in execution order. The 0.1.0 reader
+can still verify otherwise valid earlier 0.1.0 attempts that lack both fields.
+It checks those records under their original contract and cannot reconstruct
+missing check history. Earlier strict readers reject the new fields.
 
 When changing source, configuration, environment, SDK, dependency, or build
 options, create a new plan. Do not edit a saved plan to make an old attempt look
@@ -104,7 +106,6 @@ Upgrade, deprecation, and support channels are defined in [support](support.md).
 - Treating an unsigned local receipt as authenticated provenance.
 - Reusing a protocol-4, protocol-5, or protocol-6 attempt after changing the
   engine source or environment pins.
-- Mixing the Python wheel and the Cargo package as one release artifact.
 - Assuming a passed package-file inspection covers installation, dependency
   resolution, upgrade, service behavior, or package-signature trust.
 

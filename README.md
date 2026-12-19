@@ -1,155 +1,118 @@
-# cli-release-kit
+# relship
 
-`relship` is a source-bound release rehearsal tool for Rust command-line
-applications. It plans from a committed Git checkout, builds the selected CLI,
-checks the archive it produced, and verifies the saved evidence without
-rebuilding.
+Build and check the archives you hand to users of a Rust CLI. Describe
+the binaries and files in `release.toml`, review a plan for a Git commit,
+then test the **extracted archive**. You get a `.tar.gz` or Windows `.zip`
+per package and target, plus `SHA256SUMS`. You choose what to publish.
 
-> **0.1 status:** `relship` is pre-release. Source installation is the only
-> supported acquisition method, and the supported path is the schema-1 local
-> Rust archive flow on a matching native host. No binary, crate, or GitHub
-> Release is currently published. The broader schemas and protocols remain
-> experimental and are not part of the 0.1 contract. See [status](docs/status.md),
-> [support](docs/support.md), and [maturity](docs/maturity.md).
-
-The entry-point split is implemented: `relship` exposes only the supported
-schema-1 flow, while a separate `relship-lab` binary exposes experimental
-commands. Experimental command reachability does not promote it into the 0.1
-support promise. The current evidence-backed score is **9/10 for product
-maturity and 9/10 for engineering quality within that declared pre-release
-scope**; see [integration evidence](docs/integration-results.json),
-[maturity](docs/maturity.md), and [quality](docs/quality.md).
+[中文上手指南](docs/quickstart.zh-CN.md) · [Configuration](docs/engine.md#implemented-schema-1) · [Package inventory](docs/distribution.md) · [Tested hosts](docs/support.md#support-matrix)
 
 ## Install from source
 
-Requirements are the pinned Rust toolchain, Git, a Cargo workspace root with a
-`Cargo.lock`, a clean tracked checkout, and a native host matching the selected
-target.
+Use Git and Rust 1.96.0. Run this in the relship source checkout.
 
 ```sh
-git clone https://github.com/s3loy/cli-release-kit.git
-cd cli-release-kit
 cargo install --locked --path .
 relship --version
 ```
 
-The qualified host combinations for the 0.1 local path are listed in the
-[support matrix](docs/support.md#support-matrix). Other hosts may build the
-engine, but they are not qualified release hosts until evidence is recorded for
-them.
+The 0.1.0 release candidate supports local Rust archives on a matching host.
+`relship` handles that workflow. The same install includes `relship-lab`
+for [experimental tools](docs/experimental.md), including package reports.
+No crate or binary release has been published.
 
 ## Quickstart
 
-Run these commands in the Rust CLI project you want to rehearse:
+Switch to **your CLI repository**. The Git root must also be the Cargo
+workspace root. Have a `Cargo.lock` and ignore `target/`. Run these commands
+in the same POSIX shell.
+
+### Choose what goes into the archive
 
 ```sh
+relship init --print
 relship init
 ```
 
-Review the generated `release.toml`, declare the resources and behavior checks
-the CLI needs, commit the configuration and every declared input, and keep
-generated output below `target/`.
+The first command previews the TOML. The second creates `release.toml` once.
+In a workspace, add `--package NAME` to both commands for each Cargo package
+you ship. You can also [write the file by hand](docs/engine.md#implemented-schema-1).
+
+Review the binary list, with the main CLI first. By default each binary must
+print the Cargo package version on stdout with `--version`. Add assets and
+a check for behavior your users rely on. For example, the
+[xh configuration](examples/consumers/xh/release.toml) includes a man page
+and shell completions. Its [smoke test](examples/consumers/xh/release/smoke.py)
+runs the extracted executable against local HTTP and HTTPS servers.
+
+**Commit the reviewed configuration, lockfile, assets and scripts.** Planning
+requires a clean checkout. Even ignored files outside `target/` can block it.
+
+### Review the plan
 
 ```sh
-relship doctor
-relship plan --output target/release-kit/plan.json
-relship rehearse \
-  --plan target/release-kit/plan.json \
-  --output target/release-kit/attempt-1
-relship status --output target/release-kit/attempt-1
-relship verify --output target/release-kit/attempt-1
+relship doctor &&
+  mkdir -p target/release-kit &&
+  run=$(mktemp -d target/release-kit/run.XXXXXX) &&
+  relship plan --human --output "$run/plan.json"
 ```
 
-`doctor` must report that the checkout is ready to plan before you continue.
-Planning blockers now make `doctor` exit non-zero, so scripts must inspect the
-exit status as well as the report. A passing attempt exposes `verified/`
-containing the archive and `SHA256SUMS`.
-`--skip-runtime` produces `build-only/`; `verify` rejects that result by design.
-Use a new attempt directory for every run.
+Check the commit, archive names, features, binaries and file mappings.
+Rehearsal clears each declared `generated` directory before preparing a
+target. Review the hook arguments and any environment overrides in the saved plan.
+Hooks run with your permissions.
 
-Verify the saved archive before handing it to another tool:
+### Build, test and verify
 
 ```sh
-(cd target/release-kit/attempt-1/verified && sha256sum -c SHA256SUMS)
+relship rehearse --human --plan "$run/plan.json" --output "$run/attempt-1" &&
+  relship verify --output "$run/attempt-1"
 ```
 
-Use `shasum -a 256 -c SHA256SUMS` on macOS. The exact schema-1 fields and source
-rules are in the [engine contract](docs/engine.md#implemented-schema-1).
+After verification, take the archives and `SHA256SUMS` from
+**`$run/attempt-1/verified/`**. These commands create no tags or uploads.
+Keep the matching Git checkout, plan, receipt and verified files for offline
+verification. After upgrading relship, create a new plan before rebuilding.
 
-For a workspace with multiple products, each product normally produces its own
-archive. Its binaries are stored at the archive root, and each product's checks
-run separately against that product's extracted directory through
-`KIT_ARCHIVE_DIR`. This differs from installing every workspace binary into one
-shared package.
-
-`--project` selects the source checkout but does not change the process working
-directory. Relative `--plan`, `--output`, and policy paths are resolved from the
-directory where you invoke `relship`. Run commands from the project root or pass
-absolute paths when invoking it elsewhere.
-
-## Support boundary
-
-| Surface | Status | What it means |
-| --- | --- | --- |
-| `relship` schema-1 local Rust archive path | Supported 0.1 path | Intended for committed Rust CLI checkouts on a matching, qualified native host. |
-| Schema 2 Rust/pure-Go, schemas 3–5, native packages, workers, CI generation, GitHub drafts, terminal flows | Experimental | Implemented and reviewable, but outside the 0.1 compatibility and support promise. The integration target is `relship-lab`. |
-| Production signing or attestation, automatic final publication, a hosted six-platform qualification, arbitrary build systems, hermetic execution, and a published engine distribution | Not provided | Do not infer these from a command name, a generated workflow, or a local passing record. |
-
-The [status record](docs/status.md) links the evidence behind each layer.
-[Compatibility](docs/compatibility.md) explains schema and protocol versions.
-[Support](docs/support.md) covers upgrades, deprecation, artifact verification,
-and failure reports. The [roadmap](docs/roadmap.md) lists promotion gates.
-
-## Artifacts and releases
-
-Release workflow artifacts are checksummed evidence candidates. They are not
-supported distributions unless a release note explicitly says so. Use the
-[artifact instructions](docs/artifact-usage.md) to verify an archive and inspect
-its `BUILD-INFO.txt`. Maintainers should follow the [release checklist](docs/releasing.md).
-
-The workflow never creates a GitHub Release, tag, crate, or secret-backed
-publication. A tag can trigger artifact construction, but publication remains a
-separate, explicit action.
-
-## Advanced and historical material
-
-These guides describe experimental or legacy tracks. Read the support matrix
-before relying on any command in them. Experimental material is indexed in the
-[`relship-lab` guide](docs/experimental.md).
-
-| Topic | Guide |
+| When you need to… | Run or check |
 | --- | --- |
-| Schema-1 local engine contract | [Engine](docs/engine.md) |
-| Rust/Go and worker experiments | [Multilanguage](docs/multilang.md) |
-| Linux package formats | [Delivery](docs/delivery.md) |
-| Catalog and controlled environments | [Catalog](docs/catalog.md), [Linux environments](docs/linux-compatibility-design.md) |
-| Generated consumer CI | [CI guide](docs/ci.md) |
-| Worker recovery and rebuilds | [Workers](docs/workers.md) |
-| GitHub draft delivery | [GitHub](docs/github.md) |
-| Terminal flows | [Interactive](docs/interactive.md) |
-| Earlier Python implementation | [Legacy Python](docs/legacy-python.md) |
-| Examples and decisions | [Consumers](examples/consumers/README.md), [ADR 0003](docs/adr/0003-independent-release-engine.md) |
+| Inspect an earlier result and its logs | `relship status --output "$run/attempt-1"` reads the receipt. Use `verify` to check the bytes again. |
+| Retry the same plan | Use `--output "$run/attempt-2"`. After a source change, commit and create a fresh plan. |
+| Understand a build-only result | `--skip-runtime` puts files in `build-only/`. Run again on the matching host with runtime checks to pass `verify`. |
 
-## Development
+For scripts, use `plan --json` for stdout or `plan --output FILE` to save.
+`doctor`, `rehearse`, `status` and `verify` also accept `--json`. A successful
+`status` means the receipt was readable, even for failed runs. Require
+`verify` to exit successfully.
+
+## See what shipped
 
 ```sh
-cargo fmt --all -- --check
-cargo test --locked
-cargo clippy --locked --all-targets -- -D warnings
-python3 scripts/check_repository.py --require-tracked
-pre-commit run --all-files
+relship-lab distribution report --attempt "$run/attempt-1" \
+  --format html --output "$run/packages.html"
 ```
 
-The repository also contains the independently versioned Python
-`cli-release-kit` legacy CLI. It is not part of the Cargo package or the
-`relship` release. See [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[legacy guide](docs/legacy-python.md).
+Open `$run/packages.html` offline to inspect files, sizes, checks and SHA-256
+digests. To [check public records](docs/distribution.md#compare-the-exact-release-and-downstream-repositories),
+repeat the command with a **new output filename** and one or both options.
 
-Local test results are not hosted CI results. Workflow existence is not evidence
-that a workflow ran. See the [quality gates](docs/quality.md) for the evidence
-required before changing the maturity score.
+- `--github OWNER/REPO --tag TAG` compares your files with the release assets.
+- `--repology PROJECT` compares a single product and version with downstream
+  repositories. For multiple products run `relship-lab distribution versions
+  PROJECT --version VERSION` for each.
 
-## License
+Only explicit lookups contact these services. Matching versions alone cannot
+establish that the bytes match.
 
-Original cli-release-kit code is licensed under [MIT](LICENSE). Third-party code,
-libraries, and tools retain their own licenses.
+## Further reading
+
+- [Maintainer's guide](docs/engine.md) and [working examples](examples/consumers/README.md)
+  cover multi-binary releases, generated assets, checks and recovery.
+- [Packaging relship itself on Linux](docs/linux-self-release.md) covers the
+  local tar.gz, deb and rpm candidates, install tests and upgrade checks.
+- [Status](docs/status.md), [support](docs/support.md), [compatibility](docs/compatibility.md)
+  and [roadmap](docs/roadmap.md) describe coverage and limitations.
+- [Contributing](CONTRIBUTING.md), [workflow artifacts](docs/artifact-usage.md)
+  and the [release checklist](docs/releasing.md) cover work on this repository.
+
+Licensed under [MIT](LICENSE).
