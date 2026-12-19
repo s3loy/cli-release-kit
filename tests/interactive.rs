@@ -74,7 +74,7 @@ mod terminal {
         let project = tempfile::tempdir().unwrap();
         let mut session = Session::start(project.path(), &["menu"]);
         session.until("Exit");
-        session.send(b"\x03");
+        session.interrupt();
         let result = session.finish();
         assert_eq!(result.code(), Some(130), "{}", session.output);
     }

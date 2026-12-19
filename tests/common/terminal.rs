@@ -7,6 +7,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+const TERMINAL_TIMEOUT: Duration = Duration::from_secs(15);
+
 pub struct Session {
     child: Child,
     master: File,
@@ -14,6 +16,16 @@ pub struct Session {
     original: libc::termios,
     pub output: String,
     cursor: usize,
+}
+
+fn terminal_mode(slave: &File) -> libc::termios {
+    let mut mode = std::mem::MaybeUninit::uninit();
+    // The slave stays open for the session. A successful tcgetattr fills mode.
+    assert_eq!(
+        unsafe { libc::tcgetattr(slave.as_raw_fd(), mode.as_mut_ptr()) },
+        0
+    );
+    unsafe { mode.assume_init() }
 }
 
 impl Session {
@@ -41,12 +53,7 @@ impl Session {
         );
         let master = unsafe { File::from_raw_fd(master) };
         let slave = unsafe { File::from_raw_fd(slave) };
-        let mut original = std::mem::MaybeUninit::<libc::termios>::uninit();
-        assert_eq!(
-            unsafe { libc::tcgetattr(slave.as_raw_fd(), original.as_mut_ptr()) },
-            0
-        );
-        let original = unsafe { original.assume_init() };
+        let original = terminal_mode(&slave);
         let flags = unsafe { libc::fcntl(master.as_raw_fd(), libc::F_GETFL) };
         assert!(flags >= 0);
         assert_eq!(
@@ -109,7 +116,7 @@ impl Session {
     }
 
     pub fn until(&mut self, text: &str) {
-        self.until_with_timeout(text, Duration::from_secs(15));
+        self.until_with_timeout(text, TERMINAL_TIMEOUT);
     }
 
     pub fn until_after_build(&mut self, text: &str) {
@@ -143,6 +150,21 @@ impl Session {
         self.master.flush().unwrap();
     }
 
+    pub fn interrupt(&mut self) {
+        // The menu is flushed before read_key switches to raw input. Until
+        // then the terminal can turn Ctrl-C into a signal for the whole group.
+        let start = Instant::now();
+        while terminal_mode(&self.slave).c_lflag & (libc::ICANON | libc::ISIG) != 0 {
+            assert!(
+                self.child.try_wait().unwrap().is_none() && start.elapsed() < TERMINAL_TIMEOUT,
+                "terminal did not enter raw input mode: {}",
+                self.output
+            );
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        self.send(b"\x03");
+    }
+
     pub fn choose(&mut self, index: usize) {
         for _ in 0..index {
             self.send(b"\x1b[B");
@@ -156,12 +178,17 @@ impl Session {
         loop {
             self.read();
             if !acknowledged && self.output.contains("RELSHIP_TEST_DONE:") {
-                let mut current = std::mem::MaybeUninit::<libc::termios>::uninit();
-                assert_eq!(
-                    unsafe { libc::tcgetattr(self.slave.as_raw_fd(), current.as_mut_ptr()) },
-                    0
-                );
-                let current = unsafe { current.assume_init() };
+                let current = terminal_mode(&self.slave);
+                // On macOS the shell's first read after returning to canonical
+                // mode clears PENDIN. The completion marker precedes that read.
+                #[cfg(target_os = "macos")]
+                if current.c_lflag ^ self.original.c_lflag == libc::PENDIN
+                    && current.c_iflag == self.original.c_iflag
+                    && start.elapsed() < TERMINAL_TIMEOUT
+                {
+                    std::thread::sleep(Duration::from_millis(10));
+                    continue;
+                }
                 assert_eq!(
                     current.c_lflag, self.original.c_lflag,
                     "terminal local mode was not restored"
@@ -182,7 +209,7 @@ impl Session {
                 return status;
             }
             assert!(
-                start.elapsed() < Duration::from_secs(15),
+                start.elapsed() < TERMINAL_TIMEOUT,
                 "terminal did not exit: {}",
                 self.output
             );
