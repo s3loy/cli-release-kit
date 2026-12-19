@@ -42,6 +42,7 @@ CHECKOUT_REQUIRED = PACKAGE_REQUIRED | {
     "scripts/smoke_release.py",
     "scripts/release_artifacts.py",
     "scripts/check_repository.py",
+    "scripts/quality_fuzz.py",
     "scripts/run_fixture_tests.py",
     "scripts/linux_release/__main__.py",
     "scripts/linux_release/inputs.py",

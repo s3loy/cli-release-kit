@@ -1,14 +1,16 @@
-"""The source package and Cargo must agree about the two supported entry points."""
+"""Repository requirements, CI reports and release artifacts."""
 
 import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from scripts import check_repository as repository
+from scripts import quality_fuzz
 from scripts import release_artifacts as artifacts
 
 
@@ -19,6 +21,7 @@ class RepositoryTests(unittest.TestCase):
         tracked = repository.CHECKOUT_REQUIRED | sources
         self.assertEqual(repository.tracking_errors(tracked, sources), [])
         for path in ("src/new/embedded.css", "src/distribution/report.js", "release.toml",
+                     "scripts/quality_fuzz.py",
                      "scripts/run_fixture_tests.py", "tests/test_fixture_environment.py",
                      "scripts/smoke_release.py", "scripts/release_artifacts.py"):
             with self.subTest(path=path):
@@ -56,6 +59,22 @@ class RepositoryTests(unittest.TestCase):
                      "build/lib/test.py", "scripts/__pycache__/test.pyc", "dist/obsolete.whl"):
             with self.subTest(name=name):
                 self.assertTrue(repository.package_errors(entries | {name}))
+
+
+class QualityReportTests(unittest.TestCase):
+    def test_fuzz_timeout_keeps_partial_output_in_the_report(self):
+        command = ["cargo", "fuzz", "build"]
+        for partial, expected in (
+            (None, ""),
+            (b"compiling\n", "compiling\n"),
+            (b"partial \xe2\x82", "partial \ufffd"),
+            ("already decoded", "already decoded"),
+        ):
+            error = subprocess.TimeoutExpired(command, 1, output=partial)
+            with self.subTest(partial=partial), patch.object(subprocess, "run", side_effect=error):
+                step = quality_fuzz.run(command, timeout=1)
+                self.assertEqual(step["status"], 124)
+                self.assertEqual(step["output_tail"], expected)
 
 
 class ReleaseArtifactTests(unittest.TestCase):

@@ -41,7 +41,11 @@ def run(command: list[str], timeout: int) -> dict:
         output = result.stdout
         status = result.returncode
     except subprocess.TimeoutExpired as error:
-        output = (error.stdout or "") + (error.stderr or "")
+        # stderr is merged into stdout. A timeout can return undecoded bytes
+        # even with text=True, including a partial final character.
+        output = error.stdout or ""
+        if isinstance(output, bytes):
+            output = output.decode("utf-8", errors="replace")
         status = 124
     return {
         "command": command,
